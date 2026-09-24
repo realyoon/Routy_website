@@ -174,7 +174,7 @@
     "back": "返回"
   },
   "app": {
-    "stageNotice": "地图、发送消息和分类筛选尚未接入。",
+    "stageNotice": "聊天回复和地图尚未接入。",
     "header": {
       "myPage": "我的页面",
       "profile": "个人资料"
@@ -220,7 +220,13 @@
       "usage": "使用{months}个月",
       "verified": "购买认证",
       "write": "写评价",
-      "empty": "该国家还没有评价。"
+      "empty": "该国家还没有评价。",
+      "average": "平均{score}",
+      "loading": "正在加载评价…",
+      "loadFailed": "无法加载评价。",
+      "retry": "重试",
+      "more": "加载更多",
+      "loadingMore": "加载中…"
     },
     "reviewForm": {
       "back": "返回评价列表",
@@ -242,7 +248,21 @@
       "photoLimit": "最多可添加{max}张照片。",
       "photoRemove": "删除照片",
       "ratingNone": "尚未选择评分",
-      "ratingChosen": "已选择5分中的{n}分"
+      "ratingChosen": "已选择5分中的{n}分",
+      "ratingRequired": "请选择评分。",
+      "bodyTooShort": "请至少输入{min}个字。",
+      "bodyCount": "{count} / {min}字",
+      "submitting": "提交中…",
+      "submitFailed": "评价提交失败，请重试。",
+      "waitForUpload": "请等待照片上传完成。",
+      "photoTooLarge": "每张照片不超过{max}MB。",
+      "photoUploading": "上传中…",
+      "photoFailed": "上传失败",
+      "photoRetry": "重试",
+      "profileLoading": "加载中…",
+      "profileFailed": "无法加载个人资料。",
+      "profileEmpty": "请先注册个人资料。",
+      "profileGo": "去注册个人资料"
     }
   }
 }

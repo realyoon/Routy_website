@@ -13,6 +13,19 @@
   body {
     @apply bg-white font-sans text-ink-900 antialiased;
   }
+
+  /*
+   * 폼 요소는 브라우저 기본 글꼴을 쓰기 때문에 상속시켜야 한다.
+   * Tailwind preflight 가 이미 해 주지만, Pretendard 고정이 깨지지 않도록 한 번 더 못박는다.
+   * 워드마크(Poppins)는 font-wordmark 를 직접 붙이는 곳에만 적용되므로 영향이 없다.
+   */
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: inherit;
+  }
 }
 
 @layer utilities {

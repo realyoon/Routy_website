@@ -72,23 +72,15 @@ const config: Config = {
         soft: '0 8px 32px rgba(75, 21, 40, 0.06)',
       },
       fontFamily: {
-        sans: [
-          'Pretendard',
-          'Pretendard Variable',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'system-ui',
-          'Segoe UI',
-          'Roboto',
-          'Helvetica Neue',
-          'Apple SD Gothic Neo',
-          // 简体 중국어 글리프 fallback
-          'Noto Sans SC',
-          'PingFang SC',
-          'Microsoft YaHei',
-          'Malgun Gothic',
-          'sans-serif',
-        ],
+        /*
+         * 본문은 Pretendard 로 고정한다. 시스템 UI 폰트(-apple-system, Segoe UI 등)를
+         * 뒤에 두면 기기마다 다른 글꼴이 섞여 보이므로 전부 뺐다.
+         *
+         * Noto Sans SC 만 남긴 이유: Pretendard 에 없는 简体 전용 글리프가 나올 때
+         * 그 글자만 대신 그린다. 폰트 fallback 은 글리프 단위라 나머지는 그대로 Pretendard 다.
+         * 마지막 sans-serif 는 Pretendard CDN 이 막혔을 때의 최후 수단이다.
+         */
+        sans: ['Pretendard', 'Pretendard Variable', 'Noto Sans SC', 'sans-serif'],
         wordmark: ['Poppins', 'sans-serif'],
       },
     },

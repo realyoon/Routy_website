@@ -174,7 +174,7 @@
     "back": "돌아가기"
   },
   "app": {
-    "stageNotice": "지도 · 메시지 전송 · 카테고리 필터는 아직 동작하지 않습니다.",
+    "stageNotice": "챗봇 응답과 지도는 아직 동작하지 않습니다.",
     "header": {
       "myPage": "마이페이지",
       "profile": "프로필"
@@ -220,7 +220,13 @@
       "usage": "{months}개월 사용",
       "verified": "구매 인증",
       "write": "후기 작성",
-      "empty": "해당 국가의 후기가 아직 없어요."
+      "empty": "해당 국가의 후기가 아직 없어요.",
+      "average": "평균 {score}점",
+      "loading": "후기를 불러오는 중…",
+      "loadFailed": "후기를 불러오지 못했어요.",
+      "retry": "다시 시도",
+      "more": "더 보기",
+      "loadingMore": "불러오는 중…"
     },
     "reviewForm": {
       "back": "후기 목록으로",
@@ -242,7 +248,21 @@
       "photoLimit": "사진은 최대 {max}장까지 첨부할 수 있어요.",
       "photoRemove": "사진 삭제",
       "ratingNone": "별점을 선택하지 않았습니다",
-      "ratingChosen": "5점 만점에 {n}점 선택됨"
+      "ratingChosen": "5점 만점에 {n}점 선택됨",
+      "ratingRequired": "별점을 선택해주세요.",
+      "bodyTooShort": "{min}자 이상 작성해주세요.",
+      "bodyCount": "{count} / {min}자",
+      "submitting": "등록 중…",
+      "submitFailed": "후기 등록에 실패했어요, 다시 시도해주세요.",
+      "waitForUpload": "사진 업로드가 끝날 때까지 기다려주세요.",
+      "photoTooLarge": "사진은 장당 {max}MB까지 올릴 수 있어요.",
+      "photoUploading": "업로드 중…",
+      "photoFailed": "업로드 실패",
+      "photoRetry": "다시 시도",
+      "profileLoading": "불러오는 중…",
+      "profileFailed": "프로필 정보를 불러오지 못했어요.",
+      "profileEmpty": "프로필을 먼저 등록해주세요.",
+      "profileGo": "프로필 등록하러 가기"
     }
   }
 }

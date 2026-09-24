@@ -1,0 +1,129 @@
+import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
+
+/**
+ * 서버와 이야기하는 유일한 통로.
+ *
+ * 화면은 fetch 를 직접 부르지 않고 여기 함수만 쓴다. 엔드포인트가 정해지면
+ * BASE 와 각 함수 안쪽만 바꾸면 되고 화면 코드는 건드리지 않아도 된다.
+ * 지금 붙어 있는 /api/* 는 인메모리 저장소를 쓰는 임시 구현이다.
+ */
+
+const BASE = '';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE}${path}`, init);
+  } catch {
+    // 네트워크가 끊겼거나 서버가 죽은 경우. 화면에서는 둘을 구분하지 않는다.
+    throw new ApiError('network', 0);
+  }
+
+  if (!response.ok) {
+    throw new ApiError(`http ${response.status}`, response.status);
+  }
+
+  return (await response.json()) as T;
+}
+
+/* ------------------------------------------------------------------ 후기 */
+
+export interface ReviewDto {
+  id: string;
+  productId: string;
+  nickname: string;
+  initial: string;
+  country: CountryCode;
+  skinType: SkinTypeCode;
+  ageBand: AgeBandCode;
+  score: number;
+  date: string;
+  usageMonths: number;
+  verified: boolean;
+  body: string;
+  tags: AllergenCode[];
+  photoUrls: string[];
+}
+
+export interface ReviewListDto {
+  items: ReviewDto[];
+  total: number;
+  averageScore: number;
+  hasMore: boolean;
+}
+
+export interface ReviewListParams {
+  productId: string;
+  /** 비우면 전체 국가. 서버에서 거른다. */
+  country?: CountryCode;
+  offset?: number;
+  limit?: number;
+}
+
+export interface CreateReviewParams {
+  productId: string;
+  score: number;
+  body: string;
+  /** 업로드가 끝난 URL 만 넣는다. */
+  photoUrls: string[];
+}
+
+export const reviewApi = {
+  list({ productId, country, offset = 0, limit = 2 }: ReviewListParams): Promise<ReviewListDto> {
+    const params = new URLSearchParams({
+      productId,
+      offset: String(offset),
+      limit: String(limit),
+    });
+    // '전체'는 국가 파라미터를 아예 보내지 않는다.
+    if (country) params.set('country', country);
+
+    return request<ReviewListDto>(`/api/reviews?${params.toString()}`);
+  },
+
+  create(payload: CreateReviewParams): Promise<ReviewDto> {
+    return request<ReviewDto>('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+};
+
+/* ---------------------------------------------------------------- 프로필 */
+
+export interface ProfileDto {
+  nickname: string;
+  country: CountryCode;
+  skinType: SkinTypeCode;
+}
+
+export const profileApi = {
+  /** 프로필을 아직 등록하지 않은 사용자는 null 이 온다. */
+  async getMe(): Promise<ProfileDto | null> {
+    const data = await request<{ profile: ProfileDto | null }>('/api/profile/me');
+    return data.profile;
+  },
+};
+
+/* ---------------------------------------------------------------- 업로드 */
+
+export const uploadApi = {
+  async uploadImage(file: File): Promise<string> {
+    const form = new FormData();
+    form.append('file', file);
+
+    const data = await request<{ url: string }>('/api/uploads', { method: 'POST', body: form });
+    return data.url;
+  },
+};

@@ -1,81 +1,193 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { IconArrowLeft, IconPlus, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  IconAlertCircle,
+  IconArrowLeft,
+  IconPlus,
+  IconStar,
+  IconStarFilled,
+  IconX,
+} from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import AppHeader from '@/components/app/AppHeader';
 import StageNotice from '@/components/app/StageNotice';
 import { APP_FOCUS, APP_TAP } from '@/components/app/ui/appStyles';
-import { Link } from '@/i18n/navigation';
-import { MAX_PHOTOS, planPhotoAdd } from '@/lib/app/reviewFilters';
-import { MOCK_AUTHOR, REVIEW_TARGET } from '@/lib/mock/appMock';
+import { Link, useRouter } from '@/i18n/navigation';
+import { profileApi, reviewApi, uploadApi } from '@/lib/api';
+import type { ProfileDto } from '@/lib/api';
+import {
+  MAX_PHOTO_MB,
+  MIN_REVIEW_BODY,
+  isPhotoTooLarge,
+  planPhotoAdd,
+  validateReviewDraft,
+} from '@/lib/app/reviewRules';
+import { PRODUCT_ID, REVIEW_TARGET } from '@/lib/mock/appMock';
 
-/** 섹션 제목은 전부 같은 모양이다. */
 const SECTION_LABEL = 'text-[15px] font-bold text-brand-deep';
-
 const STARS = [1, 2, 3, 4, 5];
 
-interface LocalPhoto {
-  /** URL.createObjectURL 결과. 파일마다 달라서 그대로 key 로 쓴다. */
-  url: string;
-  name: string;
+type UploadState = 'uploading' | 'done' | 'failed';
+
+interface Photo {
+  /** 로컬 미리보기용 objectURL. 목록의 key 로도 쓴다. */
+  previewUrl: string;
+  file: File;
+  state: UploadState;
+  /** 업로드가 끝난 뒤 서버가 돌려준 URL. 등록 요청에는 이것만 보낸다. */
+  remoteUrl?: string;
 }
+
+type ProfilePhase = 'loading' | 'ready' | 'empty' | 'failed';
 
 /** 화면 3 — 후기 작성. 좌우 분할 없이 세로 한 컬럼 폼이다. */
 export default function ReviewFormPage() {
   const t = useTranslations('app.reviewForm');
   const tSignup = useTranslations('auth.signup');
+  const router = useRouter();
 
-  // 전부 이 화면 안에서만 쓰는 값이다. 서버 전송은 다음 단계에서 붙인다.
   const [body, setBody] = useState('');
   const [rating, setRating] = useState(0);
   const [hovered, setHovered] = useState(0);
-  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
-  const [limitHit, setLimitHit] = useState(false);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photoNotice, setPhotoNotice] = useState<'limit' | 'tooLarge' | null>(null);
+
+  const [profile, setProfile] = useState<ProfileDto | null>(null);
+  const [profilePhase, setProfilePhase] = useState<ProfilePhase>('loading');
+
+  const [submitting, setSubmitting] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
+  /** 제출을 눌러 본 뒤에만 빠진 값을 알려 준다. */
+  const [showProblems, setShowProblems] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // 미리보기로 만든 objectURL 은 화면을 떠날 때 돌려준다. 안 하면 메모리에 남는다.
-  // photos 를 의존성에 넣으면 사진을 추가할 때마다 기존 URL 이 풀리므로 ref 로 최신 값만 본다.
+  // 화면을 떠날 때 미리보기 URL 을 돌려준다. 안 하면 메모리에 남는다.
   const photosRef = useRef(photos);
   photosRef.current = photos;
   useEffect(
     () => () => {
-      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url));
+      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
     },
     [],
   );
+
+  /* ------------------------------------------------------------ 프로필 */
+
+  const loadProfile = useCallback(async () => {
+    setProfilePhase('loading');
+    try {
+      const me = await profileApi.getMe();
+      setProfile(me);
+      setProfilePhase(me ? 'ready' : 'empty');
+    } catch {
+      setProfile(null);
+      setProfilePhase('failed');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  /* -------------------------------------------------------------- 사진 */
+
+  /** 한 장을 올린다. 실패하면 그 썸네일만 실패 상태로 둔다. */
+  const upload = useCallback(async (previewUrl: string, file: File) => {
+    try {
+      const remoteUrl = await uploadApi.uploadImage(file);
+      setPhotos((prev) =>
+        prev.map((p) => (p.previewUrl === previewUrl ? { ...p, state: 'done', remoteUrl } : p)),
+      );
+    } catch {
+      setPhotos((prev) =>
+        prev.map((p) => (p.previewUrl === previewUrl ? { ...p, state: 'failed' } : p)),
+      );
+    }
+  }, []);
 
   const addPhotos = (fileList: FileList | null) => {
     const picked = Array.from(fileList ?? []);
     if (picked.length === 0) return;
 
-    const { accepted, limitHit } = planPhotoAdd(photos.length, picked.length);
-    setLimitHit(limitHit);
+    // 용량을 먼저 걸러서 올릴 필요가 없는 파일은 아예 보내지 않는다.
+    const sized = picked.filter((file) => !isPhotoTooLarge(file.size));
+    const tooLarge = sized.length < picked.length;
 
-    const next = picked.slice(0, accepted).map((file) => ({
-      url: URL.createObjectURL(file),
-      name: file.name,
+    const { accepted, limitHit } = planPhotoAdd(photos.length, sized.length);
+    setPhotoNotice(tooLarge ? 'tooLarge' : limitHit ? 'limit' : null);
+
+    const next = sized.slice(0, accepted).map((file) => ({
+      previewUrl: URL.createObjectURL(file),
+      file,
+      state: 'uploading' as UploadState,
     }));
-    if (next.length > 0) setPhotos((prev) => [...prev, ...next]);
+    if (next.length === 0) return;
+
+    setPhotos((prev) => [...prev, ...next]);
+    next.forEach((photo) => void upload(photo.previewUrl, photo.file));
   };
 
-  const removePhoto = (url: string) => {
-    URL.revokeObjectURL(url);
-    setPhotos((prev) => prev.filter((photo) => photo.url !== url));
-    setLimitHit(false);
+  const removePhoto = (previewUrl: string) => {
+    URL.revokeObjectURL(previewUrl);
+    setPhotos((prev) => prev.filter((photo) => photo.previewUrl !== previewUrl));
+    setPhotoNotice(null);
   };
 
-  // 마우스를 올린 곳까지 미리 채워 보여준다. 커서를 치우면 실제 선택값으로 돌아간다.
+  const retryPhoto = (photo: Photo) => {
+    setPhotos((prev) =>
+      prev.map((p) => (p.previewUrl === photo.previewUrl ? { ...p, state: 'uploading' } : p)),
+    );
+    void upload(photo.previewUrl, photo.file);
+  };
+
+  /* -------------------------------------------------------------- 제출 */
+
+  const problems = validateReviewDraft({ score: rating, body });
+  const uploading = photos.some((photo) => photo.state === 'uploading');
+  const blocked = problems.length > 0 || uploading || submitting;
+
+  const submit = async () => {
+    setShowProblems(true);
+    setSubmitFailed(false);
+    if (blocked) return;
+
+    setSubmitting(true);
+    try {
+      await reviewApi.create({
+        productId: PRODUCT_ID,
+        score: rating,
+        body: body.trim(),
+        // 업로드가 끝난 사진만 보낸다.
+        photoUrls: photos
+          .filter((photo) => photo.state === 'done' && photo.remoteUrl)
+          .map((photo) => photo.remoteUrl as string),
+      });
+      // 목록은 진입할 때 다시 불러오므로 방금 등록한 후기가 맨 위에 보인다.
+      router.push('/app/reviews');
+    } catch {
+      // 입력값은 그대로 둔다. 다시 시도만 하면 된다.
+      setSubmitFailed(true);
+      setSubmitting(false);
+    }
+  };
+
   const shownStars = hovered || rating;
+  const showRatingProblem = showProblems && problems.includes('ratingRequired');
+  const showBodyProblem = showProblems && problems.includes('bodyTooShort');
 
   const authorRows = [
-    { key: 'name', label: t('name'), value: MOCK_AUTHOR.name },
-    { key: 'country', label: t('country'), value: tSignup(`countries.${MOCK_AUTHOR.country}`) },
+    { key: 'name', label: t('name'), value: profile?.nickname ?? '' },
+    {
+      key: 'country',
+      label: t('country'),
+      value: profile ? tSignup(`countries.${profile.country}`) : '',
+    },
     {
       key: 'skinType',
       label: t('skinType'),
-      value: tSignup(`skinType.options.${MOCK_AUTHOR.skinType}.title`),
+      value: profile ? tSignup(`skinType.options.${profile.skinType}.title`) : '',
     },
   ];
 
@@ -83,7 +195,6 @@ export default function ReviewFormPage() {
     <div className="flex min-h-screen flex-col bg-white">
       <AppHeader />
 
-      {/* 폼은 한 컬럼이라 너무 넓어지지 않게 가운데로 모은다. */}
       <main className="mx-auto w-full max-w-[760px] flex-1 px-6 py-8">
         <Link
           href="/app/reviews"
@@ -103,8 +214,8 @@ export default function ReviewFormPage() {
         <form
           className="mt-7 flex flex-col gap-7"
           onSubmit={(event) => {
-            // 아직 등록하지 않는다. 새로고침만 막는다.
             event.preventDefault();
+            void submit();
           }}
         >
           <section className="flex flex-col gap-2">
@@ -112,8 +223,7 @@ export default function ReviewFormPage() {
 
             <div className="flex gap-1.5" onMouseLeave={() => setHovered(0)}>
               {STARS.map((n) => {
-                const filled = n <= shownStars;
-                const StarIcon = filled ? IconStarFilled : IconStar;
+                const StarIcon = n <= shownStars ? IconStarFilled : IconStar;
                 return (
                   <button
                     key={n}
@@ -132,10 +242,15 @@ export default function ReviewFormPage() {
               })}
             </div>
 
-            {/* 선택 결과를 스크린리더에도 알린다. */}
             <p aria-live="polite" className="sr-only">
               {rating > 0 ? t('ratingChosen', { n: rating }) : t('ratingNone')}
             </p>
+
+            {showRatingProblem ? (
+              <p role="alert" className="text-[12.5px] text-danger">
+                {t('ratingRequired')}
+              </p>
+            ) : null}
           </section>
 
           <section className="flex flex-col gap-2">
@@ -148,8 +263,22 @@ export default function ReviewFormPage() {
               value={body}
               onChange={(event) => setBody(event.target.value)}
               placeholder={t('contentPlaceholder')}
+              aria-describedby="review-body-count"
               className={`w-full resize-none rounded-[11px] border border-edge bg-white p-4 text-[14.5px] leading-[1.6] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
             />
+
+            <div className="flex items-center justify-between gap-2">
+              {showBodyProblem ? (
+                <p role="alert" className="text-[12.5px] text-danger">
+                  {t('bodyTooShort', { min: MIN_REVIEW_BODY })}
+                </p>
+              ) : (
+                <span />
+              )}
+              <span id="review-body-count" className="shrink-0 text-[12px] text-ink-400">
+                {t('bodyCount', { count: body.trim().length, min: MIN_REVIEW_BODY })}
+              </span>
+            </div>
           </section>
 
           <section className="flex flex-col gap-2">
@@ -165,7 +294,6 @@ export default function ReviewFormPage() {
                 <span className="text-[12px] font-bold leading-none">{t('photoAdd')}</span>
               </button>
 
-              {/* 서버로 올리지 않는다. 고른 파일을 그 자리에서 미리 보여 주기만 한다. */}
               <input
                 ref={fileRef}
                 type="file"
@@ -181,17 +309,56 @@ export default function ReviewFormPage() {
 
               {photos.map((photo) => (
                 <span
-                  key={photo.url}
+                  key={photo.previewUrl}
                   className="relative h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[11px] border border-edge"
                 >
                   {/* blob: URL 이라 next/image 를 쓸 수 없다. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.url} alt={photo.name} className="h-full w-full object-cover" />
+                  <img
+                    src={photo.previewUrl}
+                    alt={photo.file.name}
+                    className="h-full w-full object-cover"
+                  />
+
+                  {photo.state !== 'done' ? (
+                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/80 px-1 text-center">
+                      {photo.state === 'uploading' ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"
+                          />
+                          <span className="text-[10px] font-bold text-brand-soft">
+                            {t('photoUploading')}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <IconAlertCircle
+                            size={16}
+                            stroke={2}
+                            aria-hidden="true"
+                            className="text-danger"
+                          />
+                          <span className="text-[10px] font-bold text-danger">
+                            {t('photoFailed')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => retryPhoto(photo)}
+                            className={`rounded-full bg-brand px-2 py-1 text-[10px] font-bold text-white ${APP_TAP}`}
+                          >
+                            {t('photoRetry')}
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  ) : null}
 
                   <button
                     type="button"
-                    aria-label={`${t('photoRemove')} ${photo.name}`}
-                    onClick={() => removePhoto(photo.url)}
+                    aria-label={`${t('photoRemove')} ${photo.file.name}`}
+                    onClick={() => removePhoto(photo.previewUrl)}
                     className={`absolute right-1 top-1 flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/90 text-ink-700 ${APP_TAP}`}
                   >
                     <IconX size={14} stroke={2.2} aria-hidden="true" />
@@ -200,9 +367,11 @@ export default function ReviewFormPage() {
               ))}
             </div>
 
-            {limitHit ? (
+            {photoNotice ? (
               <p role="alert" className="text-[12px] text-brand">
-                {t('photoLimit', { max: MAX_PHOTOS })}
+                {photoNotice === 'tooLarge'
+                  ? t('photoTooLarge', { max: MAX_PHOTO_MB })
+                  : t('photoLimit', { max: 5 })}
               </p>
             ) : null}
           </section>
@@ -213,7 +382,7 @@ export default function ReviewFormPage() {
               <span className="text-[12px] text-ink-400">{t('authorNote')}</span>
             </div>
 
-            {/* 프로필이 붙기 전까지는 읽기 전용이다. */}
+            {/* 프로필 API 값으로 채우고 계속 비활성 상태로 둔다. */}
             <div className="flex flex-col gap-3 rounded-[11px] bg-mist-tint p-4">
               {authorRows.map((row) => (
                 <div key={row.key} className="flex flex-col gap-1">
@@ -223,20 +392,55 @@ export default function ReviewFormPage() {
                   >
                     {row.label}
                   </label>
-                  <input
-                    id={`author-${row.key}`}
-                    type="text"
-                    value={row.value}
-                    disabled
-                    readOnly
-                    className="h-[36px] w-full rounded-[9px] border border-edge bg-mist px-3 text-[14px] text-ink-400"
-                  />
+
+                  {profilePhase === 'loading' ? (
+                    <span
+                      aria-label={t('profileLoading')}
+                      className="h-[36px] w-full animate-pulse rounded-[9px] bg-edge"
+                    />
+                  ) : (
+                    <input
+                      id={`author-${row.key}`}
+                      type="text"
+                      value={row.value}
+                      placeholder={profilePhase === 'empty' ? t('profileEmpty') : ''}
+                      disabled
+                      readOnly
+                      className="h-[36px] w-full rounded-[9px] border border-edge bg-mist px-3 text-[14px] text-ink-400 placeholder:text-ink-400"
+                    />
+                  )}
                 </div>
               ))}
+
+              {profilePhase === 'empty' ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-fit cursor-not-allowed rounded-full border border-edge bg-white px-4 py-2 text-[12px] font-bold text-ink-400"
+                >
+                  {t('profileGo')}
+                </button>
+              ) : null}
+
+              {profilePhase === 'failed' ? (
+                <p role="alert" className="text-[12px] text-danger">
+                  {t('profileFailed')}
+                </p>
+              ) : null}
 
               <p className="text-[12px] leading-[1.5] text-ink-400">{t('privacyNote')}</p>
             </div>
           </section>
+
+          {submitFailed ? (
+            <p role="alert" className="text-[13px] font-bold text-danger">
+              {t('submitFailed')}
+            </p>
+          ) : null}
+
+          {uploading ? (
+            <p className="text-[12.5px] text-brand-soft">{t('waitForUpload')}</p>
+          ) : null}
 
           <div className="flex gap-2">
             <Link
@@ -247,9 +451,18 @@ export default function ReviewFormPage() {
             </Link>
             <button
               type="submit"
-              className={`flex flex-[2] items-center justify-center rounded-[11px] bg-brand py-[14px] text-[15px] font-bold text-white ${APP_TAP}`}
+              aria-busy={submitting || undefined}
+              className={`flex flex-[2] items-center justify-center gap-2 rounded-[11px] bg-brand py-[14px] text-[15px] font-bold text-white ${APP_TAP} ${
+                blocked ? 'dimmed' : ''
+              }`}
             >
-              {t('submit')}
+              {submitting ? (
+                <span
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                />
+              ) : null}
+              {submitting ? t('submitting') : t('submit')}
             </button>
           </div>
         </form>

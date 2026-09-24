@@ -174,7 +174,7 @@
     "back": "Go back"
   },
   "app": {
-    "stageNotice": "Map, message sending and the category filter are not wired up yet.",
+    "stageNotice": "Chat replies and the map are not wired up yet.",
     "header": {
       "myPage": "My Page",
       "profile": "Profile"
@@ -220,7 +220,13 @@
       "usage": "Used for {months} months",
       "verified": "Verified purchase",
       "write": "Write a review",
-      "empty": "No reviews from this country yet."
+      "empty": "No reviews from this country yet.",
+      "average": "Avg. {score}",
+      "loading": "Loading reviews…",
+      "loadFailed": "We could not load the reviews.",
+      "retry": "Try again",
+      "more": "Load more",
+      "loadingMore": "Loading…"
     },
     "reviewForm": {
       "back": "Back to reviews",
@@ -242,7 +248,21 @@
       "photoLimit": "You can attach up to {max} photos.",
       "photoRemove": "Remove photo",
       "ratingNone": "No rating selected",
-      "ratingChosen": "{n} out of 5 selected"
+      "ratingChosen": "{n} out of 5 selected",
+      "ratingRequired": "Please choose a rating.",
+      "bodyTooShort": "Please write at least {min} characters.",
+      "bodyCount": "{count} / {min} characters",
+      "submitting": "Submitting…",
+      "submitFailed": "We could not post your review. Please try again.",
+      "waitForUpload": "Please wait until the photos finish uploading.",
+      "photoTooLarge": "Each photo must be {max}MB or smaller.",
+      "photoUploading": "Uploading…",
+      "photoFailed": "Upload failed",
+      "photoRetry": "Retry",
+      "profileLoading": "Loading…",
+      "profileFailed": "We could not load your profile.",
+      "profileEmpty": "Please set up your profile first.",
+      "profileGo": "Set up profile"
     }
   }
 }
