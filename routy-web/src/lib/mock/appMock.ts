@@ -61,10 +61,12 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
   },
 ];
 
-/** 후기 화면이 다루는 제품. 지금은 순위 1위 제품으로 고정한다. */
+/**
+ * 후기 화면이 다루는 제품. 지금은 순위 1위 제품으로 고정한다.
+ * 후기 개수는 필터 결과에 따라 달라지므로 여기 두지 않고 목록에서 센다.
+ */
 export const REVIEW_TARGET = {
   productName: '라이트 선세럼 SPF50+',
-  reviewCount: 128,
 };
 
 export interface MockReview {
@@ -145,3 +147,6 @@ export const CATEGORY_KEYS = ['sunscreen', 'toner', 'cream'] as const;
  * 국기 아이콘은 아직 넣지 않는다.
  */
 export const REVIEW_COUNTRY_KEYS = ['all', 'jp', 'cn', 'kr'] as const;
+
+/** 'all' 이거나 후기가 달린 국가 코드. 화면의 필터 상태 타입이다. */
+export type ReviewCountryFilter = (typeof REVIEW_COUNTRY_KEYS)[number];

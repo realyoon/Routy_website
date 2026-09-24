@@ -174,7 +174,7 @@
     "back": "戻る"
   },
   "app": {
-    "stageNotice": "レイアウトのみの段階です。フィルターや送信、評価はまだ動作しません。",
+    "stageNotice": "地図・メッセージ送信・カテゴリー絞り込みはまだ動作しません。",
     "header": {
       "myPage": "マイページ",
       "profile": "プロフィール"
@@ -219,7 +219,8 @@
       "rating": "5点中{score}点",
       "usage": "{months}か月使用",
       "verified": "購入認証",
-      "write": "レビューを書く"
+      "write": "レビューを書く",
+      "empty": "この国のレビューはまだありません。"
     },
     "reviewForm": {
       "back": "レビュー一覧へ",
@@ -237,7 +238,11 @@
       "skinType": "肌タイプ",
       "cancel": "キャンセル",
       "submit": "投稿する",
-      "privacyNote": "🔒 レビューには肌タイプと国だけが表示されます。"
+      "privacyNote": "🔒 レビューには肌タイプと国だけが表示されます。",
+      "photoLimit": "写真は最大{max}枚まで添付できます。",
+      "photoRemove": "写真を削除",
+      "ratingNone": "評価が選ばれていません",
+      "ratingChosen": "5点中{n}点を選択"
     }
   }
 }

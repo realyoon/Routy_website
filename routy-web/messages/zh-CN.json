@@ -174,7 +174,7 @@
     "back": "返回"
   },
   "app": {
-    "stageNotice": "当前仅完成布局。筛选、发送和评分尚未接入。",
+    "stageNotice": "地图、发送消息和分类筛选尚未接入。",
     "header": {
       "myPage": "我的页面",
       "profile": "个人资料"
@@ -219,7 +219,8 @@
       "rating": "5分中{score}分",
       "usage": "使用{months}个月",
       "verified": "购买认证",
-      "write": "写评价"
+      "write": "写评价",
+      "empty": "该国家还没有评价。"
     },
     "reviewForm": {
       "back": "返回评价列表",
@@ -237,7 +238,11 @@
       "skinType": "肤质",
       "cancel": "取消",
       "submit": "提交",
-      "privacyNote": "🔒 评价中只会显示你的肤质和国家。"
+      "privacyNote": "🔒 评价中只会显示你的肤质和国家。",
+      "photoLimit": "最多可添加{max}张照片。",
+      "photoRemove": "删除照片",
+      "ratingNone": "尚未选择评分",
+      "ratingChosen": "已选择5分中的{n}分"
     }
   }
 }

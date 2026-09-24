@@ -174,7 +174,7 @@
     "back": "Go back"
   },
   "app": {
-    "stageNotice": "Layout-only build. Filters, sending and rating are not wired up yet.",
+    "stageNotice": "Map, message sending and the category filter are not wired up yet.",
     "header": {
       "myPage": "My Page",
       "profile": "Profile"
@@ -219,7 +219,8 @@
       "rating": "Rating {score} out of 5",
       "usage": "Used for {months} months",
       "verified": "Verified purchase",
-      "write": "Write a review"
+      "write": "Write a review",
+      "empty": "No reviews from this country yet."
     },
     "reviewForm": {
       "back": "Back to reviews",
@@ -237,7 +238,11 @@
       "skinType": "Skin type",
       "cancel": "Cancel",
       "submit": "Submit",
-      "privacyNote": "🔒 Only your skin type and country are shown with the review."
+      "privacyNote": "🔒 Only your skin type and country are shown with the review.",
+      "photoLimit": "You can attach up to {max} photos.",
+      "photoRemove": "Remove photo",
+      "ratingNone": "No rating selected",
+      "ratingChosen": "{n} out of 5 selected"
     }
   }
 }

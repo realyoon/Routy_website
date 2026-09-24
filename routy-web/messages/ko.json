@@ -174,7 +174,7 @@
     "back": "돌아가기"
   },
   "app": {
-    "stageNotice": "레이아웃만 잡은 단계입니다. 필터·전송·별점은 아직 동작하지 않습니다.",
+    "stageNotice": "지도 · 메시지 전송 · 카테고리 필터는 아직 동작하지 않습니다.",
     "header": {
       "myPage": "마이페이지",
       "profile": "프로필"
@@ -219,7 +219,8 @@
       "rating": "5점 만점에 {score}점",
       "usage": "{months}개월 사용",
       "verified": "구매 인증",
-      "write": "후기 작성"
+      "write": "후기 작성",
+      "empty": "해당 국가의 후기가 아직 없어요."
     },
     "reviewForm": {
       "back": "후기 목록으로",
@@ -237,7 +238,11 @@
       "skinType": "피부 타입",
       "cancel": "취소",
       "submit": "등록하기",
-      "privacyNote": "🔒 후기에는 피부 타입과 국가만 함께 표시됩니다."
+      "privacyNote": "🔒 후기에는 피부 타입과 국가만 함께 표시됩니다.",
+      "photoLimit": "사진은 최대 {max}장까지 첨부할 수 있어요.",
+      "photoRemove": "사진 삭제",
+      "ratingNone": "별점을 선택하지 않았습니다",
+      "ratingChosen": "5점 만점에 {n}점 선택됨"
     }
   }
 }
