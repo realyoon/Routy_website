@@ -36,6 +36,10 @@
         "password": {
           "label": "Password",
           "placeholder": "Enter your password"
+        },
+        "userId": {
+          "label": "User ID",
+          "placeholder": "Enter your ID"
         }
       },
       "remember": "Keep me signed in",
@@ -49,7 +53,8 @@
       },
       "soonToast": "Coming soon",
       "noAccount": "No account yet?",
-      "toSignup": "Sign up"
+      "toSignup": "Sign up",
+      "demoHint": "Demo account — ID: qwer / Password: 12345"
     },
     "signup": {
       "title": "Sign up",
@@ -147,7 +152,9 @@
       "emailRequired": "Enter your email",
       "passwordNeedsLetterAndDigit": "Include at least one letter and one number",
       "passwordRequired": "Enter your password",
-      "passwordTooShort": "Password must be at least 8 characters"
+      "passwordTooShort": "Password must be at least 8 characters",
+      "userIdRequired": "Please enter your ID",
+      "invalidCredentials": "The ID or password is incorrect"
     }
   },
   "welcome": {
@@ -165,5 +172,71 @@
     "emptyBody": "Reloading clears what you entered. Please start from sign up again.",
     "toSignup": "Go to sign up",
     "back": "Go back"
+  },
+  "app": {
+    "stageNotice": "Layout-only build. Filters, sending and rating are not wired up yet.",
+    "header": {
+      "myPage": "My Page",
+      "profile": "Profile"
+    },
+    "tabs": {
+      "ranking": "Popular",
+      "reviews": "Reviews"
+    },
+    "ranking": {
+      "criteria": "Combination · 20s · Japan",
+      "categories": {
+        "sunscreen": "Sunscreen",
+        "toner": "Toner",
+        "cream": "Cream"
+      },
+      "categoryLabel": "Category filter",
+      "listLabel": "Popularity ranking",
+      "rank": "No. {rank}",
+      "stores": "{count} stores",
+      "soldOut": "Sold out",
+      "viewAll": "See full ranking"
+    },
+    "chat": {
+      "title": "Routy assistant",
+      "empty": "Your conversation will appear here.",
+      "inputLabel": "Message",
+      "inputPlaceholder": "Ask about a product or a route",
+      "send": "Send",
+      "savedMap": "Saved map",
+      "map": "Map"
+    },
+    "reviews": {
+      "summary": "{product} · {count} reviews",
+      "countryLabel": "Country filter",
+      "countries": {
+        "all": "All",
+        "jp": "Japan",
+        "cn": "China",
+        "kr": "Korea"
+      },
+      "listLabel": "Review list",
+      "rating": "Rating {score} out of 5",
+      "usage": "Used for {months} months",
+      "verified": "Verified purchase",
+      "write": "Write a review"
+    },
+    "reviewForm": {
+      "back": "Back to reviews",
+      "title": "Write a review",
+      "ratingLabel": "Rating",
+      "ratingStar": "{n} stars",
+      "contentLabel": "Your review",
+      "contentPlaceholder": "Tell others how the product worked for you.",
+      "photoLabel": "Photos",
+      "photoAdd": "Add a photo",
+      "authorLabel": "Author",
+      "authorNote": "(will be filled in from your profile)",
+      "name": "Name",
+      "country": "Country",
+      "skinType": "Skin type",
+      "cancel": "Cancel",
+      "submit": "Submit"
+    }
   }
 }

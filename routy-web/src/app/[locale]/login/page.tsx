@@ -13,6 +13,7 @@ import Input from '@/components/ui/Input';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { AuthErrorKey } from '@/i18n/types';
+import { isDemoAccount } from '@/lib/auth/demoAccount';
 import { loginSchema } from '@/lib/validation/auth';
 import type { LoginFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
@@ -38,11 +39,13 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: 'onSubmit',
-    defaultValues: { email: savedDraft.email, password: savedDraft.password },
+    defaultValues: { userId: savedDraft.userId, password: savedDraft.password },
   });
 
   useEffect(
@@ -61,9 +64,16 @@ export default function LoginPage() {
   const message = (key?: string) => (key ? tError(key as AuthErrorKey) : undefined);
 
   const onSubmit = (values: LoginFormValues) => {
-    const draft = { locale, email: values.email, password: values.password, remember };
+    // 서버가 없어서 데모 계정과 값만 비교한다. 진짜 인증이 아니다.
+    if (!isDemoAccount(values.userId, values.password)) {
+      setError('password', { message: 'invalidCredentials' satisfies AuthErrorKey });
+      setFocus('password');
+      return;
+    }
 
-    // 인증은 하지 않는다. 값만 찍고 넘어간다.
+    const draft = { locale, userId: values.userId, remember };
+
+    // 비밀번호는 찍지도 저장하지도 않는다.
     console.log('[Routy] login', draft);
 
     try {
@@ -75,7 +85,7 @@ export default function LoginPage() {
     // 제출이 끝났으면 평문 비밀번호를 메모리에 들고 있을 이유가 없다.
     setLoginField('password', '');
 
-    router.push('/welcome');
+    router.push('/app');
   };
 
   const socials = [
@@ -97,13 +107,13 @@ export default function LoginPage() {
 
           <section className="flex flex-col gap-[13px]">
             <Input
-              label={t('fields.email.label')}
-              type="email"
-              autoComplete="email"
-              placeholder={t('fields.email.placeholder')}
-              error={message(errors.email?.message)}
-              {...register('email', {
-                onChange: (event) => setLoginField('email', event.target.value),
+              label={t('fields.userId.label')}
+              type="text"
+              autoComplete="username"
+              placeholder={t('fields.userId.placeholder')}
+              error={message(errors.userId?.message)}
+              {...register('userId', {
+                onChange: (event) => setLoginField('userId', event.target.value),
               })}
             />
             <Input
@@ -143,6 +153,11 @@ export default function LoginPage() {
           <Button type="submit" variant="primary" size="cta" fullWidth>
             {t('cta')}
           </Button>
+
+          {/* 서버가 없어서 둔 임시 계정 안내. 진짜 인증이 붙으면 지운다. */}
+          <p className="-mt-2 rounded-[10px] border border-pink-200 bg-pink-50 px-3 py-2 text-[13px] font-bold text-pink-700">
+            {t('demoHint')}
+          </p>
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-lineSoft" />

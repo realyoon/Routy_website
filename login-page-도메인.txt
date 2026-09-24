@@ -10,7 +10,8 @@ Routy = 내 피부에 맞는 화장품을 가장 빠른 동선으로 사게 해�
 핵심 기능은 AI 챗봇 추천 / 근처 매장 재고 / 최단 쇼핑 루트.
 주 사용자는 한국을 방문한 외국인 관광객 -> 가입 때 피부 타입과 알레르기 성분을
 받고 4개 언어를 지원한다.
-현재 구현 범위: 로그인 + 회원가입 + 제출 확인(welcome) 화면. 서버/DB/인증 없음.
+현재 구현 범위: 로그인 + 회원가입 + 제출 확인(welcome) 화면,
+그리고 로그인 이후 서비스 화면 3개(인기 순위 / 후기 / 후기 작성). 서버/DB/인증 없음.
 
 
 ================================================================================
@@ -26,16 +27,16 @@ LAN 접속  : http://<내 PC 의 LAN IP>:3000
 경로 규칙 : /{locale}/{page}   - locale 접두사가 항상 붙는다 (localePrefix: always)
 locale    : en | ja | zh-CN | ko   (기본값 en)
 
-  /                  -> middleware 가 언어를 정해 /{locale} 로 보냄
-  /{locale}          -> /{locale}/login 으로 리다이렉트
-  /{locale}/login    로그인 화면
-  /{locale}/signup   회원가입 + 온보딩 화면
-  /{locale}/welcome  제출 값 확인용 임시 화면
+  /                        middleware 가 언어를 정해 /{locale} 로 보냄
+  /{locale}                /{locale}/login 으로 리다이렉트
+  /{locale}/login          로그인 화면  (데모: 아이디 qwer / 비밀번호 12345)
+  /{locale}/signup         회원가입 + 온보딩 화면
+  /{locale}/welcome        회원가입 제출 값 확인용 임시 화면
+  /{locale}/app            [화면1] 메인 - 인기 순위 + 챗봇   <- 로그인 성공 시 도착
+  /{locale}/app/reviews    [화면2] 후기 목록 + 챗봇
+  /{locale}/app/reviews/new[화면3] 후기 작성 (단일 컬럼 폼)
 
-전체 12개 실주소:
-  /en/login    /ja/login    /zh-CN/login    /ko/login
-  /en/signup   /ja/signup   /zh-CN/signup   /ko/signup
-  /en/welcome  /ja/welcome  /zh-CN/welcome  /ko/welcome
+언어 4개 x 페이지 6개 = 24개 실주소
 
 언어 결정 순서 (src/middleware.ts):
   1) 쿠키 NEXT_LOCALE (maxAge 1년)
@@ -194,7 +195,7 @@ sessionStorage
       { locale, email, password, countryCode, ageBand,
         onboardingMode, skinType, isSensitive, presetAvoided, customAvoided }
   'routy.draftLogin'   로그인 제출 값
-      { locale, email, password, remember }
+      { locale, userId, remember }        비밀번호는 저장하지 않는다
   -> /welcome 이 routy.draftSignup 을 읽어 보여준다. 읽을 때 SKIN_TYPE_CODES /
      ALLERGEN_CODES 로 걸러서 쓴다(값을 그대로 믿지 않는다).
   -> 새로고침하면 사라져도 되는 값이다.
@@ -213,12 +214,14 @@ zustand (메모리)
   /  ->(middleware: 쿠키/헤더/en)-> /{locale} -> /{locale}/login
 
   [login]
-    이메일 + 비밀번호 입력 -> loginSchema 검증
-      실패 -> 필드 아래 오류 표시
-      성공 -> console.log('[Routy] login', draft)
-              sessionStorage['routy.draftLogin'] 저장
-              비밀번호를 스토어에서 지움
-              /welcome 으로 이동          ** 인증은 하지 않는다 **
+    아이디 + 비밀번호 입력 -> loginSchema 검증 (빈 값인지만 본다)
+      -> src/lib/auth/demoAccount.ts 의 값과 비교  (qwer / 12345)
+      불일치 -> 비밀번호 칸 아래 "아이디 또는 비밀번호가 올바르지 않습니다" + 포커스 이동
+      일치   -> console.log('[Routy] login', draft)   (비밀번호는 찍지 않는다)
+                sessionStorage['routy.draftLogin'] 저장 (비밀번호 제외)
+                비밀번호를 스토어에서 지움
+                /{locale}/app 으로 이동     ** 진짜 인증이 아니다 **
+                클라이언트 비교라 빌드 결과에 계정이 그대로 들어간다
     소셜 3개(Google/LINE/WeChat) + 비밀번호 찾기 -> 준비 중 토스트만 (2.2초)
     탭 '회원가입' -> /{locale}/signup
     ** 로그인 화면에는 온보딩(피부 타입/알레르기/설문)이 들어가지 않는다 **
@@ -242,6 +245,43 @@ zustand (메모리)
     draft 있음 + 온보딩 작성함 -> 이메일 + 피부타입/민감성/알레르기 칩
     draft 있음 + SKIPPED      -> 프로필 칩 없이 "아직 작성하지 않았다" 안내
     draft 없음(새로고침 등)    -> 빈 상태 안내 + 회원가입으로 가는 링크
+
+
+================================================================================
+[7-1] 서비스 화면 도메인 (1단계 = 배치만)
+================================================================================
+
+공통 헤더 (3개 화면 동일, AppHeader.tsx)
+  좌: 로고 + Routy 워드마크 + My Page 버튼(MyPageButton.tsx)
+  가운데: 빈 공간 (flex-1)
+  우: 현재 언어 표시 + 원형 프로필 버튼
+
+화면1 /app  - 좌 40% / 우 60%
+  좌(RankingPanel): 탭(인기 순위 활성) / 기준 문구 / 카테고리 칩 3개(가로 스크롤)
+                    / 순위 리스트 4개 / 순위 전체 보기 버튼
+       리스트 아이템: 순위번호 + 썸네일 자리 + 제품명 + 가격·특징 + 재고 매장 수(0이면 품절)
+  우(ChatPanel)  : 빈 대화 영역(flex-1, overflow-y-auto) / 하단 고정 입력창 + 원형 전송 버튼
+                    / 우측 하단 세로 플로팅 버튼 2개 (저장한 지도, 지도)
+
+화면2 /app/reviews - 헤더와 ChatPanel 은 화면1 과 같은 컴포넌트 재사용
+  좌(ReviewsPanel): 탭(후기 활성) / 제품명 + 후기 개수 / 국가 칩(전체·일본·중국·한국)
+                    / 후기 카드 3개 / 후기 작성 버튼
+       후기 카드: 프로필 원 + "피부타입 · 연령대 · 국가" + 별 5개와 점수
+                  + "날짜 · 사용기간 · 구매 인증" + 본문 + 성분 태그 + 구분선
+
+화면3 /app/reviews/new - 좌우 분할 없는 세로 단일 컬럼 폼
+  뒤로가기 링크 / 제목 + 대상 제품명 / 별점 5개 / 본문 textarea
+  / 사진 첨부 박스 / 작성자 정보(이름·국가·피부타입, disabled) / 취소 + 등록하기(2배 너비)
+
+동작 범위 (1단계)
+  동작함     : 탭 이동, 후기 작성 이동, 취소·뒤로가기, 챗봇 입력창과 후기 textarea 타이핑
+  동작 안 함 : 카테고리·국가 필터, 전송, 별점 선택, 사진 첨부, 등록, 순위 전체 보기,
+               My Page, 프로필, 플로팅 버튼 2개
+  각 화면 상단의 안내 배지(StageNotice)가 이 사실을 알려 준다. 다음 단계에서 지운다.
+
+임시 데이터: src/lib/mock/appMock.ts (제품 4개, 후기 3개, 작성자 1명)
+  제품명·가격·후기 본문은 번역 대상이 아니라 데이터라 messages/ 가 아니라 여기 있다.
+  피부타입·연령대·국가·성분은 코드로 들고 화면에서 auth.signup.* 문구로 바꿔 쓴다.
 
 
 ================================================================================
@@ -276,7 +316,9 @@ auth.signup
   allergy.{other,otherLabel,otherPlaceholder,otherHelp,otherRemove,otherEnterHint},
   cta, notice
 
-auth.errors   (11개, AuthErrorKey 와 1:1)
+auth.errors   (13개, AuthErrorKey 와 1:1. userIdRequired, invalidCredentials 포함)
+app           서비스 화면 3개 문구
+              stageNotice, header.*, tabs.*, ranking.*, chat.*, reviews.*, reviewForm.*
 welcome       temporaryNotice, title, body, emailLabel, profileLabel, skinTypeLabel,
               sensitiveLabel, allergyLabel, noneSelected, skippedNotice,
               emptyTitle, emptyBody, toSignup, back

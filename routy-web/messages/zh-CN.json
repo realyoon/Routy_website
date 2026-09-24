@@ -36,6 +36,10 @@
         "password": {
           "label": "密码",
           "placeholder": "请输入密码"
+        },
+        "userId": {
+          "label": "账号",
+          "placeholder": "请输入账号"
         }
       },
       "remember": "保持登录状态",
@@ -49,7 +53,8 @@
       },
       "soonToast": "功能正在准备中",
       "noAccount": "还没有账号？",
-      "toSignup": "注册"
+      "toSignup": "注册",
+      "demoHint": "演示账号 — 账号: qwer / 密码: 12345"
     },
     "signup": {
       "title": "注册",
@@ -147,7 +152,9 @@
       "emailRequired": "请输入邮箱",
       "passwordNeedsLetterAndDigit": "请至少包含一个字母和一个数字",
       "passwordRequired": "请输入密码",
-      "passwordTooShort": "密码至少需要 8 位"
+      "passwordTooShort": "密码至少需要 8 位",
+      "userIdRequired": "请输入账号",
+      "invalidCredentials": "账号或密码不正确"
     }
   },
   "welcome": {
@@ -165,5 +172,71 @@
     "emptyBody": "刷新后填写的内容会消失，请从注册重新开始。",
     "toSignup": "前往注册",
     "back": "返回"
+  },
+  "app": {
+    "stageNotice": "当前仅完成布局。筛选、发送和评分尚未接入。",
+    "header": {
+      "myPage": "我的页面",
+      "profile": "个人资料"
+    },
+    "tabs": {
+      "ranking": "热门排行",
+      "reviews": "评价"
+    },
+    "ranking": {
+      "criteria": "混合性 · 20多岁 · 日本",
+      "categories": {
+        "sunscreen": "防晒",
+        "toner": "爽肤水",
+        "cream": "面霜"
+      },
+      "categoryLabel": "分类筛选",
+      "listLabel": "热门排行",
+      "rank": "第{rank}名",
+      "stores": "{count}家门店",
+      "soldOut": "已售罄",
+      "viewAll": "查看完整排行"
+    },
+    "chat": {
+      "title": "Routy 助手",
+      "empty": "对话内容将显示在这里。",
+      "inputLabel": "消息",
+      "inputPlaceholder": "询问产品或路线",
+      "send": "发送",
+      "savedMap": "已保存的地图",
+      "map": "地图"
+    },
+    "reviews": {
+      "summary": "{product} · {count}条评价",
+      "countryLabel": "国家筛选",
+      "countries": {
+        "all": "全部",
+        "jp": "日本",
+        "cn": "中国",
+        "kr": "韩国"
+      },
+      "listLabel": "评价列表",
+      "rating": "5分中{score}分",
+      "usage": "使用{months}个月",
+      "verified": "购买认证",
+      "write": "写评价"
+    },
+    "reviewForm": {
+      "back": "返回评价列表",
+      "title": "写评价",
+      "ratingLabel": "评分",
+      "ratingStar": "{n}星",
+      "contentLabel": "评价内容",
+      "contentPlaceholder": "请写下你的使用体验。",
+      "photoLabel": "上传照片",
+      "photoAdd": "添加照片",
+      "authorLabel": "作者信息",
+      "authorNote": "(将从个人资料自动同步)",
+      "name": "姓名",
+      "country": "国家",
+      "skinType": "肤质",
+      "cancel": "取消",
+      "submit": "提交"
+    }
   }
 }

@@ -25,6 +25,8 @@ export const DEFAULT_COUNTRY: CountryCode = 'jp';
 export type AuthErrorKey =
   | 'emailRequired'
   | 'emailInvalid'
+  | 'userIdRequired'
+  | 'invalidCredentials'
   | 'passwordRequired'
   | 'passwordTooShort'
   | 'passwordNeedsLetterAndDigit'

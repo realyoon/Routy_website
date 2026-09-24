@@ -36,6 +36,10 @@
         "password": {
           "label": "비밀번호",
           "placeholder": "비밀번호를 입력하세요"
+        },
+        "userId": {
+          "label": "아이디",
+          "placeholder": "아이디를 입력하세요"
         }
       },
       "remember": "로그인 상태 유지",
@@ -49,7 +53,8 @@
       },
       "soonToast": "준비 중인 기능이에요",
       "noAccount": "계정이 없으신가요?",
-      "toSignup": "회원가입"
+      "toSignup": "회원가입",
+      "demoHint": "데모 계정 — 아이디 qwer / 비밀번호 12345"
     },
     "signup": {
       "title": "회원가입",
@@ -147,7 +152,9 @@
       "emailRequired": "이메일을 입력해주세요",
       "passwordNeedsLetterAndDigit": "영문과 숫자를 각각 1자 이상 포함해주세요",
       "passwordRequired": "비밀번호를 입력해주세요",
-      "passwordTooShort": "비밀번호는 8자 이상이어야 합니다"
+      "passwordTooShort": "비밀번호는 8자 이상이어야 합니다",
+      "userIdRequired": "아이디를 입력해주세요",
+      "invalidCredentials": "아이디 또는 비밀번호가 올바르지 않습니다"
     }
   },
   "welcome": {
@@ -165,5 +172,71 @@
     "emptyBody": "새로고침하면 입력한 값이 사라집니다. 회원가입부터 다시 진행해주세요.",
     "toSignup": "회원가입으로",
     "back": "돌아가기"
+  },
+  "app": {
+    "stageNotice": "레이아웃만 잡은 단계입니다. 필터·전송·별점은 아직 동작하지 않습니다.",
+    "header": {
+      "myPage": "마이페이지",
+      "profile": "프로필"
+    },
+    "tabs": {
+      "ranking": "인기 순위",
+      "reviews": "후기"
+    },
+    "ranking": {
+      "criteria": "복합성 · 20대 · 일본 기준",
+      "categories": {
+        "sunscreen": "선크림",
+        "toner": "토너",
+        "cream": "크림"
+      },
+      "categoryLabel": "카테고리 필터",
+      "listLabel": "인기 순위",
+      "rank": "{rank}위",
+      "stores": "{count}개 매장",
+      "soldOut": "품절",
+      "viewAll": "순위 전체 보기"
+    },
+    "chat": {
+      "title": "Routy 어시스턴트",
+      "empty": "대화 내용이 여기에 표시됩니다.",
+      "inputLabel": "메시지",
+      "inputPlaceholder": "제품이나 동선을 물어보세요",
+      "send": "전송",
+      "savedMap": "저장한 지도",
+      "map": "지도"
+    },
+    "reviews": {
+      "summary": "{product} · 후기 {count}개",
+      "countryLabel": "국가 필터",
+      "countries": {
+        "all": "전체",
+        "jp": "일본",
+        "cn": "중국",
+        "kr": "한국"
+      },
+      "listLabel": "후기 목록",
+      "rating": "5점 만점에 {score}점",
+      "usage": "{months}개월 사용",
+      "verified": "구매 인증",
+      "write": "후기 작성"
+    },
+    "reviewForm": {
+      "back": "후기 목록으로",
+      "title": "후기 작성",
+      "ratingLabel": "별점",
+      "ratingStar": "별 {n}개",
+      "contentLabel": "후기 내용",
+      "contentPlaceholder": "제품을 사용한 경험을 적어 주세요.",
+      "photoLabel": "사진 첨부",
+      "photoAdd": "사진 추가",
+      "authorLabel": "작성자 정보",
+      "authorNote": "(프로필에서 자동 연동 예정)",
+      "name": "이름",
+      "country": "국가",
+      "skinType": "피부 타입",
+      "cancel": "취소",
+      "submit": "등록하기"
+    }
   }
 }

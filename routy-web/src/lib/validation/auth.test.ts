@@ -7,6 +7,7 @@ import {
   passwordSchema,
   signupSchema,
 } from './auth';
+import { isDemoAccount } from '../auth/demoAccount';
 
 /** 첫 번째 오류의 번역 키만 꺼낸다. */
 const firstIssue = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
@@ -75,11 +76,34 @@ describe('폼 스키마', () => {
     ).toBe(true);
   });
 
-  it('로그인은 비밀번호가 있는지만 본다', () => {
-    expect(loginSchema.safeParse({ email: 'name@email.com', password: 'x' }).success).toBe(true);
-    expect(firstIssue(loginSchema.safeParse({ email: 'name@email.com', password: '' }))).toBe(
+  it('로그인은 아이디와 비밀번호가 있는지만 본다', () => {
+    expect(loginSchema.safeParse({ userId: 'qwer', password: 'x' }).success).toBe(true);
+    expect(firstIssue(loginSchema.safeParse({ userId: '', password: 'x' }))).toBe('userIdRequired');
+    expect(firstIssue(loginSchema.safeParse({ userId: 'qwer', password: '' }))).toBe(
       'passwordRequired',
     );
+  });
+
+  it('로그인 아이디는 이메일 형식을 요구하지 않는다', () => {
+    // 데모 계정처럼 이메일이 아닌 아이디도 통과해야 한다.
+    expect(loginSchema.safeParse({ userId: 'qwer', password: '12345' }).success).toBe(true);
+  });
+});
+
+describe('데모 계정', () => {
+  it('아이디와 비밀번호가 모두 맞아야 통과한다', () => {
+    expect(isDemoAccount('qwer', '12345')).toBe(true);
+    expect(isDemoAccount('qwer', '1234')).toBe(false);
+    expect(isDemoAccount('qwe', '12345')).toBe(false);
+    expect(isDemoAccount('', '')).toBe(false);
+  });
+
+  it('아이디의 앞뒤 공백은 무시한다', () => {
+    expect(isDemoAccount('  qwer  ', '12345')).toBe(true);
+  });
+
+  it('비밀번호는 공백까지 그대로 비교한다', () => {
+    expect(isDemoAccount('qwer', ' 12345 ')).toBe(false);
   });
 });
 

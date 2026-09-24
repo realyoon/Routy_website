@@ -36,6 +36,10 @@
         "password": {
           "label": "パスワード",
           "placeholder": "パスワードを入力してください"
+        },
+        "userId": {
+          "label": "ID",
+          "placeholder": "ID を入力してください"
         }
       },
       "remember": "ログイン状態を保持",
@@ -49,7 +53,8 @@
       },
       "soonToast": "準備中の機能です",
       "noAccount": "アカウントをお持ちでないですか？",
-      "toSignup": "新規登録"
+      "toSignup": "新規登録",
+      "demoHint": "デモアカウント — ID: qwer / パスワード: 12345"
     },
     "signup": {
       "title": "新規登録",
@@ -147,7 +152,9 @@
       "emailRequired": "メールアドレスを入力してください",
       "passwordNeedsLetterAndDigit": "英字と数字をそれぞれ1文字以上含めてください",
       "passwordRequired": "パスワードを入力してください",
-      "passwordTooShort": "パスワードは8文字以上で入力してください"
+      "passwordTooShort": "パスワードは8文字以上で入力してください",
+      "userIdRequired": "ID を入力してください",
+      "invalidCredentials": "ID またはパスワードが正しくありません"
     }
   },
   "welcome": {
@@ -165,5 +172,71 @@
     "emptyBody": "再読み込みすると入力内容は消えます。新規登録からやり直してください。",
     "toSignup": "新規登録へ",
     "back": "戻る"
+  },
+  "app": {
+    "stageNotice": "レイアウトのみの段階です。フィルターや送信、評価はまだ動作しません。",
+    "header": {
+      "myPage": "マイページ",
+      "profile": "プロフィール"
+    },
+    "tabs": {
+      "ranking": "人気ランキング",
+      "reviews": "レビュー"
+    },
+    "ranking": {
+      "criteria": "混合肌 · 20代 · 日本基準",
+      "categories": {
+        "sunscreen": "日焼け止め",
+        "toner": "化粧水",
+        "cream": "クリーム"
+      },
+      "categoryLabel": "カテゴリー絞り込み",
+      "listLabel": "人気ランキング",
+      "rank": "{rank}位",
+      "stores": "{count}店舗",
+      "soldOut": "在庫なし",
+      "viewAll": "ランキングをすべて見る"
+    },
+    "chat": {
+      "title": "Routy アシスタント",
+      "empty": "ここに会話が表示されます。",
+      "inputLabel": "メッセージ",
+      "inputPlaceholder": "製品やルートについて聞いてください",
+      "send": "送信",
+      "savedMap": "保存した地図",
+      "map": "地図"
+    },
+    "reviews": {
+      "summary": "{product} · レビュー{count}件",
+      "countryLabel": "国で絞り込み",
+      "countries": {
+        "all": "すべて",
+        "jp": "日本",
+        "cn": "中国",
+        "kr": "韓国"
+      },
+      "listLabel": "レビュー一覧",
+      "rating": "5点中{score}点",
+      "usage": "{months}か月使用",
+      "verified": "購入認証",
+      "write": "レビューを書く"
+    },
+    "reviewForm": {
+      "back": "レビュー一覧へ",
+      "title": "レビューを書く",
+      "ratingLabel": "評価",
+      "ratingStar": "星{n}つ",
+      "contentLabel": "レビュー内容",
+      "contentPlaceholder": "使ってみた感想を書いてください。",
+      "photoLabel": "写真を添付",
+      "photoAdd": "写真を追加",
+      "authorLabel": "投稿者情報",
+      "authorNote": "(プロフィールから自動連携予定)",
+      "name": "名前",
+      "country": "国",
+      "skinType": "肌タイプ",
+      "cancel": "キャンセル",
+      "submit": "投稿する"
+    }
   }
 }

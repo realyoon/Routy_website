@@ -15,7 +15,7 @@ export interface SignupDraft {
 }
 
 export interface LoginDraft {
-  email: string;
+  userId: string;
   password: string;
   remember: boolean;
 }
@@ -36,7 +36,7 @@ const EMPTY_SIGNUP: SignupDraft = {
   ageBand: '',
 };
 
-const EMPTY_LOGIN: LoginDraft = { email: '', password: '', remember: false };
+const EMPTY_LOGIN: LoginDraft = { userId: '', password: '', remember: false };
 
 export const useAuthFormStore = create<AuthFormState>((set) => ({
   signup: { ...EMPTY_SIGNUP },

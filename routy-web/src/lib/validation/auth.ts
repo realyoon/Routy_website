@@ -51,11 +51,15 @@ export const signupSchema = z.object({
 });
 
 /**
- * 로그인 폼. 비밀번호는 있는지만 본다.
- * 이미 만든 비밀번호에 가입 규칙을 다시 들이대면 예전 비밀번호로 못 들어온다.
+ * 로그인 폼. 아이디와 비밀번호가 있는지만 본다.
+ *
+ * 아이디는 형식을 따지지 않는다. 가입은 이메일로 받지만 로그인은 아이디로도 들어올 수 있고,
+ * 형식 검사를 걸면 데모 계정(qwer)처럼 이메일이 아닌 아이디가 막힌다.
+ * 비밀번호도 가입 규칙을 다시 들이대지 않는다. 예전 비밀번호로 못 들어오기 때문이다.
+ * 값이 맞는지는 스키마가 아니라 제출 핸들러에서 확인한다.
  */
 export const loginSchema = z.object({
-  email: emailSchema,
+  userId: z.string().trim().min(1, { message: key('userIdRequired') }),
   password: z.string().min(1, { message: key('passwordRequired') }),
 });
 
