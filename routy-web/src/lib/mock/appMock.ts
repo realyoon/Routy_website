@@ -141,15 +141,7 @@ export const MOCK_AUTHOR = {
 export const CATEGORY_KEYS = ['sunscreen', 'toner', 'cream'] as const;
 
 /**
- * 국가 필터 칩. 'all' 은 강조(브랜드 배경)로 두고 나머지는 국기와 함께 보여준다.
- *
- * 주의: 국기 이모지는 Windows 에서 국기로 렌더되지 않고 'JP' 같은 글자 두 개로 보인다.
- *       OS 폰트에 국기 글리프가 없어서 그렇고, 코드 문제는 아니다.
- *       국기 모양이 꼭 필요하면 SVG 아이콘으로 바꿔야 한다.
+ * 국가 필터 칩. 'all' 은 브랜드 배경으로 강조하고 나머지는 흰 배경으로 둔다.
+ * 국기 아이콘은 아직 넣지 않는다.
  */
-export const REVIEW_COUNTRY_FILTERS = [
-  { key: 'all', flag: '' },
-  { key: 'jp', flag: '🇯🇵' },
-  { key: 'cn', flag: '🇨🇳' },
-  { key: 'kr', flag: '🇰🇷' },
-] as const;
+export const REVIEW_COUNTRY_KEYS = ['all', 'jp', 'cn', 'kr'] as const;

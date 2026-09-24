@@ -14,7 +14,7 @@ export default function MyPageButton() {
   return (
     <button
       type="button"
-      className={`inline-flex h-[28px] items-center rounded-[10px] bg-brand px-[14px] text-[11px] font-bold leading-none text-white ${APP_TAP}`}
+      className={`inline-flex h-[34px] items-center rounded-[11px] bg-brand px-[18px] text-[13px] font-bold leading-none text-white ${APP_TAP}`}
     >
       {t('myPage')}
     </button>

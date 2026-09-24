@@ -10,7 +10,7 @@ export default function StageNotice() {
   const t = useTranslations('app');
 
   return (
-    <p className="rounded-[8px] bg-blush-100 px-2.5 py-1.5 text-[9px] leading-[1.5] text-brand-soft">
+    <p className="rounded-[9px] bg-blush-100 px-3 py-2 text-[11px] leading-[1.5] text-brand-soft">
       {t('stageNotice')}
     </p>
   );

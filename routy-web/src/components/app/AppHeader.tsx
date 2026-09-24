@@ -19,10 +19,10 @@ export default function AppHeader() {
   const locale = useLocale() as Locale;
 
   return (
-    <header className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-edge bg-white px-4">
+    <header className="flex h-[62px] shrink-0 items-center gap-3 border-b border-edge bg-white px-5">
       <Link href="/app" className={`flex items-center gap-1.5 rounded-[8px] ${APP_TAP}`}>
-        <RoutyMark size={24} />
-        <span className="font-wordmark text-[17px] font-bold leading-none tracking-[-0.4px] text-brandBlack">
+        <RoutyMark size={30} />
+        <span className="font-wordmark text-[21px] font-bold leading-none tracking-[-0.4px] text-brandBlack">
           {tCommon('wordmark')}
         </span>
       </Link>
@@ -33,16 +33,16 @@ export default function AppHeader() {
       <div className="flex-1" />
 
       {/* 표시만 한다. 언어 전환은 로그인 화면의 언어 칩이 맡는다. */}
-      <span className="text-[11px] font-bold text-ink-500" lang={locale}>
+      <span className="text-[13px] font-bold text-ink-500" lang={locale}>
         {LOCALE_LABELS[locale]}
       </span>
 
       <button
         type="button"
         aria-label={t('profile')}
-        className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-blush-100 text-brand ${APP_TAP}`}
+        className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-blush-100 text-brand ${APP_TAP}`}
       >
-        <IconUser size={15} stroke={1.9} aria-hidden="true" />
+        <IconUser size={18} stroke={1.9} aria-hidden="true" />
       </button>
     </header>
   );

@@ -44,7 +44,7 @@ export default function SideTabs({ value }: { value: TabValue }) {
       role="tablist"
       aria-label={`${t('ranking')} / ${t('reviews')}`}
       onKeyDown={handleKeyDown}
-      className="flex gap-1 rounded-[9px] bg-blush-50 p-[3px]"
+      className="flex gap-1 rounded-[11px] bg-blush-100/70 p-[4px]"
     >
       {ORDER.map((tab) => {
         const selected = tab === value;
@@ -57,7 +57,7 @@ export default function SideTabs({ value }: { value: TabValue }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => move(tab)}
             className={clsx(
-              'flex-1 rounded-[7px] py-[6px] text-[11.5px] leading-none',
+              'flex-1 rounded-[9px] py-[9px] text-[14px] leading-none',
               APP_TAP,
               selected ? 'bg-white font-bold text-brand' : 'bg-transparent font-medium text-brand-soft',
             )}

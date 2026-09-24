@@ -4,7 +4,7 @@ import { IconStarFilled } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { MOCK_REVIEWS, REVIEW_COUNTRY_FILTERS, REVIEW_TARGET } from '@/lib/mock/appMock';
+import { MOCK_REVIEWS, REVIEW_COUNTRY_KEYS, REVIEW_TARGET } from '@/lib/mock/appMock';
 import type { PastelTone } from '@/lib/mock/appMock';
 import SideTabs from './SideTabs';
 import StageNotice from './StageNotice';
@@ -25,23 +25,22 @@ export default function ReviewsPanel() {
   const tSignup = useTranslations('auth.signup');
 
   return (
-    <div className="flex flex-col gap-2.5 p-3.5">
+    <div className="flex flex-col gap-3 p-5">
       <SideTabs value="reviews" />
       <StageNotice />
 
-      <p className="text-[10.5px] font-medium text-brand-soft">
+      <p className="text-[13px] font-medium text-brand-soft">
         {t('summary', { product: REVIEW_TARGET.productName, count: REVIEW_TARGET.reviewCount })}
       </p>
 
-      {/* 국가 필터. '전체'만 브랜드 배경으로 강조한다. */}
+      {/* 국가 필터. '전체'만 브랜드 배경으로 강조한다. 국기 아이콘은 아직 없다. */}
       <div
         role="group"
         aria-label={t('countryLabel')}
         className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5"
       >
-        {REVIEW_COUNTRY_FILTERS.map(({ key, flag }) => (
+        {REVIEW_COUNTRY_KEYS.map((key) => (
           <PillChip key={key} tone={key === 'all' ? 'solid' : 'plain'}>
-            {flag ? <span aria-hidden="true">{flag}</span> : null}
             {t(`countries.${key}`)}
           </PillChip>
         ))}
@@ -51,14 +50,14 @@ export default function ReviewsPanel() {
         {MOCK_REVIEWS.map((review) => (
           <li
             key={review.id}
-            className="border-b border-edge-soft py-3 first:pt-1 last:border-b-0"
+            className="border-b border-edge-soft py-4 first:pt-1 last:border-b-0"
           >
             <article className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    'flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                    'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold',
                     TONE[review.tone],
                   )}
                 >
@@ -66,7 +65,7 @@ export default function ReviewsPanel() {
                 </span>
 
                 <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                  <span className="truncate text-[10.5px] font-bold leading-none text-ink-900">
+                  <span className="truncate text-[13px] font-bold leading-none text-ink-900">
                     {tSignup(`skinType.options.${review.skinType}.title`)} ·{' '}
                     {tSignup(`ageRanges.${review.ageBand}`)} ·{' '}
                     {tSignup(`countries.${review.country}`)}
@@ -77,12 +76,12 @@ export default function ReviewsPanel() {
                       {[1, 2, 3, 4, 5].map((n) => (
                         <IconStarFilled
                           key={n}
-                          size={11}
+                          size={14}
                           className={n <= review.score ? 'text-brand' : 'text-starEmpty'}
                         />
                       ))}
                     </span>
-                    <span className="text-[9.5px] font-bold text-ink-500">
+                    <span className="text-[11.5px] font-bold text-ink-500">
                       {review.score.toFixed(1)}
                     </span>
                     <span className="sr-only">{t('rating', { score: review.score })}</span>
@@ -90,19 +89,19 @@ export default function ReviewsPanel() {
                 </span>
               </div>
 
-              <p className="text-[9px] leading-none text-ink-400">
+              <p className="text-[11px] leading-none text-ink-400">
                 {review.date} · {t('usage', { months: review.usageMonths })}
                 {review.verified ? ` · ${t('verified')}` : ''}
               </p>
 
-              <p className="text-[11px] leading-[1.6] text-ink-900">{review.body}</p>
+              <p className="text-[13.5px] leading-[1.6] text-ink-900">{review.body}</p>
 
               {review.tags.length > 0 ? (
                 <ul className="flex flex-wrap gap-1">
                   {review.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full bg-mint-50 px-2 py-[3px] text-[9px] font-bold leading-none text-mint-700"
+                      className="rounded-full bg-mint-50 px-2.5 py-[5px] text-[11px] font-bold leading-none text-mint-700"
                     >
                       {tSignup(`allergy.options.${tag}`)}
                     </li>
@@ -116,7 +115,7 @@ export default function ReviewsPanel() {
 
       <Link
         href="/app/reviews/new"
-        className={`flex w-full items-center justify-center rounded-[9px] bg-brand py-[10px] text-[11.5px] font-bold text-white ${APP_TAP}`}
+        className={`flex w-full items-center justify-center rounded-[11px] bg-brand py-[13px] text-[14px] font-bold text-white ${APP_TAP}`}
       >
         {t('write')}
       </Link>

@@ -20,14 +20,14 @@ export default function ChatPanel() {
   return (
     <section aria-label={t('title')} className="relative flex min-h-0 flex-1 flex-col bg-white">
       {/* 대화가 쌓일 자리. 지금은 눈에 띄지 않는 안내 문구만 둔다. */}
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5">
-        <p className="max-w-[240px] text-center text-[10.5px] leading-[1.6] text-ghost">
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-8">
+        <p className="max-w-[300px] text-center text-[13px] leading-[1.6] text-ghost">
           {t('empty')}
         </p>
       </div>
 
       {/* 우측 하단 플로팅 버튼 2개 (세로) */}
-      <div className="pointer-events-none absolute bottom-[68px] right-3 flex flex-col gap-1.5">
+      <div className="pointer-events-none absolute bottom-[90px] right-5 flex flex-col gap-2">
         {[
           { key: 'savedMap', label: t('savedMap'), Icon: IconBookmark },
           { key: 'map', label: t('map'), Icon: IconMap2 },
@@ -35,18 +35,18 @@ export default function ChatPanel() {
           <button
             key={key}
             type="button"
-            className={`pointer-events-auto flex items-center gap-1 rounded-full border border-edge bg-white px-2.5 py-[5px] text-[9.5px] font-bold text-ink-500 ${APP_TAP}`}
+            className={`pointer-events-auto flex items-center gap-1.5 rounded-full border border-edge bg-white px-3.5 py-[8px] text-[12px] font-bold text-ink-500 ${APP_TAP}`}
           >
-            <Icon size={12} stroke={1.9} aria-hidden="true" className="shrink-0 text-brand" />
+            <Icon size={15} stroke={1.9} aria-hidden="true" className="shrink-0 text-brand" />
             {label}
           </button>
         ))}
       </div>
 
       {/* 하단 고정 입력줄 */}
-      <div className="shrink-0 border-t border-edge p-3">
+      <div className="shrink-0 border-t border-edge p-4">
         <form
-          className="flex items-center gap-1.5"
+          className="mx-auto flex w-full max-w-[720px] items-center gap-2"
           onSubmit={(event) => {
             // 아직 전송하지 않는다. 새로고침만 막는다.
             event.preventDefault();
@@ -61,14 +61,14 @@ export default function ChatPanel() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t('inputPlaceholder')}
-            className={`h-[32px] w-full rounded-full border border-edge bg-mist px-3.5 text-[11px] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
+            className={`h-[42px] w-full rounded-full border border-edge bg-mist px-5 text-[13.5px] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
           />
           <button
             type="submit"
             aria-label={t('send')}
-            className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-brand text-white ${APP_TAP}`}
+            className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand text-white ${APP_TAP}`}
           >
-            <IconSend size={15} stroke={1.9} aria-hidden="true" />
+            <IconSend size={18} stroke={1.9} aria-hidden="true" />
           </button>
         </form>
       </div>
