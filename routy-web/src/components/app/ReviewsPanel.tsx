@@ -29,7 +29,7 @@ export default function ReviewsPanel() {
       <SideTabs value="reviews" />
       <StageNotice />
 
-      <p className="text-[13px] font-medium text-brand-soft">
+      <p className="text-[14px] font-medium text-brand-soft">
         {t('summary', { product: REVIEW_TARGET.productName, count: REVIEW_TARGET.reviewCount })}
       </p>
 
@@ -57,7 +57,7 @@ export default function ReviewsPanel() {
                 <span
                   aria-hidden="true"
                   className={clsx(
-                    'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold',
+                    'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[14px] font-bold',
                     TONE[review.tone],
                   )}
                 >
@@ -65,7 +65,7 @@ export default function ReviewsPanel() {
                 </span>
 
                 <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                  <span className="truncate text-[13px] font-bold leading-none text-ink-900">
+                  <span className="truncate text-[14px] font-bold leading-none text-ink-900">
                     {tSignup(`skinType.options.${review.skinType}.title`)} ·{' '}
                     {tSignup(`ageRanges.${review.ageBand}`)} ·{' '}
                     {tSignup(`countries.${review.country}`)}
@@ -81,7 +81,7 @@ export default function ReviewsPanel() {
                         />
                       ))}
                     </span>
-                    <span className="text-[11.5px] font-bold text-ink-500">
+                    <span className="text-[12.5px] font-bold text-ink-500">
                       {review.score.toFixed(1)}
                     </span>
                     <span className="sr-only">{t('rating', { score: review.score })}</span>
@@ -89,19 +89,19 @@ export default function ReviewsPanel() {
                 </span>
               </div>
 
-              <p className="text-[11px] leading-none text-ink-400">
+              <p className="text-[12px] leading-none text-ink-400">
                 {review.date} · {t('usage', { months: review.usageMonths })}
                 {review.verified ? ` · ${t('verified')}` : ''}
               </p>
 
-              <p className="text-[13.5px] leading-[1.6] text-ink-900">{review.body}</p>
+              <p className="text-[14.5px] leading-[1.6] text-ink-900">{review.body}</p>
 
               {review.tags.length > 0 ? (
                 <ul className="flex flex-wrap gap-1">
                   {review.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full bg-mint-50 px-2.5 py-[5px] text-[11px] font-bold leading-none text-mint-700"
+                      className="rounded-full bg-mint-50 px-2.5 py-[5px] text-[12px] font-bold leading-none text-mint-700"
                     >
                       {tSignup(`allergy.options.${tag}`)}
                     </li>
@@ -115,7 +115,7 @@ export default function ReviewsPanel() {
 
       <Link
         href="/app/reviews/new"
-        className={`flex w-full items-center justify-center rounded-[11px] bg-brand py-[13px] text-[14px] font-bold text-white ${APP_TAP}`}
+        className={`flex w-full items-center justify-center rounded-[11px] bg-brand py-[14px] text-[15px] font-bold text-white ${APP_TAP}`}
       >
         {t('write')}
       </Link>

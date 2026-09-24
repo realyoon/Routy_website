@@ -24,7 +24,7 @@ const TONE: Record<PillChipTone, string> = {
 
 /**
  * 서비스 화면의 필 형태 칩. 완전히 둥근 모서리.
- * 명세 치수(26px / 좌우 11px)를 전체 화면 크기에 맞춰 32px / 14px 로 키웠다.
+ * 명세 치수(26px / 좌우 11px)를 전체 화면 크기에 맞춰 34px / 15px 로 키웠다.
  * 인증 화면의 Chip(38px)과 치수가 달라 별도 컴포넌트로 둔다.
  */
 const PillChip = forwardRef<HTMLButtonElement, PillChipProps>(function PillChip(
@@ -37,8 +37,8 @@ const PillChip = forwardRef<HTMLButtonElement, PillChipProps>(function PillChip(
       type={type}
       aria-pressed={tone === 'plain' ? false : true}
       className={clsx(
-        'inline-flex h-[32px] shrink-0 items-center gap-1 rounded-full px-[14px]',
-        'text-[13px] font-bold leading-none',
+        'inline-flex h-[34px] shrink-0 items-center gap-1 rounded-full px-[15px]',
+        'text-[14px] font-bold leading-none',
         APP_TAP,
         TONE[tone],
         className,

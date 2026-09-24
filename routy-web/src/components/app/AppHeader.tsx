@@ -11,7 +11,8 @@ import { APP_TAP } from './ui/appStyles';
 
 /**
  * 세 화면이 공유하는 헤더.
- * 좌측(로고 + My Page)과 우측(언어 + 프로필) 사이를 flex-1 빈 공간으로 벌린다.
+ * 좌측은 로고와 워드마크, 우측은 언어 표시 · My Page · 프로필 순으로 두고
+ * 그 사이를 flex-1 빈 공간으로 벌린다.
  */
 export default function AppHeader() {
   const t = useTranslations('app.header');
@@ -19,30 +20,30 @@ export default function AppHeader() {
   const locale = useLocale() as Locale;
 
   return (
-    <header className="flex h-[62px] shrink-0 items-center gap-3 border-b border-edge bg-white px-5">
-      <Link href="/app" className={`flex items-center gap-1.5 rounded-[8px] ${APP_TAP}`}>
-        <RoutyMark size={30} />
-        <span className="font-wordmark text-[21px] font-bold leading-none tracking-[-0.4px] text-brandBlack">
+    <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-edge bg-white px-5">
+      <Link href="/app" className={`flex items-center gap-2 rounded-[10px] ${APP_TAP}`}>
+        <RoutyMark size={40} />
+        <span className="font-wordmark text-[30px] font-bold leading-none tracking-[-0.5px] text-brandBlack">
           {tCommon('wordmark')}
         </span>
       </Link>
-
-      <MyPageButton />
 
       {/* 가운데 빈 공간 */}
       <div className="flex-1" />
 
       {/* 표시만 한다. 언어 전환은 로그인 화면의 언어 칩이 맡는다. */}
-      <span className="text-[13px] font-bold text-ink-500" lang={locale}>
+      <span className="text-[14px] font-bold text-ink-500" lang={locale}>
         {LOCALE_LABELS[locale]}
       </span>
+
+      <MyPageButton />
 
       <button
         type="button"
         aria-label={t('profile')}
-        className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-blush-100 text-brand ${APP_TAP}`}
+        className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-blush-100 text-brand ${APP_TAP}`}
       >
-        <IconUser size={18} stroke={1.9} aria-hidden="true" />
+        <IconUser size={19} stroke={1.9} aria-hidden="true" />
       </button>
     </header>
   );

@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { MOCK_AUTHOR, REVIEW_TARGET } from '@/lib/mock/appMock';
 
 /** 섹션 제목은 전부 같은 모양이다. */
-const SECTION_LABEL = 'text-[14px] font-bold text-brand-deep';
+const SECTION_LABEL = 'text-[15px] font-bold text-brand-deep';
 
 /** 화면 3 — 후기 작성. 좌우 분할 없이 세로 한 컬럼 폼이다. */
 export default function ReviewFormPage() {
@@ -38,14 +38,14 @@ export default function ReviewFormPage() {
       <main className="mx-auto w-full max-w-[760px] flex-1 px-6 py-8">
           <Link
             href="/app/reviews"
-            className={`inline-flex items-center gap-1.5 rounded text-[13px] font-bold text-ink-500 ${APP_TAP}`}
+            className={`inline-flex items-center gap-1.5 rounded text-[14px] font-bold text-ink-500 ${APP_TAP}`}
           >
             <IconArrowLeft size={16} stroke={2} aria-hidden="true" />
             {t('back')}
           </Link>
 
-          <h1 className="mt-3 text-[22px] font-bold leading-none text-ink-900">{t('title')}</h1>
-          <p className="mt-2 text-[13px] text-brand-soft">{REVIEW_TARGET.productName}</p>
+          <h1 className="mt-3 text-[24px] font-bold leading-none text-ink-900">{t('title')}</h1>
+          <p className="mt-2 text-[14px] text-brand-soft">{REVIEW_TARGET.productName}</p>
 
           <div className="mt-4">
             <StageNotice />
@@ -85,7 +85,7 @@ export default function ReviewFormPage() {
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
                 placeholder={t('contentPlaceholder')}
-                className={`w-full resize-none rounded-[11px] border border-edge bg-white p-4 text-[13.5px] leading-[1.6] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
+                className={`w-full resize-none rounded-[11px] border border-edge bg-white p-4 text-[14.5px] leading-[1.6] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
               />
             </section>
 
@@ -96,14 +96,14 @@ export default function ReviewFormPage() {
                 className={`flex h-[96px] w-[96px] flex-col items-center justify-center gap-1.5 rounded-[11px] border border-dashed border-brand-line bg-blush-50 text-brand ${APP_TAP}`}
               >
                 <IconPlus size={22} stroke={2} aria-hidden="true" />
-                <span className="text-[11px] font-bold leading-none">{t('photoAdd')}</span>
+                <span className="text-[12px] font-bold leading-none">{t('photoAdd')}</span>
               </button>
             </section>
 
             <section className="flex flex-col gap-2">
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <h2 className={SECTION_LABEL}>{t('authorLabel')}</h2>
-                <span className="text-[11px] text-ink-400">{t('authorNote')}</span>
+                <span className="text-[12px] text-ink-400">{t('authorNote')}</span>
               </div>
 
               {/* 프로필이 붙기 전까지는 읽기 전용이다. */}
@@ -112,7 +112,7 @@ export default function ReviewFormPage() {
                   <div key={row.key} className="flex flex-col gap-1">
                     <label
                       htmlFor={`author-${row.key}`}
-                      className="text-[11.5px] font-bold text-ink-500"
+                      className="text-[12.5px] font-bold text-ink-500"
                     >
                       {row.label}
                     </label>
@@ -122,25 +122,25 @@ export default function ReviewFormPage() {
                       value={row.value}
                       disabled
                       readOnly
-                      className="h-[36px] w-full rounded-[9px] border border-edge bg-mist px-3 text-[13px] text-ink-400"
+                      className="h-[36px] w-full rounded-[9px] border border-edge bg-mist px-3 text-[14px] text-ink-400"
                     />
                   </div>
                 ))}
 
-                <p className="text-[11px] leading-[1.5] text-ink-400">{t('privacyNote')}</p>
+                <p className="text-[12px] leading-[1.5] text-ink-400">{t('privacyNote')}</p>
               </div>
             </section>
 
             <div className="flex gap-2">
               <Link
                 href="/app/reviews"
-                className={`flex flex-1 items-center justify-center rounded-[11px] bg-mist py-[13px] text-[14px] font-bold text-ink-500 ${APP_TAP}`}
+                className={`flex flex-1 items-center justify-center rounded-[11px] bg-mist py-[14px] text-[15px] font-bold text-ink-500 ${APP_TAP}`}
               >
                 {t('cancel')}
               </Link>
               <button
                 type="submit"
-                className={`flex flex-[2] items-center justify-center rounded-[11px] bg-brand py-[13px] text-[14px] font-bold text-white ${APP_TAP}`}
+                className={`flex flex-[2] items-center justify-center rounded-[11px] bg-brand py-[14px] text-[15px] font-bold text-white ${APP_TAP}`}
               >
                 {t('submit')}
               </button>

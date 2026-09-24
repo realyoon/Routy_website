@@ -57,7 +57,7 @@ export default function SideTabs({ value }: { value: TabValue }) {
             tabIndex={selected ? 0 : -1}
             onClick={() => move(tab)}
             className={clsx(
-              'flex-1 rounded-[9px] py-[9px] text-[14px] leading-none',
+              'flex-1 rounded-[9px] py-[10px] text-[15px] leading-none',
               APP_TAP,
               selected ? 'bg-white font-bold text-brand' : 'bg-transparent font-medium text-brand-soft',
             )}

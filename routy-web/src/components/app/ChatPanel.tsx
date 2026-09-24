@@ -21,7 +21,7 @@ export default function ChatPanel() {
     <section aria-label={t('title')} className="relative flex min-h-0 flex-1 flex-col bg-white">
       {/* 대화가 쌓일 자리. 지금은 눈에 띄지 않는 안내 문구만 둔다. */}
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-8">
-        <p className="max-w-[300px] text-center text-[13px] leading-[1.6] text-ghost">
+        <p className="max-w-[320px] text-center text-[14px] leading-[1.6] text-ghost">
           {t('empty')}
         </p>
       </div>
@@ -35,10 +35,10 @@ export default function ChatPanel() {
           <button
             key={key}
             type="button"
-            className={`pointer-events-auto flex items-center gap-1.5 rounded-full border border-edge bg-white px-3.5 py-[8px] text-[12px] font-bold text-ink-500 ${APP_TAP}`}
+            className={`pointer-events-auto flex w-[150px] items-center gap-1.5 rounded-full border border-edge bg-white px-3.5 py-[9px] text-[13px] font-bold text-ink-500 ${APP_TAP}`}
           >
-            <Icon size={15} stroke={1.9} aria-hidden="true" className="shrink-0 text-brand" />
-            {label}
+            <Icon size={16} stroke={1.9} aria-hidden="true" className="shrink-0 text-brand" />
+            <span className="flex-1 text-center">{label}</span>
           </button>
         ))}
       </div>
@@ -61,12 +61,12 @@ export default function ChatPanel() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t('inputPlaceholder')}
-            className={`h-[42px] w-full rounded-full border border-edge bg-mist px-5 text-[13.5px] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
+            className={`h-[44px] w-full rounded-full border border-edge bg-mist px-5 text-[14.5px] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
           />
           <button
             type="submit"
             aria-label={t('send')}
-            className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-brand text-white ${APP_TAP}`}
+            className={`flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-brand text-white ${APP_TAP}`}
           >
             <IconSend size={18} stroke={1.9} aria-hidden="true" />
           </button>

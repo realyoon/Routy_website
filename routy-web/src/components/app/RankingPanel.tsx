@@ -27,7 +27,7 @@ export default function RankingPanel() {
       <StageNotice />
 
       {/* 어떤 기준으로 뽑은 순위인지 한 줄로 */}
-      <p className="text-[13px] font-medium text-brand-soft">{t('criteria')}</p>
+      <p className="text-[14px] font-medium text-brand-soft">{t('criteria')}</p>
 
       {/* 카테고리 필터. 칩이 늘어나면 가로로 스크롤된다. */}
       <div
@@ -50,7 +50,7 @@ export default function RankingPanel() {
                 index === 0 ? 'bg-blush-100' : 'bg-white',
               )}
             >
-              <span className="w-[16px] shrink-0 text-center text-[14px] font-bold text-brand">
+              <span className="w-[18px] shrink-0 text-center text-[15px] font-bold text-brand">
                 {index + 1}
               </span>
 
@@ -64,17 +64,17 @@ export default function RankingPanel() {
               />
 
               <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                <span className="truncate text-[14px] font-bold leading-none text-ink-900">
+                <span className="truncate text-[15px] font-bold leading-none text-ink-900">
                   {product.name}
                 </span>
-                <span className="truncate text-[11.5px] leading-none text-ink-500">
+                <span className="truncate text-[12.5px] leading-none text-ink-500">
                   {product.price} · {product.feature}
                 </span>
               </span>
 
               <span
                 className={clsx(
-                  'shrink-0 text-[11.5px] font-bold',
+                  'shrink-0 text-[12.5px] font-bold',
                   product.storeCount > 0 ? 'text-mint-600' : 'text-brand',
                 )}
               >
@@ -87,7 +87,7 @@ export default function RankingPanel() {
 
       <button
         type="button"
-        className={`w-full rounded-[11px] border border-edge bg-mist py-[12px] text-[13.5px] font-bold text-ink-500 ${APP_TAP}`}
+        className={`w-full rounded-[11px] border border-edge bg-mist py-[13px] text-[14.5px] font-bold text-ink-500 ${APP_TAP}`}
       >
         {t('viewAll')}
       </button>
