@@ -33,9 +33,18 @@ npm run dev
 cp routy-web/.env.example routy-web/.env.local     # PowerShell: copy
 ```
 
-`DEV_LAN_ORIGIN` 에 **자기 PC 의 LAN IP** 를 적습니다(`ipconfig` 의 IPv4 주소). 비워 두면 `allowedDevOrigins` 설정 자체가 붙지 않습니다. `.env*` 는 `.gitignore` 에 있어 저장소에 올라가지 않습니다.
+`DEV_LAN_ORIGIN` 에 **자기 PC 의 LAN IP** 를 적습니다(`ipconfig` 의 IPv4 주소). 비워 두면 `allowedDevOrigins` 설정 자체가 붙지 않습니다.
 
-> API 키나 외부 서비스 토큰은 **하나도 없습니다.** 서버가 없어서 필요하지 않습니다.
+> 현재 API 키나 외부 서비스 토큰은 **하나도 없습니다.** 서버가 없어서 필요하지 않습니다.
+
+### 키를 다룰 때의 규칙
+
+`.env.local` 은 `.gitignore` 의 `.env*` 규칙으로 저장소에 올라가지 않습니다. 다만 **커밋되지 않는 것과 노출되지 않는 것은 다릅니다.** 나중에 서버와 API 를 붙일 때 아래를 지키세요.
+
+1. **`NEXT_PUBLIC_` 접두사를 키에 붙이지 않습니다.** 이 접두사가 붙은 값은 빌드할 때 브라우저 JS 안에 그대로 박혀서, `.env.local` 이 커밋되지 않아도 사이트 방문자가 전부 볼 수 있습니다. 브라우저에 드러나도 상관없는 값에만 씁니다.
+2. **키는 서버 코드에서만 읽습니다.** `'use client'` 파일에서 `process.env` 로 키를 읽어 외부 API 를 부르면 노출됩니다. route handler · server component · server action 에서만 읽으세요.
+3. **`.env.example` 에는 진짜 값을 쓰지 않습니다.** 이 파일은 저장소에 올라갑니다. 키 이름과 설명만 적습니다.
+4. **키를 실수로 커밋했다면 그 키는 폐기하고 새로 발급받습니다.** 커밋을 되돌려도 git 기록과 GitHub 캐시에 남습니다.
 
 ### 안 돌아갈 때
 
