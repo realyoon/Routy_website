@@ -1,0 +1,169 @@
+{
+  "common": {
+    "wordmark": "Routy",
+    "languageLabel": "Language",
+    "tabs": {
+      "login": "Log in",
+      "signup": "Sign up"
+    },
+    "brand": {
+      "headline": [
+        "Skincare that suits your skin,",
+        "on the shortest route"
+      ],
+      "subcopy": [
+        "From AI chat picks to nearby store stock",
+        "and the fastest shopping route"
+      ],
+      "photoHint": "Store and product photos go here",
+      "badge": {
+        "title": "Fragrance-free",
+        "caption": "Allergy filter"
+      }
+    },
+    "passwordShow": "Show password",
+    "passwordHide": "Hide password"
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "subtitle": "Enter your details and pick up where you left off",
+      "fields": {
+        "email": {
+          "label": "Email",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter your password"
+        }
+      },
+      "remember": "Keep me signed in",
+      "forgot": "Forgot password?",
+      "cta": "Log in",
+      "dividerOr": "or",
+      "social": {
+        "google": "Continue with Google",
+        "line": "Continue with LINE",
+        "wechat": "Continue with WeChat"
+      },
+      "soonToast": "Coming soon",
+      "noAccount": "No account yet?",
+      "toSignup": "Sign up"
+    },
+    "signup": {
+      "title": "Sign up",
+      "subtitle": "Enter your account details, and tell us your skin type if you like",
+      "fields": {
+        "email": {
+          "label": "Email",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "8+ characters, letters and numbers"
+        },
+        "country": {
+          "label": "Country"
+        },
+        "ageRange": {
+          "label": "Age range",
+          "placeholder": "Please select"
+        }
+      },
+      "countries": {
+        "jp": "Japan",
+        "kr": "South Korea",
+        "cn": "China",
+        "tw": "Taiwan",
+        "us": "United States",
+        "other": "Other"
+      },
+      "ageRanges": {
+        "teens": "Teens",
+        "20s": "20s",
+        "30s": "30s",
+        "40s": "40s",
+        "50plus": "50 and over"
+      },
+      "onboarding": {
+        "open": "Add my skin type and allergens",
+        "skip": "Skip"
+      },
+      "skinType": {
+        "label": "Skin type",
+        "help": "Think of how your skin feels 30 minutes after cleansing",
+        "options": {
+          "DRY": {
+            "title": "Dry",
+            "desc": "Tight, flaky"
+          },
+          "OILY": {
+            "title": "Oily",
+            "desc": "Shiny, visible pores"
+          },
+          "COMBINATION": {
+            "title": "Combination",
+            "desc": "Oily T-zone only"
+          },
+          "NORMAL": {
+            "title": "Normal",
+            "desc": "Changes little"
+          }
+        }
+      },
+      "sensitive": {
+        "chip": "My skin is sensitive too",
+        "desc": "Turns red or stings easily"
+      },
+      "allergy": {
+        "label": "Allergens and ingredients to avoid",
+        "help": "Products containing these are left out of recommendations",
+        "options": {
+          "fragrance": "Fragrance",
+          "essentialOil": "Essential oils",
+          "paraben": "Parabens",
+          "ethanol": "Ethanol",
+          "silicone": "Silicones"
+        },
+        "other": "Other +",
+        "otherLabel": "Add your own",
+        "otherPlaceholder": "Type an ingredient name",
+        "otherHelp": "Ingredients outside this list may be filtered less accurately",
+        "otherRemove": "Remove",
+        "otherEnterHint": "Press Enter to add it as a chip"
+      },
+      "cta": "Sign up and start",
+      "notice": "Skin and allergy details are used only for recommendations, and you can edit or delete them at any time"
+    },
+    "errors": {
+      "ageBandRequired": "Select your age range",
+      "countryRequired": "Select your country",
+      "customDuplicate": "You already added this one",
+      "customTooLong": "Use 40 characters or fewer",
+      "customTooMany": "You can add up to 10",
+      "customTooShort": "Use at least 2 characters",
+      "emailInvalid": "Enter a valid email address",
+      "emailRequired": "Enter your email",
+      "passwordNeedsLetterAndDigit": "Include at least one letter and one number",
+      "passwordRequired": "Enter your password",
+      "passwordTooShort": "Password must be at least 8 characters"
+    }
+  },
+  "welcome": {
+    "temporaryNotice": "Temporary screen for checking your input",
+    "title": "Welcome",
+    "body": "We kept your answers in this browser only. Recommendations arrive in a later step.",
+    "emailLabel": "Email",
+    "profileLabel": "Skin profile",
+    "skinTypeLabel": "Skin type",
+    "sensitiveLabel": "Sensitive",
+    "allergyLabel": "Allergens to avoid",
+    "noneSelected": "Not selected",
+    "skippedNotice": "You haven't added your skin details yet. You can add them later from your profile.",
+    "emptyTitle": "Nothing to show",
+    "emptyBody": "Reloading clears what you entered. Please start from sign up again.",
+    "toSignup": "Go to sign up",
+    "back": "Go back"
+  }
+}

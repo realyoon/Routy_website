@@ -1,0 +1,169 @@
+{
+  "common": {
+    "wordmark": "Routy",
+    "languageLabel": "言語",
+    "tabs": {
+      "login": "ログイン",
+      "signup": "新規登録"
+    },
+    "brand": {
+      "headline": [
+        "自分の肌に合うコスメを、",
+        "いちばん短いルートで"
+      ],
+      "subcopy": [
+        "AIチャットのおすすめから近くの店舗在庫、",
+        "最短の買い物ルートまで"
+      ],
+      "photoHint": "店舗・商品写真が入ります",
+      "badge": {
+        "title": "香料不使用",
+        "caption": "アレルギーフィルター"
+      }
+    },
+    "passwordShow": "パスワードを表示",
+    "passwordHide": "パスワードを隠す"
+  },
+  "auth": {
+    "login": {
+      "title": "ログイン",
+      "subtitle": "アカウント情報を入力して、続きからお買い物を",
+      "fields": {
+        "email": {
+          "label": "メールアドレス",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "パスワード",
+          "placeholder": "パスワードを入力してください"
+        }
+      },
+      "remember": "ログイン状態を保持",
+      "forgot": "パスワードをお忘れですか",
+      "cta": "ログイン",
+      "dividerOr": "または",
+      "social": {
+        "google": "Googleで続ける",
+        "line": "LINEで続ける",
+        "wechat": "WeChatで続ける"
+      },
+      "soonToast": "準備中の機能です",
+      "noAccount": "アカウントをお持ちでないですか？",
+      "toSignup": "新規登録"
+    },
+    "signup": {
+      "title": "新規登録",
+      "subtitle": "アカウント情報を入力し、よろしければ肌タイプも教えてください",
+      "fields": {
+        "email": {
+          "label": "メールアドレス",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "パスワード",
+          "placeholder": "8文字以上、英字と数字"
+        },
+        "country": {
+          "label": "国"
+        },
+        "ageRange": {
+          "label": "年代",
+          "placeholder": "選択してください"
+        }
+      },
+      "countries": {
+        "jp": "日本",
+        "kr": "韓国",
+        "cn": "中国",
+        "tw": "台湾",
+        "us": "アメリカ",
+        "other": "その他"
+      },
+      "ageRanges": {
+        "teens": "10代",
+        "20s": "20代",
+        "30s": "30代",
+        "40s": "40代",
+        "50plus": "50代以上"
+      },
+      "onboarding": {
+        "open": "肌タイプ・アレルギー成分を入力する",
+        "skip": "スキップ"
+      },
+      "skinType": {
+        "label": "肌タイプ",
+        "help": "洗顔から30分後の肌の状態を思い浮かべてください",
+        "options": {
+          "DRY": {
+            "title": "乾燥肌",
+            "desc": "つっぱり・角質"
+          },
+          "OILY": {
+            "title": "脂性肌",
+            "desc": "テカリ・毛穴"
+          },
+          "COMBINATION": {
+            "title": "混合肌",
+            "desc": "Tゾーンのみ脂性"
+          },
+          "NORMAL": {
+            "title": "普通肌",
+            "desc": "変化が少ない"
+          }
+        }
+      },
+      "sensitive": {
+        "chip": "敏感肌でもあります",
+        "desc": "刺激で赤くなる・ヒリつく"
+      },
+      "allergy": {
+        "label": "アレルギー・避けたい成分",
+        "help": "選んだ成分を含む製品はおすすめから除外されます",
+        "options": {
+          "fragrance": "香料",
+          "essentialOil": "エッセンシャルオイル",
+          "paraben": "パラベン類",
+          "ethanol": "エタノール",
+          "silicone": "シリコン"
+        },
+        "other": "その他 +",
+        "otherLabel": "自由入力",
+        "otherPlaceholder": "成分名を入力してください",
+        "otherHelp": "リストにない成分はフィルターの精度が下がる場合があります",
+        "otherRemove": "削除",
+        "otherEnterHint": "Enterキーでチップとして追加されます"
+      },
+      "cta": "登録して始める",
+      "notice": "肌・アレルギー情報はおすすめにのみ使用され、いつでも変更・削除できます"
+    },
+    "errors": {
+      "ageBandRequired": "年代を選択してください",
+      "countryRequired": "国を選択してください",
+      "customDuplicate": "すでに追加した成分です",
+      "customTooLong": "40文字まで入力できます",
+      "customTooMany": "最大10個まで追加できます",
+      "customTooShort": "2文字以上で入力してください",
+      "emailInvalid": "メールアドレスの形式が正しくありません",
+      "emailRequired": "メールアドレスを入力してください",
+      "passwordNeedsLetterAndDigit": "英字と数字をそれぞれ1文字以上含めてください",
+      "passwordRequired": "パスワードを入力してください",
+      "passwordTooShort": "パスワードは8文字以上で入力してください"
+    }
+  },
+  "welcome": {
+    "temporaryNotice": "入力確認用の一時画面です",
+    "title": "ようこそ",
+    "body": "入力内容はこのブラウザにのみ保存しました。おすすめ機能は次の段階でつながります。",
+    "emailLabel": "メールアドレス",
+    "profileLabel": "肌プロフィール",
+    "skinTypeLabel": "肌タイプ",
+    "sensitiveLabel": "敏感肌",
+    "allergyLabel": "避けたい成分",
+    "noneSelected": "未選択",
+    "skippedNotice": "肌の情報はまだ入力されていません。あとでマイページから追加できます。",
+    "emptyTitle": "表示する値がありません",
+    "emptyBody": "再読み込みすると入力内容は消えます。新規登録からやり直してください。",
+    "toSignup": "新規登録へ",
+    "back": "戻る"
+  }
+}

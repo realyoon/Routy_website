@@ -1,0 +1,169 @@
+{
+  "common": {
+    "wordmark": "Routy",
+    "languageLabel": "语言",
+    "tabs": {
+      "login": "登录",
+      "signup": "注册"
+    },
+    "brand": {
+      "headline": [
+        "适合你肤质的美妆，",
+        "用最短的路线买到"
+      ],
+      "subcopy": [
+        "从 AI 聊天推荐到附近门店库存，",
+        "再到最短购物路线"
+      ],
+      "photoHint": "此处放置门店与商品照片",
+      "badge": {
+        "title": "无香料",
+        "caption": "过敏原筛选"
+      }
+    },
+    "passwordShow": "显示密码",
+    "passwordHide": "隐藏密码"
+  },
+  "auth": {
+    "login": {
+      "title": "登录",
+      "subtitle": "输入账号信息，继续你的购物",
+      "fields": {
+        "email": {
+          "label": "邮箱",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "密码",
+          "placeholder": "请输入密码"
+        }
+      },
+      "remember": "保持登录状态",
+      "forgot": "忘记密码",
+      "cta": "登录",
+      "dividerOr": "或",
+      "social": {
+        "google": "使用 Google 继续",
+        "line": "使用 LINE 继续",
+        "wechat": "使用 WeChat 继续"
+      },
+      "soonToast": "功能正在准备中",
+      "noAccount": "还没有账号？",
+      "toSignup": "注册"
+    },
+    "signup": {
+      "title": "注册",
+      "subtitle": "填写账号信息，也可以顺便告诉我们你的肤质",
+      "fields": {
+        "email": {
+          "label": "邮箱",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "密码",
+          "placeholder": "8 位以上，字母加数字"
+        },
+        "country": {
+          "label": "国家"
+        },
+        "ageRange": {
+          "label": "年龄段",
+          "placeholder": "请选择"
+        }
+      },
+      "countries": {
+        "jp": "日本",
+        "kr": "韩国",
+        "cn": "中国",
+        "tw": "台湾",
+        "us": "美国",
+        "other": "其他"
+      },
+      "ageRanges": {
+        "teens": "10-19 岁",
+        "20s": "20-29 岁",
+        "30s": "30-39 岁",
+        "40s": "40-49 岁",
+        "50plus": "50 岁以上"
+      },
+      "onboarding": {
+        "open": "填写肤质与过敏成分",
+        "skip": "跳过"
+      },
+      "skinType": {
+        "label": "肤质",
+        "help": "回想一下洁面 30 分钟后的皮肤状态",
+        "options": {
+          "DRY": {
+            "title": "干性",
+            "desc": "紧绷·起皮"
+          },
+          "OILY": {
+            "title": "油性",
+            "desc": "出油·毛孔"
+          },
+          "COMBINATION": {
+            "title": "混合性",
+            "desc": "仅 T 区出油"
+          },
+          "NORMAL": {
+            "title": "中性",
+            "desc": "变化不大"
+          }
+        }
+      },
+      "sensitive": {
+        "chip": "也属于敏感肌",
+        "desc": "容易发红或刺痛"
+      },
+      "allergy": {
+        "label": "过敏及想避开的成分",
+        "help": "含所选成分的产品将从推荐中排除",
+        "options": {
+          "fragrance": "香料",
+          "essentialOil": "精油",
+          "paraben": "对羟基苯甲酸酯类",
+          "ethanol": "乙醇",
+          "silicone": "硅油"
+        },
+        "other": "其他 +",
+        "otherLabel": "手动输入",
+        "otherPlaceholder": "请输入成分名称",
+        "otherHelp": "列表以外的成分筛选准确度可能较低",
+        "otherRemove": "删除",
+        "otherEnterHint": "按回车键即可添加为标签"
+      },
+      "cta": "注册并开始",
+      "notice": "肤质与过敏信息仅用于推荐，你可以随时修改或删除"
+    },
+    "errors": {
+      "ageBandRequired": "请选择年龄段",
+      "countryRequired": "请选择国家",
+      "customDuplicate": "该成分已添加",
+      "customTooLong": "最多 40 个字",
+      "customTooMany": "最多可添加 10 个",
+      "customTooShort": "请输入至少 2 个字",
+      "emailInvalid": "邮箱格式不正确",
+      "emailRequired": "请输入邮箱",
+      "passwordNeedsLetterAndDigit": "请至少包含一个字母和一个数字",
+      "passwordRequired": "请输入密码",
+      "passwordTooShort": "密码至少需要 8 位"
+    }
+  },
+  "welcome": {
+    "temporaryNotice": "用于确认输入的临时页面",
+    "title": "欢迎",
+    "body": "填写的信息仅保存在本浏览器中。推荐功能将在后续阶段接入。",
+    "emailLabel": "邮箱",
+    "profileLabel": "肌肤档案",
+    "skinTypeLabel": "肤质",
+    "sensitiveLabel": "敏感肌",
+    "allergyLabel": "想避开的成分",
+    "noneSelected": "未选择",
+    "skippedNotice": "你还没有填写肤质信息，之后可以在个人页面补充。",
+    "emptyTitle": "没有可显示的内容",
+    "emptyBody": "刷新后填写的内容会消失，请从注册重新开始。",
+    "toSignup": "前往注册",
+    "back": "返回"
+  }
+}

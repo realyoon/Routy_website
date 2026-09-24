@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import {
+  checkCustomAvoided,
+  customAvoidedListSchema,
+  emailSchema,
+  loginSchema,
+  passwordSchema,
+  signupSchema,
+} from './auth';
+
+/** 첫 번째 오류의 번역 키만 꺼낸다. */
+const firstIssue = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
+  result.success ? null : result.error!.issues[0].message;
+
+describe('이메일', () => {
+  it('형식이 맞으면 통과한다', () => {
+    for (const value of ['a@b.co', 'name@email.com', 'first.last@sub.example.co.kr']) {
+      expect(emailSchema.safeParse(value).success).toBe(true);
+    }
+  });
+
+  it('비어 있으면 emailRequired', () => {
+    expect(firstIssue(emailSchema.safeParse(''))).toBe('emailRequired');
+    expect(firstIssue(emailSchema.safeParse('   '))).toBe('emailRequired');
+  });
+
+  it('형식이 틀리면 emailInvalid', () => {
+    for (const value of ['name', 'name@', '@email.com', 'name@email', 'a b@email.com']) {
+      expect(firstIssue(emailSchema.safeParse(value))).toBe('emailInvalid');
+    }
+  });
+
+  it('앞뒤 공백은 다듬어서 통과시킨다', () => {
+    const parsed = emailSchema.safeParse('  name@email.com  ');
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data).toBe('name@email.com');
+  });
+});
+
+describe('비밀번호 경계값', () => {
+  it('7자는 짧고 8자는 통과한다', () => {
+    expect(firstIssue(passwordSchema.safeParse('abc123d'))).toBe('passwordTooShort');
+    expect(passwordSchema.safeParse('abc123de').success).toBe(true);
+  });
+
+  it('영문만 또는 숫자만이면 걸린다', () => {
+    expect(firstIssue(passwordSchema.safeParse('abcdefgh'))).toBe('passwordNeedsLetterAndDigit');
+    expect(firstIssue(passwordSchema.safeParse('12345678'))).toBe('passwordNeedsLetterAndDigit');
+  });
+
+  it('영문과 숫자가 한 자씩만 있어도 통과한다', () => {
+    expect(passwordSchema.safeParse('aaaaaaa1').success).toBe(true);
+  });
+});
+
+describe('폼 스키마', () => {
+  it('회원가입은 국가와 나이대가 비면 걸린다', () => {
+    const result = signupSchema.safeParse({
+      email: 'name@email.com',
+      password: 'abc12345',
+      countryCode: 'jp',
+      ageBand: '',
+    });
+    expect(firstIssue(result)).toBe('ageBandRequired');
+  });
+
+  it('회원가입은 온보딩 값을 요구하지 않는다', () => {
+    expect(
+      signupSchema.safeParse({
+        email: 'name@email.com',
+        password: 'abc12345',
+        countryCode: 'jp',
+        ageBand: '20s',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('로그인은 비밀번호가 있는지만 본다', () => {
+    expect(loginSchema.safeParse({ email: 'name@email.com', password: 'x' }).success).toBe(true);
+    expect(firstIssue(loginSchema.safeParse({ email: 'name@email.com', password: '' }))).toBe(
+      'passwordRequired',
+    );
+  });
+});
+
+describe('직접 입력 성분', () => {
+  it('2자 미만과 40자 초과를 거른다', () => {
+    expect(checkCustomAvoided([], 'a')).toBe('customTooShort');
+    expect(checkCustomAvoided([], 'ab')).toBeNull();
+    expect(checkCustomAvoided([], 'a'.repeat(40))).toBeNull();
+    expect(checkCustomAvoided([], 'a'.repeat(41))).toBe('customTooLong');
+  });
+
+  it('공백만 있는 값은 짧은 것으로 본다', () => {
+    expect(checkCustomAvoided([], '   ')).toBe('customTooShort');
+  });
+
+  it('중복을 막는다. 공백을 다듬은 뒤 비교한다', () => {
+    expect(checkCustomAvoided(['라놀린'], '라놀린')).toBe('customDuplicate');
+    expect(checkCustomAvoided(['라놀린'], '  라놀린  ')).toBe('customDuplicate');
+    expect(checkCustomAvoided(['라놀린'], '레티놀')).toBeNull();
+  });
+
+  it('10개까지만 받는다', () => {
+    const nine = Array.from({ length: 9 }, (_, i) => `성분${i}`);
+    expect(checkCustomAvoided(nine, '성분9')).toBeNull();
+
+    const ten = Array.from({ length: 10 }, (_, i) => `성분${i}`);
+    expect(checkCustomAvoided(ten, '성분10')).toBe('customTooMany');
+  });
+
+  it('목록 스키마도 중복과 개수를 막는다', () => {
+    expect(customAvoidedListSchema.safeParse(['라놀린', '레티놀']).success).toBe(true);
+    expect(firstIssue(customAvoidedListSchema.safeParse(['라놀린', '라놀린']))).toBe(
+      'customDuplicate',
+    );
+    expect(
+      firstIssue(customAvoidedListSchema.safeParse(Array.from({ length: 11 }, (_, i) => `성분${i}`))),
+    ).toBe('customTooMany');
+  });
+});

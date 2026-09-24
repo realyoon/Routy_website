@@ -1,0 +1,169 @@
+{
+  "common": {
+    "wordmark": "Routy",
+    "languageLabel": "언어",
+    "tabs": {
+      "login": "로그인",
+      "signup": "회원가입"
+    },
+    "brand": {
+      "headline": [
+        "내 피부에 맞는 화장품,",
+        "가장 빠른 동선으로"
+      ],
+      "subcopy": [
+        "AI 챗봇 추천부터 근처 매장 재고와",
+        "최단 쇼핑 루트까지"
+      ],
+      "photoHint": "매장·제품 사진이 들어갈 자리",
+      "badge": {
+        "title": "향료 없음",
+        "caption": "알레르기 필터"
+      }
+    },
+    "passwordShow": "비밀번호 표시",
+    "passwordHide": "비밀번호 숨기기"
+  },
+  "auth": {
+    "login": {
+      "title": "로그인",
+      "subtitle": "계정 정보를 입력하고 이어서 쇼핑하세요",
+      "fields": {
+        "email": {
+          "label": "이메일",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "비밀번호",
+          "placeholder": "비밀번호를 입력하세요"
+        }
+      },
+      "remember": "로그인 상태 유지",
+      "forgot": "비밀번호 찾기",
+      "cta": "로그인",
+      "dividerOr": "또는",
+      "social": {
+        "google": "Google로 계속하기",
+        "line": "LINE으로 계속하기",
+        "wechat": "WeChat으로 계속하기"
+      },
+      "soonToast": "준비 중인 기능이에요",
+      "noAccount": "계정이 없으신가요?",
+      "toSignup": "회원가입"
+    },
+    "signup": {
+      "title": "회원가입",
+      "subtitle": "계정 정보를 입력하고, 원하면 피부 타입도 함께 알려주세요",
+      "fields": {
+        "email": {
+          "label": "이메일",
+          "placeholder": "name@email.com"
+        },
+        "password": {
+          "label": "비밀번호",
+          "placeholder": "8자 이상, 영문+숫자"
+        },
+        "country": {
+          "label": "국가"
+        },
+        "ageRange": {
+          "label": "나이대",
+          "placeholder": "선택해주세요"
+        }
+      },
+      "countries": {
+        "jp": "일본",
+        "kr": "한국",
+        "cn": "중국",
+        "tw": "대만",
+        "us": "미국",
+        "other": "기타"
+      },
+      "ageRanges": {
+        "teens": "10대",
+        "20s": "20대",
+        "30s": "30대",
+        "40s": "40대",
+        "50plus": "50대 이상"
+      },
+      "onboarding": {
+        "open": "피부타입 및 알레르기 성분 작성하기",
+        "skip": "건너뛰기"
+      },
+      "skinType": {
+        "label": "피부 타입",
+        "help": "세안 후 30분 뒤 피부 상태를 떠올려 보세요",
+        "options": {
+          "DRY": {
+            "title": "건성",
+            "desc": "당김·각질"
+          },
+          "OILY": {
+            "title": "지성",
+            "desc": "번들거림·모공"
+          },
+          "COMBINATION": {
+            "title": "복합성",
+            "desc": "T존만 유분"
+          },
+          "NORMAL": {
+            "title": "중성",
+            "desc": "변화 적음"
+          }
+        }
+      },
+      "sensitive": {
+        "chip": "민감성도 있어요",
+        "desc": "자극에 붉어지거나 따가운 편"
+      },
+      "allergy": {
+        "label": "알레르기·기피 성분",
+        "help": "선택한 성분이 든 제품은 추천에서 빠집니다",
+        "options": {
+          "fragrance": "향료",
+          "essentialOil": "에센셜 오일",
+          "paraben": "파라벤류",
+          "ethanol": "에탄올",
+          "silicone": "실리콘"
+        },
+        "other": "기타 +",
+        "otherLabel": "직접 입력",
+        "otherPlaceholder": "성분 이름을 입력하세요",
+        "otherHelp": "목록에 없는 성분은 필터 정확도가 낮을 수 있어요",
+        "otherRemove": "삭제",
+        "otherEnterHint": "엔터를 누르면 칩으로 추가됩니다"
+      },
+      "cta": "가입하고 시작하기",
+      "notice": "피부·알레르기 정보는 추천에만 쓰이며 언제든 수정하거나 지울 수 있어요"
+    },
+    "errors": {
+      "ageBandRequired": "나이대를 선택해주세요",
+      "countryRequired": "국가를 선택해주세요",
+      "customDuplicate": "이미 추가한 성분이에요",
+      "customTooLong": "40자까지 입력할 수 있어요",
+      "customTooMany": "최대 10개까지 추가할 수 있어요",
+      "customTooShort": "2자 이상 입력해주세요",
+      "emailInvalid": "이메일 형식이 올바르지 않습니다",
+      "emailRequired": "이메일을 입력해주세요",
+      "passwordNeedsLetterAndDigit": "영문과 숫자를 각각 1자 이상 포함해주세요",
+      "passwordRequired": "비밀번호를 입력해주세요",
+      "passwordTooShort": "비밀번호는 8자 이상이어야 합니다"
+    }
+  },
+  "welcome": {
+    "temporaryNotice": "입력 확인용 임시 화면입니다",
+    "title": "환영합니다",
+    "body": "입력하신 값은 이 브라우저에만 저장했어요. 추천 기능은 다음 단계에서 연결됩니다.",
+    "emailLabel": "이메일",
+    "profileLabel": "피부 프로필",
+    "skinTypeLabel": "피부 타입",
+    "sensitiveLabel": "민감성",
+    "allergyLabel": "알레르기·기피 성분",
+    "noneSelected": "선택 안 함",
+    "skippedNotice": "피부 정보를 아직 작성하지 않으셨어요. 나중에 마이페이지에서 추가할 수 있습니다.",
+    "emptyTitle": "표시할 값이 없어요",
+    "emptyBody": "새로고침하면 입력한 값이 사라집니다. 회원가입부터 다시 진행해주세요.",
+    "toSignup": "회원가입으로",
+    "back": "돌아가기"
+  }
+}

@@ -1,0 +1,388 @@
+================================================================================
+ Routy login-page 도메인 정의서
+ 생성일: 2026-09-24 / 대상: 이 저장소 (prompt/ + routy-web/)
+ 용도: 다른 기기로 옮겨 이어서 개발할 때 쓰는 도메인 참조 문서
+================================================================================
+
+[0] 한 줄 요약
+--------------------------------------------------------------------------------
+Routy = 내 피부에 맞는 화장품을 가장 빠른 동선으로 사게 해주는 웹서비스.
+핵심 기능은 AI 챗봇 추천 / 근처 매장 재고 / 최단 쇼핑 루트.
+주 사용자는 한국을 방문한 외국인 관광객 -> 가입 때 피부 타입과 알레르기 성분을
+받고 4개 언어를 지원한다.
+현재 구현 범위: 로그인 + 회원가입 + 제출 확인(welcome) 화면. 서버/DB/인증 없음.
+
+
+================================================================================
+[1] URL 도메인 (주소 체계)
+================================================================================
+
+개발 서버 : http://localhost:3000
+LAN 접속  : http://<내 PC 의 LAN IP>:3000
+            (.env.local 의 DEV_LAN_ORIGIN 에 자기 PC 의 IP 를 적으면
+             next.config.mjs 가 allowedDevOrigins 로 넘긴다. 없어도 무방)
+운영 도메인: 아직 없음 (배포 안 함)
+
+경로 규칙 : /{locale}/{page}   - locale 접두사가 항상 붙는다 (localePrefix: always)
+locale    : en | ja | zh-CN | ko   (기본값 en)
+
+  /                  -> middleware 가 언어를 정해 /{locale} 로 보냄
+  /{locale}          -> /{locale}/login 으로 리다이렉트
+  /{locale}/login    로그인 화면
+  /{locale}/signup   회원가입 + 온보딩 화면
+  /{locale}/welcome  제출 값 확인용 임시 화면
+
+전체 12개 실주소:
+  /en/login    /ja/login    /zh-CN/login    /ko/login
+  /en/signup   /ja/signup   /zh-CN/signup   /ko/signup
+  /en/welcome  /ja/welcome  /zh-CN/welcome  /ko/welcome
+
+언어 결정 순서 (src/middleware.ts):
+  1) 쿠키 NEXT_LOCALE (maxAge 1년)
+  2) 브라우저 Accept-Language 헤더
+  3) en
+
+middleware matcher: ['/', '/((?!api|_next|_vercel|.*\\..*).*)']
+  -> 정적 파일과 _next 를 뺀 모든 경로에서 언어를 결정한다.
+
+API 라우트: 없음. (서버를 만들지 않는 것이 명세의 제약)
+
+
+================================================================================
+[2] 도메인 엔티티 / 값 타입  (src/i18n/types.ts)
+================================================================================
+
+CountryCode   = 'jp' | 'kr' | 'cn' | 'tw' | 'us' | 'other'
+                기본값 DEFAULT_COUNTRY = 'jp' (일본)
+                표시 문구: auth.signup.countries.*
+
+AgeBandCode   = 'teens' | '20s' | '30s' | '40s' | '50plus'
+                기본값 없음(미선택)
+                표시 문구: auth.signup.ageRanges.*
+
+SkinTypeCode  = 'DRY' | 'OILY' | 'COMBINATION' | 'NORMAL'
+                DRY         건성   당김·각질
+                OILY        지성   번들거림·모공
+                COMBINATION 복합성 T존만 유분
+                NORMAL      중성   변화 적음
+                표시 문구: auth.signup.skinType.options.{code}.{title,desc}
+                주의: 피부 타입 자가진단 설문은 절대 넣지 않는다.
+                      선택지 4개 + 건너뛰기만 제공한다.
+
+AllergenCode  = 'fragrance' | 'essentialOil' | 'paraben' | 'ethanol' | 'silicone'
+                향료 / 에센셜 오일 / 파라벤류 / 에탄올 / 실리콘
+                표시 문구: auth.signup.allergy.options.*
+                + 사용자가 직접 입력하는 custom 성분(문자열)은 별도 배열로 관리
+
+AuthErrorKey  = emailRequired | emailInvalid | passwordRequired | passwordTooShort
+              | passwordNeedsLetterAndDigit | countryRequired | ageBandRequired
+              | customTooShort | customTooLong | customDuplicate | customTooMany
+                (zod 가 문구 대신 이 키를 내보내고, 화면이 auth.errors 에서 번역)
+
+Locale        = 'en' | 'ja' | 'zh-CN' | 'ko'   (src/i18n/routing.ts)
+                LOCALE_LABELS: English / 日本語 / 简体 / 한국어
+                HTML_LANG    : en / ja / zh-CN / ko
+
+
+================================================================================
+[3] 집합체(Aggregate) 1 - 온보딩 상태  (src/stores/signupStore.ts, zustand)
+================================================================================
+
+상태
+  onboardingMode : 'IDLE' | 'WRITING' | 'SKIPPED'    초기값 IDLE
+  skinType       : SkinTypeCode | null               초기값 null
+  isSensitive    : boolean                           초기값 false
+  presetAvoided  : AllergenCode[]                    초기값 []
+  customAvoided  : string[]                          초기값 []
+
+상태 전이
+  IDLE    --openOnboarding()-->  WRITING
+  WRITING --closeOnboarding()--> IDLE      (고른 값은 유지)
+  IDLE    --skipOnboarding()-->  SKIPPED   (고른 값 전부 초기화)
+  WRITING --skipOnboarding()-->  SKIPPED   (고른 값 전부 초기화)
+  SKIPPED --skipOnboarding()-->  IDLE      (토글)
+
+  * closeOnboarding 과 skipOnboarding 의 차이가 핵심이다.
+    접기(close)는 값을 남기고, 건너뛰기(skip)는 값을 지운다.
+    건너뛰고 제출하면 온보딩 필드가 빈 값으로 나가야 하기 때문이다.
+
+액션
+  openOnboarding()        WRITING 으로
+  closeOnboarding()       IDLE 로 (값 유지)
+  skipOnboarding()        SKIPPED <-> IDLE 토글, SKIPPED 될 때 선택값 초기화
+  selectSkinType(type)    단일 선택 (덮어쓰기)
+  toggleSensitive()       피부 타입과 독립 토글
+  togglePreset(key)       다중 선택 추가/제거
+  addCustom(name)         trim 후 빈 값·중복이면 무시하고 추가
+  removeCustom(name)      이름으로 제거
+  reset()                 전부 초기값
+
+dim 규칙 (파생 값 - 셀렉터로만 계산, 핸들러에서 클래스를 직접 붙이지 않는다)
+  selectSkipDim          = mode === 'WRITING'
+                           -> 작성 중이면 건너뛰기 버튼이 흐려짐
+  selectWriteDim         = mode === 'SKIPPED'
+                           -> 건너뛴 상태면 작성하기 버튼이 흐려짐
+  selectSkinTypeCardDim(X) = skinType !== null && skinType !== X
+                           -> 하나 고르면 나머지 3개가 흐려짐
+  selectSensitiveDim     = skinType !== null && !isSensitive
+                           -> 피부 타입을 고르면 민감성도 흐려지고,
+                              민감성을 직접 누르면 그것만 풀림
+  selectIsExpanded       = mode === 'WRITING'   (dim 아님. 펼침 여부)
+
+  * dim 은 disabled 가 아니다. opacity .62 + grayscale(.15) 인 시각 효과일 뿐
+    버튼은 여전히 눌린다. 의도된 동작이다.
+
+
+================================================================================
+[4] 집합체 2 - 폼 입력값  (src/stores/authFormStore.ts, zustand)
+================================================================================
+
+SignupDraft { email, password, countryCode(기본 'jp'), ageBand('') }
+LoginDraft  { email, password, remember(false) }
+
+왜 있는가:
+  언어 칩을 누르면 /en/signup -> /ja/signup 으로 라우트가 바뀌며 페이지가 다시
+  마운트되고 react-hook-form 내부 state 가 사라진다. 그래서 키를 칠 때마다 값을
+  이 모듈 단위 스토어에 적어 두고, 다시 그려질 때 defaultValues 로 되살린다.
+  제출이 끝나면 비밀번호는 지운다(평문을 메모리에 들고 있지 않기 위해).
+
+액션: setSignupField(k,v) / setLoginField(k,v) / resetSignup() / resetLogin()
+
+
+================================================================================
+[5] 검증 규칙  (src/lib/validation/auth.ts, zod)
+================================================================================
+
+email        trim 후 필수, 정규식 ^[^\s@]+@[^\s@]+\.[^\s@]{2,}$
+             -> emailRequired / emailInvalid
+             (zod 내장 email() 을 쓰지 않는다. 버전이 올라가도 결과가 변하지 않게)
+
+password(가입) 8자 이상 + 영문 1자 이상 + 숫자 1자 이상
+             -> passwordTooShort / passwordNeedsLetterAndDigit
+
+password(로그인) 있는지만 확인
+             -> passwordRequired
+             (가입 규칙을 다시 들이대면 예전 비밀번호로 못 들어온다)
+
+countryCode  비어있지 않음 -> countryRequired
+ageBand      비어있지 않음 -> ageBandRequired
+
+customAvoided 항목  2~40자 (CUSTOM_AVOIDED_MIN=2, MAX=40)
+              중복 불가, 최대 10개 (MAX_CUSTOM_AVOIDED=10)
+              -> customTooShort / customTooLong / customDuplicate / customTooMany
+
+온보딩 값(skinType, isSensitive, presetAvoided)  검사하지 않음. 전부 선택 사항.
+
+내보내는 것:
+  emailSchema, passwordSchema, customAvoidedItemSchema, customAvoidedListSchema,
+  signupSchema, loginSchema, checkCustomAvoided(existing, candidate)
+  -> checkCustomAvoided 는 통과하면 null, 걸리면 AuthErrorKey 를 돌려준다.
+
+오류 표시:
+  필드 아래 13px danger(#D64545) 텍스트, aria-describedby + role="alert" 연결.
+  스키마는 문구가 아니라 번역 키를 내보내므로 언어를 바꾸면 오류 문구도 바뀐다.
+
+
+================================================================================
+[6] 저장 위치 (Persistence)
+================================================================================
+
+서버/DB 없음. 브라우저 안에서만 산다.
+
+sessionStorage
+  'routy.draftSignup'  회원가입 제출 값
+      { locale, email, password, countryCode, ageBand,
+        onboardingMode, skinType, isSensitive, presetAvoided, customAvoided }
+  'routy.draftLogin'   로그인 제출 값
+      { locale, email, password, remember }
+  -> /welcome 이 routy.draftSignup 을 읽어 보여준다. 읽을 때 SKIN_TYPE_CODES /
+     ALLERGEN_CODES 로 걸러서 쓴다(값을 그대로 믿지 않는다).
+  -> 새로고침하면 사라져도 되는 값이다.
+
+cookie
+  'NEXT_LOCALE'        선택한 언어, maxAge 1년. 계정이 없으므로 DB 저장은 없다.
+
+zustand (메모리)
+  signupStore / authFormStore. 새로고침하면 사라진다.
+
+
+================================================================================
+[7] 화면 흐름 (Flow)
+================================================================================
+
+  /  ->(middleware: 쿠키/헤더/en)-> /{locale} -> /{locale}/login
+
+  [login]
+    이메일 + 비밀번호 입력 -> loginSchema 검증
+      실패 -> 필드 아래 오류 표시
+      성공 -> console.log('[Routy] login', draft)
+              sessionStorage['routy.draftLogin'] 저장
+              비밀번호를 스토어에서 지움
+              /welcome 으로 이동          ** 인증은 하지 않는다 **
+    소셜 3개(Google/LINE/WeChat) + 비밀번호 찾기 -> 준비 중 토스트만 (2.2초)
+    탭 '회원가입' -> /{locale}/signup
+    ** 로그인 화면에는 온보딩(피부 타입/알레르기/설문)이 들어가지 않는다 **
+
+  [signup]
+    계정 정보(이메일/비밀번호/국가/나이대)
+    온보딩 진입 영역
+      [피부타입 및 알레르기 성분 작성하기]  [건너뛰기]
+        작성하기 -> WRITING, 아래 영역이 펼쳐지고 chevron 180도 회전,
+                    건너뛰기가 dim
+        건너뛰기 -> SKIPPED, 펼친 영역이 닫히고 선택값 초기화,
+                    작성하기가 dim, 건너뛰기는 pink-600 배경 + 흰 텍스트
+        기본 상태(IDLE)에서는 피부 타입/알레르기 입력란이 보이지 않는다
+      펼친 영역: 피부 타입 4개 -> 민감성 토글 -> 알레르기 칩 + 기타 직접 입력
+                 (기타 입력은 엔터로 칩 추가, x 로 삭제)
+    언어 칩 4개 -> 경로만 바뀌고 입력값/선택값은 유지
+    [가입하고 시작하기] -> signupSchema 검증
+      성공 -> console.log + sessionStorage['routy.draftSignup'] -> /welcome
+
+  [welcome]  ** 입력 확인용 임시 화면 (나중에 홈 피드로 교체) **
+    draft 있음 + 온보딩 작성함 -> 이메일 + 피부타입/민감성/알레르기 칩
+    draft 있음 + SKIPPED      -> 프로필 칩 없이 "아직 작성하지 않았다" 안내
+    draft 없음(새로고침 등)    -> 빈 상태 안내 + 회원가입으로 가는 링크
+
+
+================================================================================
+[8] 문구 도메인 (messages/*.json - 4개 파일 키 구조 동일, 각 169줄)
+================================================================================
+
+common
+  wordmark                      "Routy"
+  languageLabel                 언어 칩 그룹 이름(스크린리더)
+  tabs.login / tabs.signup
+  brand.headline[]              배열. 줄 단위로 <span class="block">
+  brand.subcopy[]               배열
+  brand.photoHint               PhotoSlot 플레이스홀더 안내
+  brand.badge.title/.caption    "향료 없음" / "알레르기 필터"
+  passwordShow / passwordHide   눈 버튼 aria-label
+
+auth.login
+  title, subtitle, fields.email.{label,placeholder}, fields.password.{label,placeholder},
+  remember, forgot, cta, dividerOr,
+  social.google/.line/.wechat, soonToast, noAccount, toSignup
+
+auth.signup
+  title, subtitle,
+  fields.email.*, fields.password.*, fields.country.label,
+  fields.ageRange.{label,placeholder},
+  countries.{jp,kr,cn,tw,us,other},
+  ageRanges.{teens,20s,30s,40s,50plus},
+  onboarding.open / onboarding.skip,
+  skinType.{label,help}, skinType.options.{DRY,OILY,COMBINATION,NORMAL}.{title,desc},
+  sensitive.{chip,desc},
+  allergy.{label,help}, allergy.options.{fragrance,essentialOil,paraben,ethanol,silicone},
+  allergy.{other,otherLabel,otherPlaceholder,otherHelp,otherRemove,otherEnterHint},
+  cta, notice
+
+auth.errors   (11개, AuthErrorKey 와 1:1)
+welcome       temporaryNotice, title, body, emailLabel, profileLabel, skinTypeLabel,
+              sensitiveLabel, allergyLabel, noneSelected, skippedNotice,
+              emptyTitle, emptyBody, toSignup, back
+
+규칙
+  - 코드에 문구를 쓰지 않는다. 전부 JSON 에서 읽는다.
+  - 문구를 고칠 때는 4개 파일을 같이 고친다. 한 파일에만 키를 넣으면 다른 언어는
+    en 폴백이 나오고 개발 중 콘솔에 경고가 찍힌다.
+  - 화면 코드는 next/link, next/navigation 대신 @/i18n/navigation 을 쓴다.
+
+
+================================================================================
+[9] 디자인 토큰 (tailwind.config.ts)
+================================================================================
+
+pink   700 #8F4F66 / 600 #C85D82 / 400 #E598B0 / 200 #F1DDE4 / 100 #F7E7EC / 50 #FBF2F5
+ink    900 #1E2230 / 700 #5F5E5A / 500 #84808A / 400 #9A94A0
+line       #E7E2E5     lineSoft #EFEBEC
+green  700 #0C4F3F / 600 #166B57 / 50 #E3F1EC
+brandBlack #111111     danger #D64545 (오류 문구용으로 추가)
+boxShadow.soft = 0 8px 32px rgba(75,21,40,.06)
+
+토큰이 아닌 직접 값
+  #F7F4F5  칩/카드 비선택 배경, Tabs 컨테이너 배경
+  #F3D6DF  온보딩 sparkles 아이콘 배지 배경
+  #5B2436  '작성하기' 텍스트와 chevron 색
+  #E0B9C6  PhotoSlot 점선 보더      #F7ECF0  PhotoSlot 배경
+  로고 SVG: #ED93B1(배경), #FFFFFF, #1D9E75(핀), #D4537E, #993556
+
+폰트
+  본문     Pretendard (cdn.jsdelivr.net, globals.css 상단 @import)
+  워드마크 Poppins 700 (font-wordmark). Routy 워드마크에만 쓴다.
+  fallback 에 Noto Sans SC(简体), Malgun Gothic 등 포함
+  ** 두 폰트 모두 CDN 이라 오프라인이면 시스템 폰트로 떨어진다 **
+
+공통 규칙
+  버튼 텍스트는 전부 font-weight 700
+  포커스 링 2px pink-400 / offset 2px
+  라운드: 입력·버튼 11~12px, 카드 14px, 칩 완전 둥글게
+  모션 150~250ms ease-out, 바운스 없음
+  클릭 가능한 것은 전부 button 태그 (div + onClick 금지)
+  금지: 이모지, 그라데이션 배경, 네온, 글래스모피즘, 하트/반짝이 클리셰
+  반응형 브레이크포인트 640 / 1024, 모바일 터치 타깃 최소 44px
+
+
+================================================================================
+[10] 컴포넌트 도메인
+================================================================================
+
+src/components/ui/  (문구를 모른다. 부르는 쪽이 번역해서 넘긴다)
+  Button.tsx          variant primary|outline|ghost, size md(48px)|cta(54px),
+                      justify, dim, loading, fullWidth
+  Input.tsx           label, error, dim, reveal(눈 버튼), revealShow/HideLabel
+  Select.tsx          label, error, dim, chevron 아이콘 내장
+  Chip.tsx            selected, dim, compact, fullWidth, aria-pressed
+  SkinTypeCard.tsx    title, description, selected, dim
+  Collapse.tsx        open, id. max-height 트랜지션 .18s, 접힌 동안 inert
+  PhotoSlot.tsx       src 없으면 점선 플레이스홀더, 있으면 object-cover
+  Tabs.tsx            items, value, onChange, roving tabindex(화살표/Home/End)
+  LanguageSwitcher.tsx 4등분 언어 칩. router.replace 로 경로만 교체
+
+src/components/auth/  (여기서부터 문구를 직접 읽는다)
+  AuthShell.tsx       좌우 2단 레이아웃. lg 이상 50:50, 진입 시 12px 페이드업
+  AuthBrandPanel.tsx  좌측 pink-50 패널: 로고+워드마크, 헤드라인, 서브카피,
+                      PhotoSlot(빈 상태 유지), 초록 체크 플로팅 카드
+  RoutyMark.tsx       로고 SVG 인라인 (routy-logo.svg 를 그대로 옮긴 것)
+  AuthTabs.tsx        로그인/회원가입 탭. 언어 유지한 채 라우트 이동
+  OnboardingFields.tsx 피부타입 + 민감성 + 알레르기 전체
+
+** PhotoSlot 은 빈 상태로 둔다. 실제 화장품/매장 지도 사진이 들어올 자리라
+   임의 일러스트로 채우지 않는다. src 하나만 넘기면 바로 반영된다. **
+
+
+================================================================================
+[11] 도메인 제약 (반드시 지킬 것)
+================================================================================
+
+1. 서버를 만들지 않는다. DB, API 라우트, 회원가입 처리, 로그인 인증, 세션,
+   비밀번호 해싱 어느 것도 만들지 않는다. prisma, bcryptjs 등도 설치하지 않는다.
+2. 명세에 없는 라이브러리를 임의로 추가하지 않는다.
+3. 피부 타입 자가진단 설문은 넣지 않는다. 선택지 4개 + 건너뛰기만.
+4. 로그인 화면에 온보딩(피부/알레르기)을 넣지 않는다.
+5. 문구를 컴포넌트에 하드코딩하지 않는다. 전부 messages/*.json.
+6. dim 은 disabled 가 아니다. 클릭은 계속 동작한다.
+7. 디자인 토큰 값(색/폰트)은 프로토타입에서 확정된 것이라 임의로 바꾸지 않는다.
+8. Windows PowerShell 에서는 명령을 && 로 잇지 않고 한 줄에 하나씩 실행한다.
+9. 네이티브 빌드(node-gyp)가 필요한 패키지는 쓰지 않는다.
+10. 절대경로를 코드에 하드코딩하지 않는다. 경로는 슬래시로 쓴다.
+11. npm run dev 가 떠 있는 상태로 npm run build 를 돌리지 않는다(.next 충돌).
+
+
+================================================================================
+[12] 아직 없는 것 / 다음에 붙일 것
+================================================================================
+
+없는 것
+  데이터베이스, API 라우트, 인증/세션, 이메일 중복 확인, 소셜 로그인 실제 연동,
+  비밀번호 해싱, 배포 도메인, 실제 사진, 홈 피드
+
+다음에 붙일 것
+  회원가입 API  - 이메일 중복 확인, 비밀번호 해싱, 피부 프로필 저장
+  인증          - 로그인 세션, 소셜 로그인(Google / LINE / WeChat) 연동
+  추천 엔진     - AI 챗봇 추천, 근처 매장 재고 조회, 최단 쇼핑 루트 계산
+  /welcome 교체 - 임시 확인 화면을 홈 피드로
+  사진          - AuthBrandPanel 의 PhotoSlot 에 실제 매장/제품 사진
+
+================================================================================
+끝. 더 자세한 내용은 routy-web/README.md 와 routy-web/docs/파일-안내.md 참고.
+================================================================================

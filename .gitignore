@@ -141,3 +141,18 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# ------------------------------------------------------------------
+# 이 프로젝트 추가분
+# ------------------------------------------------------------------
+
+# 내 컴퓨터에만 두는 메모 (LAN IP 등 환경 정보)
+LOCAL-ONLY-*.txt
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/

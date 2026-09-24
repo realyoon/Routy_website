@@ -1,0 +1,46 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink-900 antialiased;
+  }
+}
+
+@layer utilities {
+  /*
+   * 인터랙션 전환을 한 선언으로 모아 둔다.
+   * transition 단축 속성은 나중 선언이 앞선 선언을 통째로 덮어쓰기 때문에,
+   * 색 전환(150ms ease-out)과 dim 전환(130ms)을 여기서 함께 정의한다.
+   */
+  .ui-transition {
+    transition:
+      background-color 0.15s ease-out,
+      border-color 0.15s ease-out,
+      color 0.15s ease-out,
+      box-shadow 0.15s ease-out,
+      opacity 0.13s ease,
+      filter 0.13s ease;
+  }
+
+  /* 모바일에서 터치 타깃 최소 44px 확보. 데스크톱 치수는 그대로 둔다. */
+  @media (max-width: 639px) {
+    .touch-target {
+      min-height: 44px;
+    }
+  }
+
+  /* dim: 시각 효과 전용. disabled 가 아니므로 클릭은 계속 동작한다. */
+  .dimmed {
+    opacity: 0.62;
+    filter: grayscale(0.15);
+  }
+}
