@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { IconBookmark, IconMap2, IconSend } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
+import { APP_FOCUS, APP_TAP } from './ui/appStyles';
 
 /**
  * 우측 챗봇 패널. 메인 화면과 후기 화면이 같은 것을 쓴다.
@@ -13,23 +14,20 @@ import { useTranslations } from 'next-intl';
 export default function ChatPanel() {
   const t = useTranslations('app.chat');
 
-  // 입력은 실제로 타이핑되어야 한다. 전송은 1단계라 아직 아무 일도 하지 않는다.
+  // 입력은 실제로 타이핑되어야 한다. 전송은 아직 아무 일도 하지 않는다.
   const [draft, setDraft] = useState('');
 
   return (
-    <section
-      aria-label={t('title')}
-      className="relative flex min-h-0 flex-1 flex-col bg-pink-50/40"
-    >
-      {/* 대화가 쌓일 자리. 지금은 안내 문구만 둔다. */}
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-6">
-        <p className="max-w-[320px] text-center text-[14px] leading-relaxed text-ink-500">
+    <section aria-label={t('title')} className="relative flex min-h-0 flex-1 flex-col bg-white">
+      {/* 대화가 쌓일 자리. 지금은 눈에 띄지 않는 안내 문구만 둔다. */}
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5">
+        <p className="max-w-[240px] text-center text-[10.5px] leading-[1.6] text-ghost">
           {t('empty')}
         </p>
       </div>
 
       {/* 우측 하단 플로팅 버튼 2개 (세로) */}
-      <div className="pointer-events-none absolute bottom-[96px] right-4 flex flex-col gap-2">
+      <div className="pointer-events-none absolute bottom-[68px] right-3 flex flex-col gap-1.5">
         {[
           { key: 'savedMap', label: t('savedMap'), Icon: IconBookmark },
           { key: 'map', label: t('map'), Icon: IconMap2 },
@@ -37,20 +35,20 @@ export default function ChatPanel() {
           <button
             key={key}
             type="button"
-            className="pointer-events-auto ui-transition flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-bold text-ink-700 shadow-soft hover:bg-pink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+            className={`pointer-events-auto flex items-center gap-1 rounded-full border border-edge bg-white px-2.5 py-[5px] text-[9.5px] font-bold text-ink-500 ${APP_TAP}`}
           >
-            <Icon size={17} stroke={1.8} aria-hidden="true" className="shrink-0 text-pink-600" />
+            <Icon size={12} stroke={1.9} aria-hidden="true" className="shrink-0 text-brand" />
             {label}
           </button>
         ))}
       </div>
 
       {/* 하단 고정 입력줄 */}
-      <div className="shrink-0 border-t border-lineSoft bg-white p-4">
+      <div className="shrink-0 border-t border-edge p-3">
         <form
-          className="flex items-center gap-2"
+          className="flex items-center gap-1.5"
           onSubmit={(event) => {
-            // 1단계라 전송하지 않는다. 새로고침만 막는다.
+            // 아직 전송하지 않는다. 새로고침만 막는다.
             event.preventDefault();
           }}
         >
@@ -63,14 +61,14 @@ export default function ChatPanel() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t('inputPlaceholder')}
-            className="touch-target ui-transition h-[48px] w-full rounded-full border border-line bg-white px-5 text-[15px] text-ink-900 placeholder:text-ink-400 hover:border-pink-400 focus:border-pink-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+            className={`h-[32px] w-full rounded-full border border-edge bg-mist px-3.5 text-[11px] text-ink-900 placeholder:text-ghost ${APP_FOCUS}`}
           />
           <button
             type="submit"
             aria-label={t('send')}
-            className="ui-transition flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-full bg-pink-600 text-white hover:bg-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+            className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-brand text-white ${APP_TAP}`}
           >
-            <IconSend size={20} stroke={1.8} aria-hidden="true" />
+            <IconSend size={15} stroke={1.9} aria-hidden="true" />
           </button>
         </form>
       </div>

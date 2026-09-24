@@ -43,4 +43,25 @@
     opacity: 0.62;
     filter: grayscale(0.15);
   }
+
+  /*
+   * 서비스 화면(인기 순위·후기·후기 작성)의 유일한 hover 표현.
+   * 배경색이 진해지거나 그림자가 생기는 hover 는 쓰지 않기로 했으므로,
+   * 모든 버튼과 링크가 이 클래스 하나만 공유한다.
+   */
+  .hover-fade {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .hover-fade:hover {
+    opacity: 0.6;
+  }
+
+  /* 포인터가 없는 기기에서는 hover 가 눌린 것처럼 남는다. */
+  @media (hover: none) {
+    .hover-fade:hover {
+      opacity: 1;
+    }
+  }
 }

@@ -236,7 +236,8 @@
       "country": "国",
       "skinType": "肌タイプ",
       "cancel": "キャンセル",
-      "submit": "投稿する"
+      "submit": "投稿する",
+      "privacyNote": "🔒 レビューには肌タイプと国だけが表示されます。"
     }
   }
 }

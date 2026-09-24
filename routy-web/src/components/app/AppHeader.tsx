@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { LOCALE_LABELS } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
 import MyPageButton from './MyPageButton';
+import { APP_TAP } from './ui/appStyles';
 
 /**
  * 세 화면이 공유하는 헤더.
@@ -18,13 +19,10 @@ export default function AppHeader() {
   const locale = useLocale() as Locale;
 
   return (
-    <header className="flex h-[64px] shrink-0 items-center gap-3 border-b border-lineSoft bg-white px-4 sm:px-6">
-      <Link
-        href="/app"
-        className="ui-transition flex items-center gap-2 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
-      >
-        <RoutyMark size={32} />
-        <span className="font-wordmark text-[22px] font-bold leading-none tracking-[-0.5px] text-brandBlack">
+    <header className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-edge bg-white px-4">
+      <Link href="/app" className={`flex items-center gap-1.5 rounded-[8px] ${APP_TAP}`}>
+        <RoutyMark size={24} />
+        <span className="font-wordmark text-[17px] font-bold leading-none tracking-[-0.4px] text-brandBlack">
           {tCommon('wordmark')}
         </span>
       </Link>
@@ -34,17 +32,17 @@ export default function AppHeader() {
       {/* 가운데 빈 공간 */}
       <div className="flex-1" />
 
-      {/* 1단계라 표시만 한다. 언어 전환은 로그인 화면의 언어 칩이 맡는다. */}
-      <span className="text-[14px] font-bold text-ink-700" lang={locale}>
+      {/* 표시만 한다. 언어 전환은 로그인 화면의 언어 칩이 맡는다. */}
+      <span className="text-[11px] font-bold text-ink-500" lang={locale}>
         {LOCALE_LABELS[locale]}
       </span>
 
       <button
         type="button"
         aria-label={t('profile')}
-        className="ui-transition flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border border-line bg-pink-50 text-pink-600 hover:bg-pink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+        className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-blush-100 text-brand ${APP_TAP}`}
       >
-        <IconUser size={19} stroke={1.8} aria-hidden="true" />
+        <IconUser size={15} stroke={1.9} aria-hidden="true" />
       </button>
     </header>
   );

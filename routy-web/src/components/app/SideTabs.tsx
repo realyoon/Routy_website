@@ -1,33 +1,71 @@
 'use client';
 
+import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-import Tabs from '@/components/ui/Tabs';
 import { useRouter } from '@/i18n/navigation';
+import { APP_TAP } from './ui/appStyles';
 
-const ROUTES: Record<string, '/app' | '/app/reviews'> = {
+const ROUTES = {
   ranking: '/app',
   reviews: '/app/reviews',
-};
+} as const;
+
+type TabValue = keyof typeof ROUTES;
+
+const ORDER: TabValue[] = ['ranking', 'reviews'];
 
 /**
  * 좌측 패널 상단의 인기 순위 / 후기 탭.
- * 로그인·회원가입 탭과 같은 방식으로, 언어를 유지한 채 라우트를 바꾼다.
+ * 연한 배경 컨테이너 안에 2개가 나란히, 선택된 탭만 흰 배경 + 브랜드 컬러 + 굵게.
+ * 인증 화면의 Tabs 와 치수·색이 달라 여기서 직접 그린다.
  */
-export default function SideTabs({ value }: { value: 'ranking' | 'reviews' }) {
+export default function SideTabs({ value }: { value: TabValue }) {
   const router = useRouter();
   const t = useTranslations('app.tabs');
 
+  const move = (next: TabValue) => {
+    if (next !== value) router.push(ROUTES[next]);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const index = ORDER.indexOf(value);
+    let next = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % ORDER.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+      next = (index - 1 + ORDER.length) % ORDER.length;
+    if (next < 0) return;
+
+    event.preventDefault();
+    move(ORDER[next]);
+  };
+
   return (
-    <Tabs
-      label={`${t('ranking')} / ${t('reviews')}`}
-      items={[
-        { value: 'ranking', label: t('ranking') },
-        { value: 'reviews', label: t('reviews') },
-      ]}
-      value={value}
-      onChange={(next) => {
-        if (next !== value) router.push(ROUTES[next]);
-      }}
-    />
+    <div
+      role="tablist"
+      aria-label={`${t('ranking')} / ${t('reviews')}`}
+      onKeyDown={handleKeyDown}
+      className="flex gap-1 rounded-[9px] bg-blush-50 p-[3px]"
+    >
+      {ORDER.map((tab) => {
+        const selected = tab === value;
+        return (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => move(tab)}
+            className={clsx(
+              'flex-1 rounded-[7px] py-[6px] text-[11.5px] leading-none',
+              APP_TAP,
+              selected ? 'bg-white font-bold text-brand' : 'bg-transparent font-medium text-brand-soft',
+            )}
+          >
+            {t(tab)}
+          </button>
+        );
+      })}
+    </div>
   );
 }

@@ -1,10 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { APP_TAP } from './ui/appStyles';
 
 /**
  * 헤더의 My Page 버튼. 세 화면이 같은 것을 쓴다.
- * 1단계라 아직 어디로도 가지 않는다. 마이페이지 화면이 생기면 Link 로 바꾼다.
+ * 브랜드 배경 + 흰 텍스트, 높이 28px / 좌우 패딩 14px / 라운드 10px.
+ * 아직 어디로도 가지 않는다. 마이페이지 화면이 생기면 Link 로 바꾼다.
  */
 export default function MyPageButton() {
   const t = useTranslations('app.header');
@@ -12,7 +14,7 @@ export default function MyPageButton() {
   return (
     <button
       type="button"
-      className="touch-target ui-transition rounded-full border border-line px-4 py-2 text-[14px] font-bold text-ink-700 hover:bg-pink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+      className={`inline-flex h-[28px] items-center rounded-[10px] bg-brand px-[14px] text-[11px] font-bold leading-none text-white ${APP_TAP}`}
     >
       {t('myPage')}
     </button>

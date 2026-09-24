@@ -236,7 +236,8 @@
       "country": "国家",
       "skinType": "肤质",
       "cancel": "取消",
-      "submit": "提交"
+      "submit": "提交",
+      "privacyNote": "🔒 评价中只会显示你的肤质和国家。"
     }
   }
 }

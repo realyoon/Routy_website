@@ -1,12 +1,23 @@
 'use client';
 
-import { IconStar, IconStarFilled } from '@tabler/icons-react';
+import { IconStarFilled } from '@tabler/icons-react';
+import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-import Chip from '@/components/ui/Chip';
 import { Link } from '@/i18n/navigation';
-import { MOCK_REVIEWS, REVIEW_COUNTRY_KEYS, REVIEW_TARGET } from '@/lib/mock/appMock';
+import { MOCK_REVIEWS, REVIEW_COUNTRY_FILTERS, REVIEW_TARGET } from '@/lib/mock/appMock';
+import type { PastelTone } from '@/lib/mock/appMock';
 import SideTabs from './SideTabs';
 import StageNotice from './StageNotice';
+import PillChip from './ui/PillChip';
+import { APP_TAP } from './ui/appStyles';
+
+/** 프로필 원은 배경마다 어울리는 진한 텍스트 색을 쓴다. */
+const TONE: Record<PastelTone, string> = {
+  blush: 'bg-pastel-blush text-brand',
+  mint: 'bg-pastel-mint text-mint-700',
+  sand: 'bg-pastel-sand text-[#8A6A3E]',
+  lilac: 'bg-pastel-lilac text-[#6B5B8A]',
+};
 
 /** 후기 화면의 좌측 패널. 우측 챗봇 패널과 헤더는 메인 화면 것을 그대로 쓴다. */
 export default function ReviewsPanel() {
@@ -14,57 +25,64 @@ export default function ReviewsPanel() {
   const tSignup = useTranslations('auth.signup');
 
   return (
-    <div className="flex flex-col gap-4 p-4 sm:p-5">
+    <div className="flex flex-col gap-2.5 p-3.5">
       <SideTabs value="reviews" />
       <StageNotice />
 
-      <p className="text-[13.5px] font-bold text-ink-700">
+      <p className="text-[10.5px] font-medium text-brand-soft">
         {t('summary', { product: REVIEW_TARGET.productName, count: REVIEW_TARGET.reviewCount })}
       </p>
 
-      {/* 국가 필터. 나라가 늘어나면 가로로 스크롤된다. */}
+      {/* 국가 필터. '전체'만 브랜드 배경으로 강조한다. */}
       <div
         role="group"
         aria-label={t('countryLabel')}
-        className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+        className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5"
       >
-        {REVIEW_COUNTRY_KEYS.map((key) => (
-          <Chip key={key} selected={key === 'all'} className="shrink-0">
+        {REVIEW_COUNTRY_FILTERS.map(({ key, flag }) => (
+          <PillChip key={key} tone={key === 'all' ? 'solid' : 'plain'}>
+            {flag ? <span aria-hidden="true">{flag}</span> : null}
             {t(`countries.${key}`)}
-          </Chip>
+          </PillChip>
         ))}
       </div>
 
       <ul aria-label={t('listLabel')} className="flex flex-col">
         {MOCK_REVIEWS.map((review) => (
-          <li key={review.id} className="border-b border-lineSoft py-4 first:pt-0 last:border-b-0">
-            <article className="flex flex-col gap-2">
-              <div className="flex items-center gap-2.5">
+          <li
+            key={review.id}
+            className="border-b border-edge-soft py-3 first:pt-1 last:border-b-0"
+          >
+            <article className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-pink-100 text-[14px] font-bold text-pink-600"
+                  className={clsx(
+                    'flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                    TONE[review.tone],
+                  )}
                 >
                   {review.initial}
                 </span>
 
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-[13.5px] font-bold text-ink-900">
+                <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <span className="truncate text-[10.5px] font-bold leading-none text-ink-900">
                     {tSignup(`skinType.options.${review.skinType}.title`)} ·{' '}
                     {tSignup(`ageRanges.${review.ageBand}`)} ·{' '}
                     {tSignup(`countries.${review.country}`)}
                   </span>
 
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1 leading-none">
                     <span className="flex" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((n) =>
-                        n <= review.score ? (
-                          <IconStarFilled key={n} size={13} className="text-pink-600" />
-                        ) : (
-                          <IconStar key={n} size={13} stroke={1.8} className="text-ink-400" />
-                        ),
-                      )}
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <IconStarFilled
+                          key={n}
+                          size={11}
+                          className={n <= review.score ? 'text-brand' : 'text-starEmpty'}
+                        />
+                      ))}
                     </span>
-                    <span className="text-[12.5px] font-bold text-ink-700">
+                    <span className="text-[9.5px] font-bold text-ink-500">
                       {review.score.toFixed(1)}
                     </span>
                     <span className="sr-only">{t('rating', { score: review.score })}</span>
@@ -72,19 +90,19 @@ export default function ReviewsPanel() {
                 </span>
               </div>
 
-              <p className="text-[12.5px] text-ink-500">
+              <p className="text-[9px] leading-none text-ink-400">
                 {review.date} · {t('usage', { months: review.usageMonths })}
                 {review.verified ? ` · ${t('verified')}` : ''}
               </p>
 
-              <p className="text-[14px] leading-relaxed text-ink-900">{review.body}</p>
+              <p className="text-[11px] leading-[1.6] text-ink-900">{review.body}</p>
 
               {review.tags.length > 0 ? (
-                <ul className="flex flex-wrap gap-1.5">
+                <ul className="flex flex-wrap gap-1">
                   {review.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="rounded-full bg-green-50 px-2.5 py-1 text-[12px] font-bold text-green-700"
+                      className="rounded-full bg-mint-50 px-2 py-[3px] text-[9px] font-bold leading-none text-mint-700"
                     >
                       {tSignup(`allergy.options.${tag}`)}
                     </li>
@@ -98,7 +116,7 @@ export default function ReviewsPanel() {
 
       <Link
         href="/app/reviews/new"
-        className="touch-target ui-transition flex h-[48px] w-full items-center justify-center rounded-[11px] bg-pink-600 px-5 text-[15px] font-bold text-white hover:bg-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+        className={`flex w-full items-center justify-center rounded-[9px] bg-brand py-[10px] text-[11.5px] font-bold text-white ${APP_TAP}`}
       >
         {t('write')}
       </Link>

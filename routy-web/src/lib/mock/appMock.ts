@@ -11,6 +11,9 @@ import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18
  * 화면에서 auth.signup.* 의 문구로 바꿔 쓴다.
  */
 
+/** 제품 아이콘·프로필 원에 쓰는 파스텔. 실제 색은 tailwind.config.ts 의 pastel 토큰에 있다. */
+export type PastelTone = 'blush' | 'mint' | 'sand' | 'lilac';
+
 export interface RankedProduct {
   id: string;
   name: string;
@@ -19,8 +22,8 @@ export interface RankedProduct {
   feature: string;
   /** 재고가 있는 매장 수. 0 이면 품절로 표시한다. */
   storeCount: number;
-  /** 썸네일이 없어 색 배지로 대신하는 자리 */
-  swatch: string;
+  /** 썸네일이 없어 파스텔 배지로 대신하는 자리. 제품 성격에 맞는 색을 고른다. */
+  tone: PastelTone;
 }
 
 export const RANKED_PRODUCTS: RankedProduct[] = [
@@ -30,7 +33,7 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     price: '¥1,980',
     feature: '무기자차 · 백탁 없음',
     storeCount: 12,
-    swatch: '#F1DDE4',
+    tone: 'blush',
   },
   {
     id: 'calming-toner',
@@ -38,7 +41,7 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     price: '¥1,540',
     feature: '무향료 · 약산성',
     storeCount: 8,
-    swatch: '#E3F1EC',
+    tone: 'mint',
   },
   {
     id: 'barrier-cream',
@@ -46,7 +49,7 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     price: '¥2,420',
     feature: '세라마이드 · 저자극',
     storeCount: 0,
-    swatch: '#F7E7EC',
+    tone: 'lilac',
   },
   {
     id: 'water-fit-sun-stick',
@@ -54,7 +57,7 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     price: '¥1,760',
     feature: '휴대용 · 끈적임 적음',
     storeCount: 5,
-    swatch: '#EFEBEC',
+    tone: 'sand',
   },
 ];
 
@@ -68,6 +71,8 @@ export interface MockReview {
   id: string;
   /** 프로필 원 안에 넣을 이니셜 */
   initial: string;
+  /** 프로필 원 배경. 사용자마다 다르게 돌려 쓴다. */
+  tone: PastelTone;
   skinType: SkinTypeCode;
   ageBand: AgeBandCode;
   country: CountryCode;
@@ -85,6 +90,7 @@ export const MOCK_REVIEWS: MockReview[] = [
   {
     id: 'r1',
     initial: 'M',
+    tone: 'blush',
     skinType: 'COMBINATION',
     ageBand: '20s',
     country: 'jp',
@@ -98,6 +104,7 @@ export const MOCK_REVIEWS: MockReview[] = [
   {
     id: 'r2',
     initial: 'L',
+    tone: 'mint',
     skinType: 'DRY',
     ageBand: '30s',
     country: 'cn',
@@ -111,6 +118,7 @@ export const MOCK_REVIEWS: MockReview[] = [
   {
     id: 'r3',
     initial: 'S',
+    tone: 'sand',
     skinType: 'OILY',
     ageBand: 'teens',
     country: 'kr',
@@ -131,4 +139,17 @@ export const MOCK_AUTHOR = {
 };
 
 export const CATEGORY_KEYS = ['sunscreen', 'toner', 'cream'] as const;
-export const REVIEW_COUNTRY_KEYS = ['all', 'jp', 'cn', 'kr'] as const;
+
+/**
+ * 국가 필터 칩. 'all' 은 강조(브랜드 배경)로 두고 나머지는 국기와 함께 보여준다.
+ *
+ * 주의: 국기 이모지는 Windows 에서 국기로 렌더되지 않고 'JP' 같은 글자 두 개로 보인다.
+ *       OS 폰트에 국기 글리프가 없어서 그렇고, 코드 문제는 아니다.
+ *       국기 모양이 꼭 필요하면 SVG 아이콘으로 바꿔야 한다.
+ */
+export const REVIEW_COUNTRY_FILTERS = [
+  { key: 'all', flag: '' },
+  { key: 'jp', flag: '🇯🇵' },
+  { key: 'cn', flag: '🇨🇳' },
+  { key: 'kr', flag: '🇰🇷' },
+] as const;

@@ -236,7 +236,8 @@
       "country": "Country",
       "skinType": "Skin type",
       "cancel": "Cancel",
-      "submit": "Submit"
+      "submit": "Submit",
+      "privacyNote": "🔒 Only your skin type and country are shown with the review."
     }
   }
 }

@@ -236,7 +236,8 @@
       "country": "국가",
       "skinType": "피부 타입",
       "cancel": "취소",
-      "submit": "등록하기"
+      "submit": "등록하기",
+      "privacyNote": "🔒 후기에는 피부 타입과 국가만 함께 표시됩니다."
     }
   }
 }
