@@ -22,7 +22,8 @@
       }
     },
     "passwordShow": "显示密码",
-    "passwordHide": "隐藏密码"
+    "passwordHide": "隐藏密码",
+    "backToStart": "返回首页"
   },
   "auth": {
     "login": {
@@ -38,8 +39,8 @@
           "placeholder": "请输入密码"
         },
         "userId": {
-          "label": "账号",
-          "placeholder": "请输入账号"
+          "label": "ID",
+          "placeholder": "请输入ID"
         }
       },
       "remember": "保持登录状态",
@@ -54,12 +55,16 @@
       "soonToast": "功能正在准备中",
       "noAccount": "还没有账号？",
       "toSignup": "注册",
-      "demoHint": "演示账号 — 账号: qwer / 密码: 12345"
+      "demoHint": "演示账号 — ID: qwer / 密码: 12345"
     },
     "signup": {
       "title": "注册",
       "subtitle": "填写账号信息，也可以顺便告诉我们你的肤质",
       "fields": {
+        "userId": {
+          "label": "ID",
+          "placeholder": "请输入ID"
+        },
         "email": {
           "label": "邮箱",
           "placeholder": "name@email.com"
@@ -67,6 +72,12 @@
         "password": {
           "label": "密码",
           "placeholder": "8 位以上，字母加数字"
+        },
+        "passwordConfirm": {
+          "label": "确认密码",
+          "placeholder": "请再次输入密码",
+          "mismatch": "两次输入的密码不一致",
+          "match": "两次输入的密码一致"
         },
         "country": {
           "label": "国家"
@@ -76,6 +87,7 @@
           "placeholder": "请选择"
         }
       },
+      "checkDuplicate": "检查重复",
       "countries": {
         "jp": "日本",
         "kr": "韩国",
@@ -153,8 +165,8 @@
       "passwordNeedsLetterAndDigit": "请至少包含一个字母和一个数字",
       "passwordRequired": "请输入密码",
       "passwordTooShort": "密码至少需要 8 位",
-      "userIdRequired": "请输入账号",
-      "invalidCredentials": "账号或密码不正确"
+      "userIdRequired": "请输入ID",
+      "invalidCredentials": "ID或密码不正确"
     }
   },
   "welcome": {
@@ -162,6 +174,7 @@
     "title": "欢迎",
     "body": "填写的信息仅保存在本浏览器中。推荐功能将在后续阶段接入。",
     "emailLabel": "邮箱",
+    "userIdLabel": "ID",
     "profileLabel": "肌肤档案",
     "skinTypeLabel": "肤质",
     "sensitiveLabel": "敏感肌",
@@ -177,7 +190,8 @@
     "stageNotice": "聊天回复和地图尚未接入。",
     "header": {
       "myPage": "我的页面",
-      "profile": "个人资料"
+      "profile": "个人资料",
+      "myInfo": "我的信息"
     },
     "tabs": {
       "ranking": "热门排行",
@@ -226,7 +240,8 @@
       "loadFailed": "无法加载评价。",
       "retry": "重试",
       "more": "加载更多",
-      "loadingMore": "加载中…"
+      "loadingMore": "加载中…",
+      "back": "返回首页"
     },
     "reviewForm": {
       "back": "返回评价列表",
@@ -263,6 +278,47 @@
       "profileFailed": "无法加载个人资料。",
       "profileEmpty": "请先注册个人资料。",
       "profileGo": "去注册个人资料"
+    },
+    "pager": {
+      "viewRanking": "查看热门排行"
+    }
+  },
+  "start": {
+    "badge": "AI K-BEAUTY ROUTE & SHOPPING ASSISTANT",
+    "hero": {
+      "eyebrow": "专为来韩的日本·中国游客打造",
+      "highlight": "K-美妆",
+      "rest": "购物助手",
+      "subcopy": "从适合你肤质的韩妆推荐,到明洞·圣水 Olive Young 实时购物路线,一站式智能搞定!",
+      "primaryCta": "寻找我的K美妆购物路线",
+      "secondaryCta": "查看服务介绍",
+      "trust": [
+        "Olive Young 实时库存联动",
+        "按肤质分析成分",
+        "多语言移动指南"
+      ]
+    },
+    "goals": {
+      "title": "产品目标",
+      "items": [
+        {
+          "title": "没有语言障碍的推荐",
+          "desc": "日本、中国游客用自己熟悉的语言,获得适合自己的化妆品推荐。"
+        },
+        {
+          "title": "不白跑的购物",
+          "desc": "在旅行行程内,以最少的移动买到推荐的产品。"
+        },
+        {
+          "title": "让人放心的过敏安全",
+          "desc": "含有过敏成分的产品不会被推荐。"
+        },
+        {
+          "title": "值得信赖的评价",
+          "desc": "用真实买家评价帮助你选择产品。"
+        }
+      ],
+      "start": "开始使用"
     }
   }
 }

@@ -9,7 +9,7 @@ export type ButtonSize = 'md' | 'cta';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  /** md: 입력과 같은 34px / cta: 화면 하단 주 버튼 38px */
+  /** md: 입력과 같은 48px / cta: 화면 하단 주 버튼 54px */
   size?: ButtonSize;
   /** 아이콘을 왼쪽에 붙일 때는 start */
   justify?: 'center' | 'start';
@@ -19,17 +19,18 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+/** 핑크 배경 위 글자는 흰색이 아니라 다크 슬레이트(glow-ink)다. */
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-pink-600 text-white hover:bg-pink-700',
-  outline: 'border border-line bg-white text-ink-900 hover:bg-pink-50',
-  ghost: 'bg-transparent text-ink-700 hover:bg-pink-50',
+  primary: 'bg-glow-primary text-glow-ink',
+  outline: 'border-[1.5px] border-glow-outline bg-white text-glow-ink',
+  ghost: 'bg-transparent text-glow-inkMuted',
 };
 
 // 치수는 className 으로 덮어쓰지 않고 여기서만 정한다.
 // Tailwind 는 클래스를 쓴 순서가 아니라 출력 순서로 이기기 때문이다.
 const SIZE: Record<ButtonSize, string> = {
-  md: 'h-[48px] rounded-[11px] px-5 text-[15px]',
-  cta: 'h-[54px] rounded-[12px] px-5 text-[17px]',
+  md: 'h-[48px] rounded-[14px] px-5 text-[15px]',
+  cta: 'h-[54px] rounded-[14px] px-5 text-[16px]',
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -53,9 +54,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
       type={type}
       aria-busy={loading || undefined}
       className={clsx(
-        'touch-target ui-transition inline-flex items-center gap-2',
+        'touch-target ui-transition hover-fade inline-flex items-center gap-2',
         'font-bold leading-none',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2',
         justify === 'start' ? 'justify-start' : 'justify-center',
         SIZE[size],
         VARIANT[variant],

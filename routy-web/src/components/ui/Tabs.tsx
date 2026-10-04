@@ -19,6 +19,10 @@ export interface TabsProps {
   className?: string;
 }
 
+/**
+ * pill 탭. 연핑크 서페이스 레일 안에서 선택된 탭만 캔디 핑크로 채운다.
+ * 핑크 배경 위 글자는 다크 슬레이트(glow-ink)다.
+ */
 export default function Tabs({ items, value, onChange, dim = false, label, className }: TabsProps) {
   // 탭 패턴은 roving tabindex 라서 좌우 화살표로 이동할 수 있어야 한다.
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -45,7 +49,7 @@ export default function Tabs({ items, value, onChange, dim = false, label, class
       aria-label={label}
       onKeyDown={handleKeyDown}
       className={clsx(
-        'ui-transition inline-flex w-full gap-1 rounded-[11px] bg-[#F7F4F5] p-[4px]',
+        'ui-transition inline-flex w-full gap-1 rounded-full border border-glow-outlineTint bg-glow-surface p-[4px]',
         dim && 'dimmed',
         className,
       )}
@@ -62,10 +66,12 @@ export default function Tabs({ items, value, onChange, dim = false, label, class
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
             className={clsx(
-              'touch-target ui-transition flex-1 rounded-[9px] px-4 py-[9px]',
-              'text-[15.5px] font-bold leading-none',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2',
-              selected ? 'bg-white text-pink-600' : 'bg-transparent text-ink-500 hover:text-ink-700',
+              'touch-target ui-transition hover-fade flex-1 rounded-full px-4 py-[10px]',
+              'text-[15px] leading-none',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2',
+              selected
+                ? 'bg-glow-primary font-extrabold text-glow-ink'
+                : 'bg-transparent font-bold text-glow-inkMuted',
             )}
           >
             {item.label}

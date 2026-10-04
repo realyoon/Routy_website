@@ -1,12 +1,13 @@
 'use client';
 
-import { IconChevronDown, IconSparkles } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
+import { IconBrandGoogle, IconChevronDown, IconSparkles } from '@tabler/icons-react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import clsx from 'clsx';
 import AuthShell from '@/components/auth/AuthShell';
-import AuthTabs from '@/components/auth/AuthTabs';
 import OnboardingFields from '@/components/auth/OnboardingFields';
 import Button from '@/components/ui/Button';
 import Collapse from '@/components/ui/Collapse';
@@ -16,7 +17,7 @@ import Select from '@/components/ui/Select';
 import { useRouter } from '@/i18n/navigation';
 import { AGE_BAND_CODES, COUNTRY_CODES } from '@/i18n/types';
 import type { AuthErrorKey } from '@/i18n/types';
-import { signupSchema } from '@/lib/validation/auth';
+import { getPasswordConfirmState, signupSchema } from '@/lib/validation/auth';
 import type { SignupFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
 import {
@@ -30,14 +31,32 @@ const ONBOARDING_ID = 'signup-onboarding';
 const DRAFT_KEY = 'routy.draftSignup';
 
 const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2';
 
 export default function SignupPage() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('auth.signup');
+  const tLogin = useTranslations('auth.login');
   const tCommon = useTranslations('common');
   const tError = useTranslations('auth.errors');
+
+  // 소셜 가입은 아직 없어서 로그인 화면과 같은 "준비 중" 토스트를 띄운다.
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    },
+    [],
+  );
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  };
 
   // 온보딩 상태는 전부 스토어에. dim 은 셀렉터로만 읽는다.
   const onboardingMode = useSignupStore((s) => s.onboardingMode);
@@ -58,6 +77,7 @@ export default function SignupPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<SignupFormValues>({
@@ -68,10 +88,15 @@ export default function SignupPage() {
 
   const message = (key?: string) => (key ? tError(key as AuthErrorKey) : undefined);
 
+  // 비밀번호 확인 — 비밀번호를 고쳐도, 확인 칸을 고쳐도 바로 다시 비교한다.
+  const password = useWatch({ control, name: 'password' });
+  const [passwordConfirm, setPasswordConfirm] = useState('');
+  const confirmState = getPasswordConfirmState(password ?? '', passwordConfirm);
+
   const onSubmit = (values: SignupFormValues) => {
     const draft = {
       locale,
-      email: values.email,
+      userId: values.userId,
       password: values.password,
       countryCode: values.countryCode,
       ageBand: values.ageBand,
@@ -97,132 +122,218 @@ export default function SignupPage() {
   };
 
   return (
-    <AuthShell>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        <AuthTabs value="signup" />
+    <>
+      <AuthShell tab="signup">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+          <header className="flex flex-col gap-1">
+            <h1 className="text-[26px] font-extrabold leading-[34px] tracking-[-0.02em] text-glow-ink">
+              {t('title')}
+            </h1>
+            <p className="text-[14px] font-medium leading-[20px] text-glow-inkMuted">{t('subtitle')}</p>
+          </header>
 
-        <header className="flex flex-col gap-1">
-          <h1 className="text-[26px] font-bold leading-tight text-ink-900">{t('title')}</h1>
-          <p className="text-[15px] leading-relaxed text-ink-700">{t('subtitle')}</p>
-        </header>
-
-        <section className="flex flex-col gap-[13px]">
-          <Input
-            label={t('fields.email.label')}
-            type="email"
-            autoComplete="email"
-            placeholder={t('fields.email.placeholder')}
-            error={message(errors.email?.message)}
-            {...register('email', {
-              onChange: (event) => setSignupField('email', event.target.value),
-            })}
-          />
-          <Input
-            label={t('fields.password.label')}
-            autoComplete="new-password"
-            placeholder={t('fields.password.placeholder')}
-            reveal
-            revealShowLabel={tCommon('passwordShow')}
-            revealHideLabel={tCommon('passwordHide')}
-            error={message(errors.password?.message)}
-            {...register('password', {
-              onChange: (event) => setSignupField('password', event.target.value),
-            })}
-          />
-
-          <div className="grid grid-cols-2 gap-2">
-            <Select
-              label={t('fields.country.label')}
-              error={message(errors.countryCode?.message)}
-              {...register('countryCode', {
-                onChange: (event) => setSignupField('countryCode', event.target.value),
+          <section className="flex flex-col gap-[13px]">
+            <Input
+              label={t('fields.userId.label')}
+              type="text"
+              autoComplete="username"
+              placeholder={t('fields.userId.placeholder')}
+              error={message(errors.userId?.message)}
+              {...register('userId', {
+                onChange: (event) => setSignupField('userId', event.target.value),
               })}
-            >
-              {COUNTRY_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {t(`countries.${code}`)}
-                </option>
-              ))}
-            </Select>
-
-            <Select
-              label={t('fields.ageRange.label')}
-              error={message(errors.ageBand?.message)}
-              {...register('ageBand', {
-                onChange: (event) => setSignupField('ageBand', event.target.value),
+              trailing={
+                // 중복 확인 API 가 아직 없어서 다른 미구현 버튼처럼 "준비 중" 토스트만 띄운다.
+                <button
+                  type="button"
+                  onClick={() => showToast(tLogin('soonToast'))}
+                  className={clsx(
+                    // 가입 버튼(Button primary)과 같은 색 — 캔디 핑크 배경 + 다크 슬레이트 글자. 건너뛰기와 같은 모서리·글자 크기다.
+                    'touch-target ui-transition hover-fade h-[48px] shrink-0 rounded-[14px] bg-glow-primary px-[18px] text-[13.5px] font-bold text-glow-ink',
+                    FOCUS_RING,
+                  )}
+                >
+                  {t('checkDuplicate')}
+                </button>
+              }
+            />
+            <Input
+              label={t('fields.password.label')}
+              autoComplete="new-password"
+              placeholder={t('fields.password.placeholder')}
+              reveal
+              revealShowLabel={tCommon('passwordShow')}
+              revealHideLabel={tCommon('passwordHide')}
+              error={message(errors.password?.message)}
+              {...register('password', {
+                onChange: (event) => setSignupField('password', event.target.value),
               })}
-            >
-              <option value="">{t('fields.ageRange.placeholder')}</option>
-              {AGE_BAND_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {t(`ageRanges.${code}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </section>
+            />
+            {/*
+              비밀번호 확인. 다르면 빨간 글씨, 같아지면 초록 글씨로 아래에 알려 준다.
+              표시만 하고 폼 값·스키마에는 묶지 않아서 제출 값과 검증은 이전과 같다.
+            */}
+            <Input
+              label={t('fields.passwordConfirm.label')}
+              autoComplete="new-password"
+              placeholder={t('fields.passwordConfirm.placeholder')}
+              reveal
+              revealShowLabel={tCommon('passwordShow')}
+              revealHideLabel={tCommon('passwordHide')}
+              value={passwordConfirm}
+              onChange={(event) => setPasswordConfirm(event.target.value)}
+              error={confirmState === 'mismatch' ? t('fields.passwordConfirm.mismatch') : undefined}
+              success={confirmState === 'match' ? t('fields.passwordConfirm.match') : undefined}
+            />
 
-        {/* 온보딩 진입. 기본 상태에서 아래 입력란은 보이지 않는다. */}
-        <section className="flex flex-col">
-          <div className="flex items-stretch gap-2">
-            <button
-              type="button"
-              onClick={expanded ? closeOnboarding : openOnboarding}
-              aria-expanded={expanded}
-              aria-controls={ONBOARDING_ID}
-              className={clsx(
-                'touch-target ui-transition flex flex-1 items-center gap-2.5 rounded-[12px] border border-pink-200 bg-pink-50 px-3 py-2.5 text-left',
-                FOCUS_RING,
-                writeDim && 'dimmed',
-              )}
-            >
-              <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[#F3D6DF]">
-                <IconSparkles size={18} stroke={2} className="text-pink-600" aria-hidden="true" />
-              </span>
-              <span className="flex-1 text-[15px] font-bold leading-tight text-[#5B2436]">
-                {t('onboarding.open')}
-              </span>
-              <IconChevronDown
-                size={20}
-                stroke={2}
-                aria-hidden="true"
-                className={clsx(
-                  'shrink-0 text-[#5B2436] transition-transform duration-200 ease-out',
-                  expanded && 'rotate-180',
+            {/*
+              국가·나이대는 커스텀 드롭다운이라 Controller 로 폼에 잇는다.
+              값 계약(필드 이름·값·zod 오류 키)과 스토어 동기화는 register 를 쓰던 때와 같다.
+            */}
+            <div className="grid grid-cols-2 gap-2">
+              <Controller
+                name="countryCode"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    ref={field.ref}
+                    name={field.name}
+                    label={t('fields.country.label')}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChange={(next) => {
+                      field.onChange(next);
+                      setSignupField('countryCode', next);
+                    }}
+                    options={COUNTRY_CODES.map((code) => ({
+                      value: code,
+                      label: t(`countries.${code}`),
+                    }))}
+                    error={message(errors.countryCode?.message)}
+                  />
                 )}
               />
-            </button>
 
-            <button
-              type="button"
-              onClick={skipOnboarding}
-              aria-pressed={onboardingMode === 'SKIPPED'}
-              className={clsx(
-                'touch-target ui-transition shrink-0 rounded-[14px] border px-[18px] text-[13.5px] font-bold',
-                FOCUS_RING,
-                onboardingMode === 'SKIPPED'
-                  ? 'border-pink-600 bg-pink-600 text-white'
-                  : 'border-line bg-white text-ink-700',
-                skipDim && 'dimmed',
-              )}
-            >
-              {t('onboarding.skip')}
-            </button>
+              <Controller
+                name="ageBand"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    ref={field.ref}
+                    name={field.name}
+                    label={t('fields.ageRange.label')}
+                    placeholder={t('fields.ageRange.placeholder')}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChange={(next) => {
+                      field.onChange(next);
+                      setSignupField('ageBand', next);
+                    }}
+                    options={AGE_BAND_CODES.map((code) => ({
+                      value: code,
+                      label: t(`ageRanges.${code}`),
+                    }))}
+                    error={message(errors.ageBand?.message)}
+                  />
+                )}
+              />
+            </div>
+          </section>
+
+          {/* 온보딩 진입. 기본 상태에서 아래 입력란은 보이지 않는다. */}
+          <section className="flex flex-col">
+            <div className="flex items-stretch gap-2">
+              <button
+                type="button"
+                onClick={expanded ? closeOnboarding : openOnboarding}
+                aria-expanded={expanded}
+                aria-controls={ONBOARDING_ID}
+                className={clsx(
+                  'touch-target ui-transition hover-fade flex flex-1 items-center gap-2.5 rounded-[14px] border-[1.5px] border-glow-outlineTint bg-glow-surface px-3 py-2.5 text-left',
+                  FOCUS_RING,
+                  writeDim && 'dimmed',
+                )}
+              >
+                <span className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full border border-glow-ink bg-glow-accent">
+                  <IconSparkles size={18} stroke={2} className="text-glow-ink" aria-hidden="true" />
+                </span>
+                <span className="flex-1 text-[15px] font-bold leading-tight text-glow-ink">
+                  {t('onboarding.open')}
+                </span>
+                <IconChevronDown
+                  size={20}
+                  stroke={2}
+                  aria-hidden="true"
+                  className={clsx(
+                    'shrink-0 text-glow-ink transition-transform duration-200 ease-out',
+                    expanded && 'rotate-180',
+                  )}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={skipOnboarding}
+                aria-pressed={onboardingMode === 'SKIPPED'}
+                className={clsx(
+                  'touch-target ui-transition hover-fade shrink-0 rounded-[14px] border-[1.5px] px-[18px] text-[13.5px] font-bold',
+                  FOCUS_RING,
+                  onboardingMode === 'SKIPPED'
+                    ? 'border-glow-ink bg-glow-accent text-glow-ink'
+                    : 'border-glow-outline bg-white text-glow-ink',
+                  skipDim && 'dimmed',
+                )}
+              >
+                {t('onboarding.skip')}
+              </button>
+            </div>
+
+            <Collapse open={expanded} id={ONBOARDING_ID}>
+              <OnboardingFields />
+            </Collapse>
+          </section>
+
+          <LanguageSwitcher label={tCommon('languageLabel')} />
+
+          <Button type="submit" variant="primary" size="cta" fullWidth>
+            {t('cta')}
+          </Button>
+
+          <div className="flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-glow-outline" />
+            <span className="text-[13px] font-medium text-glow-inkMuted">{tLogin('dividerOr')}</span>
+            <span className="h-px flex-1 bg-glow-outline" />
           </div>
 
-          <Collapse open={expanded} id={ONBOARDING_ID}>
-            <OnboardingFields />
-          </Collapse>
-        </section>
+          <Button variant="outline" fullWidth onClick={() => showToast(tLogin('soonToast'))}>
+            <IconBrandGoogle size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-glow-ink" />
+            {tLogin('social.google')}
+          </Button>
 
-        <LanguageSwitcher label={tCommon('languageLabel')} />
+          <p className="text-[13px] font-medium leading-relaxed text-glow-inkMuted">{t('notice')}</p>
+        </form>
+      </AuthShell>
 
-        <Button type="submit" variant="primary" size="cta" fullWidth>
-          {t('cta')}
-        </Button>
+      <div aria-live="polite" className="sr-only">
+        {toast}
+      </div>
 
-        <p className="text-[13px] leading-relaxed text-ink-700">{t('notice')}</p>
-      </form>
-    </AuthShell>
+      {/* 가운데 정렬은 래퍼가 맡는다. motion 이 transform 을 덮어쓰기 때문이다. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+        <AnimatePresence>
+          {toast ? (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="rounded-[14px] bg-glow-ink px-5 py-2.5 font-glow text-[13.5px] font-bold text-white shadow-soft"
+            >
+              {toast}
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

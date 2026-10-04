@@ -22,7 +22,8 @@
       }
     },
     "passwordShow": "パスワードを表示",
-    "passwordHide": "パスワードを隠す"
+    "passwordHide": "パスワードを隠す",
+    "backToStart": "最初の画面に戻る"
   },
   "auth": {
     "login": {
@@ -60,6 +61,10 @@
       "title": "新規登録",
       "subtitle": "アカウント情報を入力し、よろしければ肌タイプも教えてください",
       "fields": {
+        "userId": {
+          "label": "ID",
+          "placeholder": "IDを入力してください"
+        },
         "email": {
           "label": "メールアドレス",
           "placeholder": "name@email.com"
@@ -67,6 +72,12 @@
         "password": {
           "label": "パスワード",
           "placeholder": "8文字以上、英字と数字"
+        },
+        "passwordConfirm": {
+          "label": "パスワード（確認）",
+          "placeholder": "もう一度パスワードを入力してください",
+          "mismatch": "パスワードが一致しません",
+          "match": "パスワードが一致しました"
         },
         "country": {
           "label": "国"
@@ -76,6 +87,7 @@
           "placeholder": "選択してください"
         }
       },
+      "checkDuplicate": "重複確認",
       "countries": {
         "jp": "日本",
         "kr": "韓国",
@@ -162,6 +174,7 @@
     "title": "ようこそ",
     "body": "入力内容はこのブラウザにのみ保存しました。おすすめ機能は次の段階でつながります。",
     "emailLabel": "メールアドレス",
+    "userIdLabel": "ID",
     "profileLabel": "肌プロフィール",
     "skinTypeLabel": "肌タイプ",
     "sensitiveLabel": "敏感肌",
@@ -177,7 +190,8 @@
     "stageNotice": "チャットの返信と地図はまだ動作しません。",
     "header": {
       "myPage": "マイページ",
-      "profile": "プロフィール"
+      "profile": "プロフィール",
+      "myInfo": "マイ情報"
     },
     "tabs": {
       "ranking": "人気ランキング",
@@ -226,7 +240,8 @@
       "loadFailed": "レビューを読み込めませんでした。",
       "retry": "再試行",
       "more": "もっと見る",
-      "loadingMore": "読み込み中…"
+      "loadingMore": "読み込み中…",
+      "back": "メインに戻る"
     },
     "reviewForm": {
       "back": "レビュー一覧へ",
@@ -263,6 +278,47 @@
       "profileFailed": "プロフィールを読み込めませんでした。",
       "profileEmpty": "まずプロフィールを登録してください。",
       "profileGo": "プロフィールを登録"
+    },
+    "pager": {
+      "viewRanking": "人気ランキングを見る"
+    }
+  },
+  "start": {
+    "badge": "AI K-BEAUTY ROUTE & SHOPPING ASSISTANT",
+    "hero": {
+      "eyebrow": "韓国を訪れる日本・中国の旅行者のための",
+      "highlight": "Kビューティー",
+      "rest": "お買い物アシスタント",
+      "subcopy": "肌に合うKコスメのおすすめから、明洞・聖水のオリーブヤングをめぐるリアルタイムの買い物ルートまで、まとめてスマートに!",
+      "primaryCta": "私だけのKビューティー買い物コースを探す",
+      "secondaryCta": "サービス紹介を見る",
+      "trust": [
+        "オリーブヤング在庫リアルタイム連携",
+        "肌タイプ別の成分分析",
+        "多言語モバイルガイド"
+      ]
+    },
+    "goals": {
+      "title": "プロダクトの目標",
+      "items": [
+        {
+          "title": "言葉の壁のないおすすめ",
+          "desc": "日本・中国の旅行者が、慣れた言語で自分に合うコスメを提案してもらえる。"
+        },
+        {
+          "title": "無駄足のないショッピング",
+          "desc": "おすすめされた商品を、旅行日程の中で最小限の移動で買えるようにする。"
+        },
+        {
+          "title": "アレルギーへの安心",
+          "desc": "アレルギー成分を含む商品はおすすめしない。"
+        },
+        {
+          "title": "信頼できるレビュー",
+          "desc": "実際の購入者のレビューで商品選びをサポートする。"
+        }
+      ],
+      "start": "はじめる"
     }
   }
 }

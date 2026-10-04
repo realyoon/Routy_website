@@ -52,11 +52,11 @@ export default function OnboardingFields() {
     <div className="flex flex-col gap-6 pt-5">
       <section className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-[15px] font-bold text-ink-900">{t('skinType.label')}</h3>
-          <p className="text-[13.5px] leading-relaxed text-ink-700">{t('skinType.help')}</p>
+          <h3 className="text-[15px] font-bold text-glow-ink">{t('skinType.label')}</h3>
+          <p className="text-[13.5px] font-medium leading-relaxed text-glow-inkMuted">{t('skinType.help')}</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2">
           {SKIN_TYPE_CODES.map((code) => (
             <SkinTypeCardItem key={code} code={code} />
           ))}
@@ -67,13 +67,13 @@ export default function OnboardingFields() {
         <Chip selected={isSensitive} dim={sensitiveDim} onClick={toggleSensitive}>
           {t('sensitive.chip')}
         </Chip>
-        <span className="text-[13.5px] text-ink-700">{t('sensitive.desc')}</span>
+        <span className="text-[13.5px] font-medium text-glow-inkMuted">{t('sensitive.desc')}</span>
       </section>
 
       <section className="flex flex-col gap-2">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-[15px] font-bold text-ink-900">{t('allergy.label')}</h3>
-          <p className="text-[13.5px] leading-relaxed text-ink-700">{t('allergy.help')}</p>
+          <h3 className="text-[15px] font-bold text-glow-ink">{t('allergy.label')}</h3>
+          <p className="text-[13.5px] font-medium leading-relaxed text-glow-inkMuted">{t('allergy.help')}</p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -103,14 +103,14 @@ export default function OnboardingFields() {
             {customAvoided.map((name) => (
               <li
                 key={name}
-                className="inline-flex h-[38px] items-center gap-1 rounded-full bg-pink-100 pl-[18px] pr-2 text-[14.5px] font-bold leading-none text-pink-600"
+                className="inline-flex h-[38px] items-center gap-1 rounded-full border-[1.5px] border-glow-primary bg-glow-surface pl-[18px] pr-2 text-[14px] font-bold leading-none text-glow-primary"
               >
                 {name}
                 <button
                   type="button"
                   onClick={() => removeCustom(name)}
                   aria-label={`${t('allergy.otherRemove')} ${name}`}
-                  className="ui-transition flex h-7 w-7 items-center justify-center rounded-full text-pink-600 hover:bg-pink-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                  className="ui-transition hover-fade flex h-7 w-7 items-center justify-center rounded-full text-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary"
                 >
                   <IconX size={15} stroke={2.2} aria-hidden="true" />
                 </button>
@@ -138,7 +138,7 @@ export default function OnboardingFields() {
                 commitDraft();
               }}
             />
-            <p id={hintId} className="-mt-0.5 text-[13px] leading-relaxed text-ink-700">
+            <p id={hintId} className="-mt-0.5 text-[13px] font-medium leading-relaxed text-glow-inkMuted">
               {t('allergy.otherEnterHint')} · {t('allergy.otherHelp')}
             </p>
           </div>

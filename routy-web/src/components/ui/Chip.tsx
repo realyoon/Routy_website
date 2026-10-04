@@ -13,6 +13,10 @@ export interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+/**
+ * pill 칩. 언어 칩·민감성·알레르기 프리셋이 쓴다.
+ * 선택되면 연핑크 서페이스 + 캔디 핑크 테두리·글자. 테두리 두께는 선택 전후 같아서 크기가 흔들리지 않는다.
+ */
 const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
   {
     selected = false,
@@ -32,12 +36,14 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       type={type}
       aria-pressed={selected}
       className={clsx(
-        'touch-target ui-transition inline-flex h-[38px] items-center justify-center rounded-full',
-        'text-[14.5px] font-bold leading-none',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2',
+        'touch-target ui-transition hover-fade inline-flex h-[38px] items-center justify-center rounded-full border-[1.5px]',
+        'text-[14px] font-bold leading-none',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2',
         compact ? 'px-2' : 'px-[18px]',
         fullWidth && 'w-full',
-        selected ? 'bg-pink-100 text-pink-600' : 'bg-[#F7F4F5] text-ink-700 hover:bg-pink-50',
+        selected
+          ? 'border-glow-primary bg-glow-surface text-glow-primary'
+          : 'border-glow-outline bg-white text-glow-ink',
         dim && 'dimmed',
         className,
       )}

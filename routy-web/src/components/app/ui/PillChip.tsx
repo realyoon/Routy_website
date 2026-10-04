@@ -3,9 +3,12 @@
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import clsx from 'clsx';
-import { APP_TAP } from './appStyles';
+import { APP_TAP, GLOW_TAP } from './appStyles';
 
 export type PillChipTone = 'plain' | 'selected' | 'solid';
+
+/** brand 는 후기 화면이 쓰는 기존 색, glow 는 /app 메인 화면의 Glow Route 색. */
+export type PillChipPalette = 'brand' | 'glow';
 
 export interface PillChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
@@ -14,12 +17,21 @@ export interface PillChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * solid    강조 - 브랜드 배경 + 흰 텍스트
    */
   tone?: PillChipTone;
+  palette?: PillChipPalette;
 }
 
-const TONE: Record<PillChipTone, string> = {
-  plain: 'border border-edge bg-white text-ink-500',
-  selected: 'border border-blush-100 bg-blush-100 text-brand',
-  solid: 'border border-brand bg-brand text-white',
+const TONE: Record<PillChipPalette, Record<PillChipTone, string>> = {
+  brand: {
+    plain: 'border border-edge bg-white text-ink-500',
+    selected: 'border border-blush-100 bg-blush-100 text-brand',
+    solid: 'border border-brand bg-brand text-white',
+  },
+  // 핑크 배경 위 글자는 흰색이 아니라 ink 다.
+  glow: {
+    plain: 'border-[1.5px] border-glow-outline bg-white text-glow-inkMuted',
+    selected: 'border-[1.5px] border-glow-primary bg-glow-surface text-glow-primary',
+    solid: 'border-[1.5px] border-glow-primary bg-glow-primary text-glow-ink',
+  },
 };
 
 /**
@@ -28,7 +40,7 @@ const TONE: Record<PillChipTone, string> = {
  * 인증 화면의 Chip(38px)과 치수가 달라 별도 컴포넌트로 둔다.
  */
 const PillChip = forwardRef<HTMLButtonElement, PillChipProps>(function PillChip(
-  { tone = 'plain', className, children, type = 'button', ...rest },
+  { tone = 'plain', palette = 'brand', className, children, type = 'button', ...rest },
   ref,
 ) {
   return (
@@ -39,8 +51,8 @@ const PillChip = forwardRef<HTMLButtonElement, PillChipProps>(function PillChip(
       className={clsx(
         'inline-flex h-[34px] shrink-0 items-center gap-1 rounded-full px-[15px]',
         'text-[14px] font-bold leading-none',
-        APP_TAP,
-        TONE[tone],
+        palette === 'glow' ? GLOW_TAP : APP_TAP,
+        TONE[palette][tone],
         className,
       )}
       {...rest}

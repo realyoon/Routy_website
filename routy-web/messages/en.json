@@ -22,7 +22,8 @@
       }
     },
     "passwordShow": "Show password",
-    "passwordHide": "Hide password"
+    "passwordHide": "Hide password",
+    "backToStart": "Back to start"
   },
   "auth": {
     "login": {
@@ -38,7 +39,7 @@
           "placeholder": "Enter your password"
         },
         "userId": {
-          "label": "User ID",
+          "label": "ID",
           "placeholder": "Enter your ID"
         }
       },
@@ -60,6 +61,10 @@
       "title": "Sign up",
       "subtitle": "Enter your account details, and tell us your skin type if you like",
       "fields": {
+        "userId": {
+          "label": "ID",
+          "placeholder": "Enter your ID"
+        },
         "email": {
           "label": "Email",
           "placeholder": "name@email.com"
@@ -67,6 +72,12 @@
         "password": {
           "label": "Password",
           "placeholder": "8+ characters, letters and numbers"
+        },
+        "passwordConfirm": {
+          "label": "Confirm password",
+          "placeholder": "Re-enter your password",
+          "mismatch": "Passwords don’t match",
+          "match": "Passwords match"
         },
         "country": {
           "label": "Country"
@@ -76,6 +87,7 @@
           "placeholder": "Please select"
         }
       },
+      "checkDuplicate": "Check",
       "countries": {
         "jp": "Japan",
         "kr": "South Korea",
@@ -162,6 +174,7 @@
     "title": "Welcome",
     "body": "We kept your answers in this browser only. Recommendations arrive in a later step.",
     "emailLabel": "Email",
+    "userIdLabel": "ID",
     "profileLabel": "Skin profile",
     "skinTypeLabel": "Skin type",
     "sensitiveLabel": "Sensitive",
@@ -177,7 +190,8 @@
     "stageNotice": "Chat replies and the map are not wired up yet.",
     "header": {
       "myPage": "My Page",
-      "profile": "Profile"
+      "profile": "Profile",
+      "myInfo": "My Info"
     },
     "tabs": {
       "ranking": "Popular",
@@ -226,7 +240,8 @@
       "loadFailed": "We could not load the reviews.",
       "retry": "Try again",
       "more": "Load more",
-      "loadingMore": "Loading…"
+      "loadingMore": "Loading…",
+      "back": "Back to home"
     },
     "reviewForm": {
       "back": "Back to reviews",
@@ -263,6 +278,47 @@
       "profileFailed": "We could not load your profile.",
       "profileEmpty": "Please set up your profile first.",
       "profileGo": "Set up profile"
+    },
+    "pager": {
+      "viewRanking": "See popular ranking"
+    }
+  },
+  "start": {
+    "badge": "AI K-BEAUTY ROUTE & SHOPPING ASSISTANT",
+    "hero": {
+      "eyebrow": "For Japanese & Chinese travelers visiting Korea",
+      "highlight": "K-Beauty",
+      "rest": " Shopping Assistant",
+      "subcopy": "From K-cosmetics matched to your skin to real-time Olive Young shopping routes in Myeongdong and Seongsu — all in one, smartly!",
+      "primaryCta": "Find my K-beauty shopping route",
+      "secondaryCta": "See how it works",
+      "trust": [
+        "Live Olive Young stock",
+        "Ingredient analysis by skin type",
+        "Multilingual mobile guide"
+      ]
+    },
+    "goals": {
+      "title": "Product goals",
+      "items": [
+        {
+          "title": "No language barrier",
+          "desc": "Japanese and Chinese travelers get cosmetics matched to them in the language they are comfortable with."
+        },
+        {
+          "title": "No wasted trips",
+          "desc": "Buy recommended products within your travel schedule with as little moving around as possible."
+        },
+        {
+          "title": "Trusted allergy safety",
+          "desc": "Products containing allergy-causing ingredients are never recommended."
+        },
+        {
+          "title": "Reviews you can trust",
+          "desc": "Real buyer reviews help you choose products."
+        }
+      ],
+      "start": "Get started"
     }
   }
 }

@@ -4,31 +4,33 @@ import { useCallback, useEffect, useState } from 'react';
 import { IconStarFilled } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import type { CountryCode } from '@/i18n/types';
 import { reviewApi } from '@/lib/api';
 import type { ReviewDto } from '@/lib/api';
 import { PRODUCT_ID, REVIEW_COUNTRY_KEYS, REVIEW_TARGET } from '@/lib/mock/appMock';
 import type { PastelTone, ReviewCountryFilter } from '@/lib/mock/appMock';
-import SideTabs from './SideTabs';
-import StageNotice from './StageNotice';
 import PillChip from './ui/PillChip';
-import { APP_TAP } from './ui/appStyles';
+import { GLOW_TAP } from './ui/appStyles';
 
 const PAGE_SIZE = 2;
 
-/** 프로필 원 배경. 후기마다 돌려 쓴다. */
+/**
+ * 프로필 원 배경. 후기마다 돌려 쓴다.
+ * 배경은 후기 화면 전용 glowPastel 이다. pastel-* 는 다른 화면과 공유하므로 값을 바꾸지 않는다.
+ */
 const TONES: PastelTone[] = ['blush', 'mint', 'sand', 'lilac'];
 const TONE: Record<PastelTone, string> = {
-  blush: 'bg-pastel-blush text-brand',
-  mint: 'bg-pastel-mint text-mint-700',
-  sand: 'bg-pastel-sand text-[#8A6A3E]',
-  lilac: 'bg-pastel-lilac text-[#6B5B8A]',
+  blush: 'bg-glowPastel-pink text-brand',
+  mint: 'bg-glowPastel-mint text-mint-700',
+  sand: 'bg-glowPastel-lemon text-[#8A6A3E]',
+  lilac: 'bg-glowPastel-lavender text-[#6B5B8A]',
 };
 
 type Phase = 'loading' | 'ready' | 'failed';
 
-/** 후기 화면의 좌측 패널. 우측 챗봇 패널과 헤더는 메인 화면 것을 그대로 쓴다. */
+/**
+ * 후기 목록 화면의 스크롤 영역 내용. 상단 바와 작성 버튼은 페이지(reviews/page.tsx)가 그린다.
+ */
 export default function ReviewsPanel() {
   const t = useTranslations('app.reviews');
   const tSignup = useTranslations('auth.signup');
@@ -88,12 +90,10 @@ export default function ReviewsPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-3 p-5">
-      <SideTabs value="reviews" />
-      <StageNotice />
-
+    // 아래쪽 여백은 우측 하단 작성 버튼에 마지막 카드가 가리지 않게 남겨 둔다.
+    <div className="flex flex-col gap-3 px-5 pb-[96px] pt-4">
       {/* 개수와 평균 별점은 전부 API 응답 값이다. */}
-      <p className="text-[14px] font-medium text-brand-soft">
+      <p className="text-[14px] font-medium text-glow-inkMuted">
         {t('summary', { product: REVIEW_TARGET.productName, count: total })}
         {phase === 'ready' && total > 0 ? ` · ${t('average', { score: average.toFixed(1) })}` : ''}
       </p>
@@ -107,6 +107,7 @@ export default function ReviewsPanel() {
         {REVIEW_COUNTRY_KEYS.map((key) => (
           <PillChip
             key={key}
+            palette="glow"
             tone={key === country ? 'solid' : 'plain'}
             onClick={() => setCountry(key)}
           >
@@ -118,14 +119,14 @@ export default function ReviewsPanel() {
       {phase === 'loading' ? <ReviewSkeleton label={t('loading')} /> : null}
 
       {phase === 'failed' ? (
-        <div className="flex flex-col items-center gap-3 rounded-[11px] bg-white px-4 py-8">
-          <p role="alert" className="text-center text-[13px] leading-[1.6] text-ink-500">
+        <div className="flex flex-col items-center gap-3 rounded-[14px] bg-glow-surface px-4 py-8">
+          <p role="alert" className="text-center text-[13px] font-medium leading-[1.6] text-glow-inkMuted">
             {t('loadFailed')}
           </p>
           <button
             type="button"
             onClick={() => void loadFirstPage(country)}
-            className={`rounded-full bg-brand px-5 py-2.5 text-[13px] font-bold text-white ${APP_TAP}`}
+            className={`rounded-full bg-glow-primary px-5 py-2.5 text-[13px] font-extrabold text-glow-ink ${GLOW_TAP}`}
           >
             {t('retry')}
           </button>
@@ -133,7 +134,7 @@ export default function ReviewsPanel() {
       ) : null}
 
       {phase === 'ready' && reviews.length === 0 ? (
-        <p className="rounded-[11px] bg-white px-4 py-8 text-center text-[13px] leading-[1.6] text-ink-500">
+        <p className="rounded-[14px] bg-glow-surface px-4 py-8 text-center text-[13px] font-medium leading-[1.6] text-glow-inkMuted">
           {t('empty')}
         </p>
       ) : null}
@@ -144,7 +145,7 @@ export default function ReviewsPanel() {
             {reviews.map((review, index) => (
               <li
                 key={review.id}
-                className="border-b border-edge-soft py-4 first:pt-1 last:border-b-0"
+                className="border-b border-glow-outline py-4 first:pt-1 last:border-b-0"
               >
                 <article className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2">
@@ -159,7 +160,7 @@ export default function ReviewsPanel() {
                     </span>
 
                     <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-                      <span className="truncate text-[14px] font-bold leading-none text-ink-900">
+                      <span className="truncate text-[14px] font-bold leading-none text-glow-ink">
                         {tSignup(`skinType.options.${review.skinType}.title`)} ·{' '}
                         {tSignup(`ageRanges.${review.ageBand}`)} ·{' '}
                         {tSignup(`countries.${review.country}`)}
@@ -171,11 +172,11 @@ export default function ReviewsPanel() {
                             <IconStarFilled
                               key={n}
                               size={14}
-                              className={n <= review.score ? 'text-brand' : 'text-starEmpty'}
+                              className={n <= review.score ? 'text-glow-primary' : 'text-starEmpty'}
                             />
                           ))}
                         </span>
-                        <span className="text-[12.5px] font-bold text-ink-500">
+                        <span className="text-[12.5px] font-bold text-glow-inkMuted">
                           {review.score.toFixed(1)}
                         </span>
                         <span className="sr-only">{t('rating', { score: review.score })}</span>
@@ -183,12 +184,12 @@ export default function ReviewsPanel() {
                     </span>
                   </div>
 
-                  <p className="text-[12px] leading-none text-ink-400">
+                  <p className="text-[12px] font-medium leading-none text-glow-inkMuted/80">
                     {review.date} · {t('usage', { months: review.usageMonths })}
                     {review.verified ? ` · ${t('verified')}` : ''}
                   </p>
 
-                  <p className="text-[14.5px] leading-[1.6] text-ink-900">{review.body}</p>
+                  <p className="text-[14.5px] font-medium leading-[1.6] text-glow-ink">{review.body}</p>
 
                   {review.photoUrls.length > 0 ? (
                     <ul className="flex flex-wrap gap-1.5">
@@ -199,7 +200,7 @@ export default function ReviewsPanel() {
                           <img
                             src={url}
                             alt=""
-                            className="h-[64px] w-[64px] rounded-[9px] border border-edge object-cover"
+                            className="h-[64px] w-[64px] rounded-[10px] border border-glow-outline object-cover"
                           />
                         </li>
                       ))}
@@ -228,20 +229,13 @@ export default function ReviewsPanel() {
               type="button"
               onClick={() => void loadMore()}
               aria-busy={loadingMore || undefined}
-              className={`w-full rounded-[11px] border border-edge bg-white py-[12px] text-[13.5px] font-bold text-ink-500 ${APP_TAP}`}
+              className={`w-full rounded-[14px] border-[1.5px] border-glow-outline bg-glow-surface py-[12px] text-[13.5px] font-bold text-glow-inkMuted ${GLOW_TAP}`}
             >
               {loadingMore ? t('loadingMore') : t('more')}
             </button>
           ) : null}
         </>
       ) : null}
-
-      <Link
-        href="/app/reviews/new"
-        className={`flex w-full items-center justify-center rounded-[11px] bg-brand py-[14px] text-[15px] font-bold text-white ${APP_TAP}`}
-      >
-        {t('write')}
-      </Link>
     </div>
   );
 }

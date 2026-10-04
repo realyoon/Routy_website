@@ -67,9 +67,50 @@ const config: Config = {
           sand: '#F5EDE3',
           lilac: '#EFEAF6',
         },
+
+        /*
+         * 로그인·회원가입 앱 프레임. 기존 토큰은 그대로 두고 새로 추가만 한다.
+         * canvas 는 데스크톱에서 프레임 바깥을 채우는 옅은 중성 배경이다.
+         */
+        frame: {
+          canvas: '#F5F2FF',
+        },
+
+        /*
+         * Glow Route 팔레트 — 로그인·회원가입과 /app 메인(챗봇·인기순위) 전용. 서비스 화면 토큰(brand/blush/mint/ink)과 섞지 않는다.
+         * 핑크·라임 배경 위 글자는 항상 ink(다크 슬레이트)를 쓴다. 흰 글자를 올리지 않는다.
+         */
+        glow: {
+          primary: '#FF70B8', // 캔디 핑크 — 메인 CTA, 활성 탭, 포인트
+          ink: '#252530', // 본문·제목 텍스트, 핑크·라임 배경 위 글자
+          inkMuted: '#554149', // 보조 텍스트(라벨, 서브카피)
+          accent: '#EDFFAE', // 레몬라임 — 포인트 마커, 장식
+          surface: '#FFF1F8', // 연핑크 서페이스 — 카드·탭 배경·선택 상태
+          outline: 'rgba(37,37,48,.1)',
+          outlineTint: 'rgba(255,112,184,.15)',
+          outlineStrong: 'rgba(37,37,48,.25)',
+          danger: '#BA1A1A',
+          success: '#1A7F45', // 확인·일치 안내. 흰 배경 대비 약 5:1
+        },
+        // 인기순위 썸네일 전용. pastel-* 는 후기 화면 아바타와 공유하므로 값을 바꾸지 않고 따로 둔다.
+        glowPastel: {
+          pink: '#FFE1EE',
+          mint: '#E3FBEF',
+          lavender: '#EDE9FB',
+          lemon: '#F5FFD6',
+        },
+        // 시작(온보딩) 화면 사진 콜라주 장식 전용. 공유 토큰과 섞이지 않게 따로 둔다.
+        startDeco: {
+          blob: '#FFD6EA', // 사진 뒤 꽃 블롭
+          sparkle: '#C9D6FF', // 라벤더 블루 반짝이
+        },
       },
       boxShadow: {
         soft: '0 8px 32px rgba(75, 21, 40, 0.06)',
+        // 데스크톱 앱 프레임의 은은한 그림자
+        frame: '0 12px 48px rgba(40, 30, 80, 0.10), 0 2px 8px rgba(40, 30, 80, 0.04)',
+        // Glow Route Level 2 — 떠 있는 요소(드롭다운 리스트)의 캔디 핑크 마이크로 섀도
+        glow: '0 6px 16px -2px rgba(255, 112, 184, 0.16)',
       },
       fontFamily: {
         /*
@@ -82,6 +123,12 @@ const config: Config = {
          */
         sans: ['Pretendard', 'Pretendard Variable', 'Noto Sans SC', 'sans-serif'],
         wordmark: ['Poppins', 'sans-serif'],
+        /*
+         * 로그인·회원가입 스코프 전용(AuthShell 최상위에 font-glow). 전역 sans 는 서비스 화면도 쓰므로 그대로 둔다.
+         * 라틴 글자는 Plus Jakarta Sans, 한글은 Noto Sans KR(설치돼 있을 때) → Pretendard 로 떨어진다.
+         * Noto Sans SC 는 전역 스택과 같은 이유로 简体 글리프 보강용으로 남긴다.
+         */
+        glow: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'Pretendard', '"Noto Sans SC"', 'sans-serif'],
       },
     },
   },

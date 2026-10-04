@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { IconBrandGoogle, IconBrandLine, IconBrandWechat } from '@tabler/icons-react';
+import { IconBrandGoogle } from '@tabler/icons-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import AuthShell from '@/components/auth/AuthShell';
-import AuthTabs from '@/components/auth/AuthTabs';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
@@ -88,21 +87,15 @@ export default function LoginPage() {
     router.push('/app');
   };
 
-  const socials = [
-    { key: 'google', label: t('social.google'), Icon: IconBrandGoogle },
-    { key: 'line', label: t('social.line'), Icon: IconBrandLine },
-    { key: 'wechat', label: t('social.wechat'), Icon: IconBrandWechat },
-  ] as const;
-
   return (
     <>
-      <AuthShell>
+      <AuthShell tab="login">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-          <AuthTabs value="login" />
-
           <header className="flex flex-col gap-1">
-            <h1 className="text-[26px] font-bold leading-tight text-ink-900">{t('title')}</h1>
-            <p className="text-[15px] leading-relaxed text-ink-700">{t('subtitle')}</p>
+            <h1 className="text-[26px] font-extrabold leading-[34px] tracking-[-0.02em] text-glow-ink">
+              {t('title')}
+            </h1>
+            <p className="text-[14px] font-medium leading-[20px] text-glow-inkMuted">{t('subtitle')}</p>
           </header>
 
           <section className="flex flex-col gap-[13px]">
@@ -131,12 +124,12 @@ export default function LoginPage() {
           </section>
 
           <div className="-mt-1 flex items-center justify-between">
-            <label className="flex cursor-pointer items-center gap-2 text-[14px] text-ink-700">
+            <label className="flex cursor-pointer items-center gap-2 text-[14px] font-medium text-glow-inkMuted">
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(event) => setLoginField('remember', event.target.checked)}
-                className="h-[18px] w-[18px] rounded border-line accent-pink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+                className="h-[20px] w-[20px] rounded-[6px] accent-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2"
               />
               {t('remember')}
             </label>
@@ -144,7 +137,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => showToast(t('soonToast'))}
-              className="ui-transition rounded text-[14px] font-bold text-pink-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+              className="ui-transition hover-fade rounded text-[14px] font-bold text-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2"
             >
               {t('forgot')}
             </button>
@@ -155,38 +148,28 @@ export default function LoginPage() {
           </Button>
 
           {/* 서버가 없어서 둔 임시 계정 안내. 진짜 인증이 붙으면 지운다. */}
-          <p className="-mt-2 rounded-[10px] border border-pink-200 bg-pink-50 px-3 py-2 text-[13px] font-bold text-pink-700">
+          <p className="-mt-2 rounded-[14px] bg-glow-accent px-3.5 py-2.5 text-[13px] font-bold text-glow-ink">
             {t('demoHint')}
           </p>
 
           <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-lineSoft" />
-            <span className="text-[13px] text-ink-700">{t('dividerOr')}</span>
-            <span className="h-px flex-1 bg-lineSoft" />
+            <span className="h-px flex-1 bg-glow-outline" />
+            <span className="text-[13px] font-medium text-glow-inkMuted">{t('dividerOr')}</span>
+            <span className="h-px flex-1 bg-glow-outline" />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            {socials.map(({ key, label, Icon }) => (
-              <Button
-                key={key}
-                variant="outline"
-                justify="start"
-                fullWidth
-                onClick={() => showToast(t('soonToast'))}
-              >
-                <Icon size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-ink-700" />
-                {label}
-              </Button>
-            ))}
-          </div>
+          <Button variant="outline" fullWidth onClick={() => showToast(t('soonToast'))}>
+            <IconBrandGoogle size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-glow-ink" />
+            {t('social.google')}
+          </Button>
 
           <LanguageSwitcher label={tCommon('languageLabel')} />
 
-          <p className="text-[14px] text-ink-700">
+          <p className="text-[14px] font-medium text-glow-inkMuted">
             {t('noAccount')}{' '}
             <Link
               href="/signup"
-              className="ui-transition rounded font-bold text-pink-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2"
+              className="ui-transition hover-fade rounded font-bold text-glow-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2"
             >
               {t('toSignup')}
             </Link>
@@ -208,7 +191,7 @@ export default function LoginPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
-              className="rounded-[12px] bg-brandBlack px-5 py-2.5 text-[13.5px] font-bold text-white shadow-soft"
+              className="rounded-[14px] bg-glow-ink px-5 py-2.5 font-glow text-[13.5px] font-bold text-white shadow-soft"
             >
               {toast}
             </motion.div>

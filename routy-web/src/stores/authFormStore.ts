@@ -8,7 +8,7 @@ import { DEFAULT_COUNTRY } from '@/i18n/types';
  */
 
 export interface SignupDraft {
-  email: string;
+  userId: string;
   password: string;
   countryCode: string;
   ageBand: string;
@@ -30,7 +30,7 @@ interface AuthFormState {
 }
 
 const EMPTY_SIGNUP: SignupDraft = {
-  email: '',
+  userId: '',
   password: '',
   countryCode: DEFAULT_COUNTRY,
   ageBand: '',

@@ -11,7 +11,7 @@ import type { AllergenCode, SkinTypeCode } from '@/i18n/types';
 const DRAFT_KEY = 'routy.draftSignup';
 
 interface SignupDraft {
-  email?: string;
+  userId?: string;
   onboardingMode?: string;
   skinType?: SkinTypeCode | null;
   isSensitive?: boolean;
@@ -33,7 +33,7 @@ function readDraft(): SignupDraft | null {
       draft.skinType && SKIN_TYPE_CODES.includes(draft.skinType) ? draft.skinType : null;
 
     return {
-      email: typeof draft.email === 'string' ? draft.email : '',
+      userId: typeof draft.userId === 'string' ? draft.userId : '',
       onboardingMode: typeof draft.onboardingMode === 'string' ? draft.onboardingMode : 'IDLE',
       skinType,
       isSensitive: draft.isSensitive === true,
@@ -101,8 +101,8 @@ export default function WelcomePage() {
 
             <dl className="mt-7 flex flex-col gap-5 rounded-[14px] bg-white p-5 shadow-soft">
               <div className="flex flex-col gap-1">
-                <dt className="text-[13px] font-bold text-ink-700">{t('emailLabel')}</dt>
-                <dd className="text-[15px] text-ink-900">{draft.email || t('noneSelected')}</dd>
+                <dt className="text-[13px] font-bold text-ink-700">{t('userIdLabel')}</dt>
+                <dd className="text-[15px] text-ink-900">{draft.userId || t('noneSelected')}</dd>
               </div>
 
               <div className="flex flex-col gap-2">

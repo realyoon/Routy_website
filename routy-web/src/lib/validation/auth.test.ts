@@ -3,6 +3,7 @@ import {
   checkCustomAvoided,
   customAvoidedListSchema,
   emailSchema,
+  getPasswordConfirmState,
   loginSchema,
   passwordSchema,
   signupSchema,
@@ -57,7 +58,7 @@ describe('비밀번호 경계값', () => {
 describe('폼 스키마', () => {
   it('회원가입은 국가와 나이대가 비면 걸린다', () => {
     const result = signupSchema.safeParse({
-      email: 'name@email.com',
+      userId: 'routy01',
       password: 'abc12345',
       countryCode: 'jp',
       ageBand: '',
@@ -68,12 +69,19 @@ describe('폼 스키마', () => {
   it('회원가입은 온보딩 값을 요구하지 않는다', () => {
     expect(
       signupSchema.safeParse({
-        email: 'name@email.com',
+        userId: 'routy01',
         password: 'abc12345',
         countryCode: 'jp',
         ageBand: '20s',
       }).success,
     ).toBe(true);
+  });
+
+  it('회원가입은 아이디로 받는다 — 비면 userIdRequired, 이메일 형식은 요구하지 않는다', () => {
+    const base = { password: 'abc12345', countryCode: 'jp', ageBand: '20s' };
+    expect(firstIssue(signupSchema.safeParse({ ...base, userId: '   ' }))).toBe('userIdRequired');
+    expect(signupSchema.safeParse({ ...base, userId: 'qwer' }).success).toBe(true);
+    expect(signupSchema.safeParse({ ...base, email: 'name@email.com' }).success).toBe(false);
   });
 
   it('로그인은 아이디와 비밀번호가 있는지만 본다', () => {
@@ -87,6 +95,25 @@ describe('폼 스키마', () => {
   it('로그인 아이디는 이메일 형식을 요구하지 않는다', () => {
     // 데모 계정처럼 이메일이 아닌 아이디도 통과해야 한다.
     expect(loginSchema.safeParse({ userId: 'qwer', password: '12345' }).success).toBe(true);
+  });
+});
+
+describe('비밀번호 확인', () => {
+  it('확인 칸이 비어 있으면 아무 표시도 하지 않는다', () => {
+    expect(getPasswordConfirmState('abc12345', '')).toBeNull();
+    expect(getPasswordConfirmState('', '')).toBeNull();
+  });
+
+  it('같으면 match, 한 글자라도 다르면 mismatch', () => {
+    expect(getPasswordConfirmState('abc12345', 'abc12345')).toBe('match');
+    expect(getPasswordConfirmState('abc12345', 'abc1234')).toBe('mismatch');
+    expect(getPasswordConfirmState('abc12345', 'abc123456')).toBe('mismatch');
+    expect(getPasswordConfirmState('', 'a')).toBe('mismatch');
+  });
+
+  it('대소문자와 공백도 구분한다', () => {
+    expect(getPasswordConfirmState('Abc12345', 'abc12345')).toBe('mismatch');
+    expect(getPasswordConfirmState('abc12345', 'abc12345 ')).toBe('mismatch');
   });
 });
 

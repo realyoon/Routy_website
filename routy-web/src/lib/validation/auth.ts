@@ -21,6 +21,12 @@ export const emailSchema = z
   .min(1, { message: key('emailRequired') })
   .regex(EMAIL_PATTERN, { message: key('emailInvalid') });
 
+/**
+ * 아이디. 있는지만 본다. 로그인과 회원가입이 같은 규칙을 쓴다.
+ * 형식을 걸면 데모 계정(qwer)처럼 짧은 아이디가 막힌다.
+ */
+export const userIdSchema = z.string().trim().min(1, { message: key('userIdRequired') });
+
 /** 8자 이상, 영문과 숫자 각각 1자 이상 */
 export const passwordSchema = z
   .string()
@@ -42,9 +48,9 @@ export const customAvoidedListSchema = z
     message: key('customDuplicate'),
   });
 
-/** 회원가입 폼. 온보딩 값은 전부 선택 사항이라 검사하지 않는다. */
+/** 회원가입 폼. 가입은 아이디로 받는다. 온보딩 값은 전부 선택 사항이라 검사하지 않는다. */
 export const signupSchema = z.object({
-  email: emailSchema,
+  userId: userIdSchema,
   password: passwordSchema,
   countryCode: z.string().min(1, { message: key('countryRequired') }),
   ageBand: z.string().min(1, { message: key('ageBandRequired') }),
@@ -53,15 +59,26 @@ export const signupSchema = z.object({
 /**
  * 로그인 폼. 아이디와 비밀번호가 있는지만 본다.
  *
- * 아이디는 형식을 따지지 않는다. 가입은 이메일로 받지만 로그인은 아이디로도 들어올 수 있고,
- * 형식 검사를 걸면 데모 계정(qwer)처럼 이메일이 아닌 아이디가 막힌다.
+ * 아이디는 형식을 따지지 않는다. 형식 검사를 걸면 데모 계정(qwer)처럼 짧은 아이디가 막힌다.
  * 비밀번호도 가입 규칙을 다시 들이대지 않는다. 예전 비밀번호로 못 들어오기 때문이다.
  * 값이 맞는지는 스키마가 아니라 제출 핸들러에서 확인한다.
  */
 export const loginSchema = z.object({
-  userId: z.string().trim().min(1, { message: key('userIdRequired') }),
+  userId: userIdSchema,
   password: z.string().min(1, { message: key('passwordRequired') }),
 });
+
+/** 비밀번호 확인 칸의 상태. 아직 비어 있으면 null 이라 아무 표시도 하지 않는다. */
+export type PasswordConfirmState = 'match' | 'mismatch' | null;
+
+/**
+ * 비밀번호와 비밀번호 확인이 같은지. 입력하는 동안 바로바로 다시 계산한다.
+ * 화면 표시용이며 제출을 막지는 않는다.
+ */
+export function getPasswordConfirmState(password: string, confirm: string): PasswordConfirmState {
+  if (confirm === '') return null;
+  return confirm === password ? 'match' : 'mismatch';
+}
 
 export type SignupFormValues = z.infer<typeof signupSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;

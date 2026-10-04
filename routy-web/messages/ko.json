@@ -22,7 +22,8 @@
       }
     },
     "passwordShow": "비밀번호 표시",
-    "passwordHide": "비밀번호 숨기기"
+    "passwordHide": "비밀번호 숨기기",
+    "backToStart": "처음 화면으로 돌아가기"
   },
   "auth": {
     "login": {
@@ -60,6 +61,10 @@
       "title": "회원가입",
       "subtitle": "계정 정보를 입력하고, 원하면 피부 타입도 함께 알려주세요",
       "fields": {
+        "userId": {
+          "label": "아이디",
+          "placeholder": "아이디를 입력해주세요"
+        },
         "email": {
           "label": "이메일",
           "placeholder": "name@email.com"
@@ -67,6 +72,12 @@
         "password": {
           "label": "비밀번호",
           "placeholder": "8자 이상, 영문+숫자"
+        },
+        "passwordConfirm": {
+          "label": "비밀번호 확인",
+          "placeholder": "비밀번호를 한 번 더 입력해주세요",
+          "mismatch": "비밀번호가 일치하지 않아요",
+          "match": "비밀번호가 일치해요"
         },
         "country": {
           "label": "국가"
@@ -76,6 +87,7 @@
           "placeholder": "선택해주세요"
         }
       },
+      "checkDuplicate": "중복확인",
       "countries": {
         "jp": "일본",
         "kr": "한국",
@@ -162,6 +174,7 @@
     "title": "환영합니다",
     "body": "입력하신 값은 이 브라우저에만 저장했어요. 추천 기능은 다음 단계에서 연결됩니다.",
     "emailLabel": "이메일",
+    "userIdLabel": "아이디",
     "profileLabel": "피부 프로필",
     "skinTypeLabel": "피부 타입",
     "sensitiveLabel": "민감성",
@@ -177,7 +190,8 @@
     "stageNotice": "챗봇 응답과 지도는 아직 동작하지 않습니다.",
     "header": {
       "myPage": "마이페이지",
-      "profile": "프로필"
+      "profile": "프로필",
+      "myInfo": "내정보"
     },
     "tabs": {
       "ranking": "인기 순위",
@@ -226,7 +240,8 @@
       "loadFailed": "후기를 불러오지 못했어요.",
       "retry": "다시 시도",
       "more": "더 보기",
-      "loadingMore": "불러오는 중…"
+      "loadingMore": "불러오는 중…",
+      "back": "메인으로 돌아가기"
     },
     "reviewForm": {
       "back": "후기 목록으로",
@@ -263,6 +278,47 @@
       "profileFailed": "프로필 정보를 불러오지 못했어요.",
       "profileEmpty": "프로필을 먼저 등록해주세요.",
       "profileGo": "프로필 등록하러 가기"
+    },
+    "pager": {
+      "viewRanking": "인기 순위 보기"
+    }
+  },
+  "start": {
+    "badge": "AI K-BEAUTY ROUTE & SHOPPING ASSISTANT",
+    "hero": {
+      "eyebrow": "한국을 찾는 일본·중국 관광객을 위한",
+      "highlight": "K-뷰티",
+      "rest": " 쇼핑 도우미",
+      "subcopy": "내 피부 맞춤 K-화장품 추천부터 명동·성수 올리브영 실시간 쇼핑 동선까지 한번에 스마트하게!",
+      "primaryCta": "나만의 K-뷰티 쇼핑코스 찾기",
+      "secondaryCta": "서비스 소개 보기",
+      "trust": [
+        "올리브영 실시간 재고 연동",
+        "피부 타입별 성분 분석",
+        "다국어 모바일 가이드"
+      ]
+    },
+    "goals": {
+      "title": "제품 목표",
+      "items": [
+        {
+          "title": "언어 장벽 없는 추천",
+          "desc": "일본·중국인 여행자가 편한 언어로 자신에게 맞는 화장품을 추천받는다."
+        },
+        {
+          "title": "헛걸음 없는 쇼핑",
+          "desc": "추천받은 제품을 여행 일정 안에서 최소한의 이동으로 살 수 있게 한다."
+        },
+        {
+          "title": "알레르기 안전에 대한 신뢰",
+          "desc": "알레르기 성분이 포함된 제품은 추천하지 않는다."
+        },
+        {
+          "title": "믿을 수 있는 후기",
+          "desc": "실제 구매자 후기로 제품 선택을 돕는다."
+        }
+      ],
+      "start": "시작하기"
     }
   }
 }
