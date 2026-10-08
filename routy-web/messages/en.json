@@ -55,7 +55,7 @@
       "soonToast": "Coming soon",
       "noAccount": "No account yet?",
       "toSignup": "Sign up",
-      "demoHint": "Demo account — ID: qwer / Password: 12345"
+      "demoHint": "Demo account — ID: qwer / Password: Routy2026!"
     },
     "signup": {
       "title": "Sign up",
@@ -71,7 +71,7 @@
         },
         "password": {
           "label": "Password",
-          "placeholder": "8+ characters, letters and numbers"
+          "placeholder": "Enter a password"
         },
         "passwordConfirm": {
           "label": "Confirm password",
@@ -151,7 +151,24 @@
         "otherEnterHint": "Press Enter to add it as a chip"
       },
       "cta": "Sign up and start",
-      "notice": "Skin and allergy details are used only for recommendations, and you can edit or delete them at any time"
+      "notice": "Skin and allergy details are used only for recommendations, and you can edit or delete them at any time",
+      "passwordRule": {
+        "hint": "At least 8 characters with an uppercase letter, a number, and a symbol"
+      },
+      "emailVerify": {
+        "send": "Send code",
+        "resend": "Resend",
+        "resendIn": "Resend ({seconds}s)",
+        "verified": "Verified",
+        "codeLabel": "Verification code",
+        "codePlaceholder": "6-digit code",
+        "confirm": "Verify",
+        "timeLeft": "Time left",
+        "success": "Verified!",
+        "fail": "Verification failed · Resend to try again",
+        "expired": "Verification failed (time expired)",
+        "required": "Verify your email first"
+      }
     },
     "errors": {
       "ageBandRequired": "Select your age range",
@@ -166,7 +183,8 @@
       "passwordRequired": "Enter your password",
       "passwordTooShort": "Password must be at least 8 characters",
       "userIdRequired": "Please enter your ID",
-      "invalidCredentials": "The ID or password is incorrect"
+      "invalidCredentials": "The ID or password is incorrect",
+      "passwordRule": "Check the password rules"
     }
   },
   "welcome": {

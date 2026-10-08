@@ -3,8 +3,8 @@
 내 피부에 맞는 화장품을 **가장 빠른 동선으로** 살 수 있게 돕는 웹서비스의 프론트엔드입니다.
 AI 챗봇 추천 · 근처 매장 재고 · 최단 쇼핑 루트가 핵심 기능이고, 한국을 찾는 일본·중국 등 외국인 관광객이 주 사용자라 가입 단계에서 피부 타입과 알레르기 성분을 받고 4개 언어(English / 日本語 / 简体中文 / 한국어)를 지원합니다.
 
-- **데모 로그인: 아이디 `qwer` / 비밀번호 `12345`**
-- 최종 확인(2026-10-05): `npm test` 51개 통과 · `npm run build` 31개 페이지 · `npm run lint` 경고 없음 · `npx tsc --noEmit` 오류 없음
+- **데모 로그인: 아이디 `qwer` / 비밀번호 `Routy2026!`**
+- 최종 확인(2026-10-08): `npm test` 61개 통과 · `npm run build` 31개 페이지 · `npm run lint` 경고 없음 · `npx tsc --noEmit` 오류 없음
 - 저장소 구성: `prompt/` (단계별 원본 명세 8개) + `routy-web/` (Next.js 앱)
 
 ---
@@ -49,7 +49,7 @@ npm run dev
 
 1. 언어가 자동으로 정해져 `/{locale}` **시작 화면(서비스 소개)** 이 나옵니다.
 2. `나만의 K-뷰티 쇼핑코스 찾기` 또는 `시작하기` → 로그인 화면
-3. 아이디 `qwer` / 비밀번호 `12345` → 메인(챗봇 · 인기 순위)
+3. 아이디 `qwer` / 비밀번호 `Routy2026!` → 메인(챗봇 · 인기 순위)
 
 > Windows PowerShell 5.1 에서는 명령을 `&&` 로 잇지 말고 한 줄에 하나씩 실행하세요.
 
@@ -60,11 +60,11 @@ npm run dev
 | `npm run dev` | 개발 서버 (http://localhost:3000). 코드 수정이 바로 반영됨 |
 | `npm run build` | 프로덕션 빌드 · 타입 오류 확인 겸용 (31개 페이지) |
 | `npm start` | 빌드 결과 실행 (먼저 `npm run build` 필요) |
-| `npm test` | vitest 단위 테스트 51개 (약 0.2초) |
+| `npm test` | vitest 단위 테스트 61개 (약 0.2초) |
 | `npm run lint` | ESLint |
 | `npx tsc --noEmit` | 타입 검사만 |
 
-설치 직후 `npm test` 로 환경부터 확인하세요. 51개가 통과하면 정상입니다.
+설치 직후 `npm test` 로 환경부터 확인하세요. 61개가 통과하면 정상입니다.
 
 ### 다른 기기에서 보기
 
@@ -104,7 +104,7 @@ cp .env.example .env.local      # PowerShell: copy .env.example .env.local
    ↕ 스냅 전환        └─ 화면2 [시작하기] ──────────────┤
    화면2 제품 목표)                                      ▼
                                        /{locale}/login  로그인 ◀──┐
-            ← 화살표: 시작 화면으로         │ qwer / 12345          │
+            ← 화살표: 시작 화면으로         │ qwer / Routy2026!     │
                                            ▼                        │
 /{locale}/signup 회원가입 → /welcome    /{locale}/app  메인          │
   ← 화살표: 시작 화면으로                 (챗봇 ↕ 인기 순위)          │
@@ -142,6 +142,19 @@ cp .env.example .env.local      # PowerShell: copy .env.example .env.local
 | 5 | 연결 | — | 메인 `내정보` 버튼 = **로그아웃**, 로그인·회원가입 상단에 **시작 화면으로 돌아가는 ← 화살표** |
 
 후기 작성 화면의 **본문 폼은 예전 색 그대로**이고 상단 바만 Glow 입니다(명세 지시).
+
+### 3차 — 회원가입 보안 강화 (2026-10-08, 단계별 프롬프트로 진행)
+
+**대원칙: "기능을 추가만 한다."** 단계마다 수정 허용 파일을 정해 두고 그 밖은 건드리지 않았습니다.
+
+| 단계 | 한 일 | 주요 파일 |
+| --- | --- | --- |
+| P1 | 데모 비밀번호 `12345` → **`Routy2026!`** | `lib/auth/demoAccount.ts`, 문서·`demoHint` |
+| P2 | 회원가입 비밀번호 규칙 강화 — **8자 이상 + 대문자·숫자·특수문자(ASCII 기호) 각 1자 이상**, 소문자는 선택. 로그인 검사는 그대로 | `lib/validation/auth.ts`(`passwordSchema`, `isPasswordValid`) |
+| P3 | 이메일 인증 순수 로직 + 상태 저장소 | `lib/auth/demoVerification.ts`, `stores/emailVerifyStore.ts` |
+| P4 | 아이디 칸 아래 **이메일 인증 칸**, 미인증이면 가입 차단 | `components/auth/EmailVerifyField.tsx`, `signup/page.tsx` |
+| P5 | 새 UI 에만 Glow 색·hover-fade·인증 성공 시 흐림 적용 | `EmailVerifyField.tsx` |
+| 이후 | 재발송 60초 대기 제거 (요청) | `EmailVerifyField.tsx` |
 
 ---
 
@@ -205,9 +218,16 @@ cp .env.example .env.local      # PowerShell: copy .env.example .env.local
 
 ### 회원가입
 
-- 아이디(형식 제한 없음) · 비밀번호(8자 이상, 영문+숫자) · **비밀번호 확인**(입력 중 바로 일치/불일치 표시, 제출을 막지는 않음) · 국가 · 나이대.
+- 아이디(형식 제한 없음) · **이메일 인증** · 비밀번호(8자 이상, 영문 대문자·숫자·특수문자 각 1자 이상, 소문자는 선택) · **비밀번호 확인**(입력 중 바로 일치/불일치 표시, 제출을 막지는 않음) · 국가 · 나이대.
+- **이메일 인증 (데모)** — 서버가 없어 메일은 보내지 않고 고정 코드 **`123456`** 과 비교합니다(`lib/auth/demoVerification.ts`, 진짜 인증이 붙으면 삭제).
+  - `인증코드 발송` → 형식 검사(`emailSchema`) 후 코드 칸과 **10분 타이머**가 나타납니다. 60초 이하이면 타이머가 빨갛게 바뀝니다.
+  - 재발송은 대기 없이 언제든 됩니다. 재발송하면 타이머가 10:00 부터 다시 시작하고 잠긴 코드 칸이 풀립니다.
+  - **한 번이라도 틀리면 잠깁니다**(재발송해야 다시 입력). 10분이 지나도 "인증 실패 (시간 초과)" 로 잠깁니다.
+  - 성공하면 "인증성공!" 과 함께 이메일·코드 줄이 흐려지고 수정할 수 없습니다. 인증 전에 이메일을 고치면 처음 상태로 돌아갑니다.
+  - 미인증으로 가입하면 막히고, 가입 버튼 아래와 이메일 칸에 "이메일 인증을 완료해주세요" 가 뜨며 이메일 칸으로 스크롤됩니다.
+  - 상태는 `emailVerifyStore` 에 있어 언어를 바꿔도 이메일·타이머·인증 여부가 유지됩니다. 가입이 끝나면 초기화됩니다.
 - 온보딩 진입 영역: `작성하기` 와 `건너뛰기` 가 서로를 dim 처리하고, 기본 상태에서는 피부타입·알레르기 입력란이 보이지 않습니다.
-- 제출하면 값을 `console.log` + `sessionStorage['routy.draftSignup']` 에 넣고 `/welcome` 으로 갑니다. 서버로 보내지 않습니다.
+- 제출하면 값(인증한 `email` 포함)을 `console.log` + `sessionStorage['routy.draftSignup']` 에 넣고 `/welcome` 으로 갑니다. 서버로 보내지 않습니다.
 
 ### 메인 `/{locale}/app`
 
@@ -256,6 +276,7 @@ Next 의 route handler 입니다. **인증은 없고 저장소는 서버 메모�
 | --- | --- |
 | `src/stores/signupStore.ts` | 회원가입 온보딩 상태 머신 + dim 셀렉터 |
 | `src/stores/authFormStore.ts` | 언어 전환 시 로그인·회원가입 입력값 보존 (`resetLogin` 은 로그아웃에서도 씀) |
+| `src/stores/emailVerifyStore.ts` | 이메일 인증 상태 `idle → sent → verified / failed / expired`, 발송 시각 `sentAt`, 코드. 셀렉터 `selectIsVerified` · `selectIsCodeLocked` |
 | `sessionStorage['routy.draftLogin']` | 로그인 기록. **이게 사실상 "로그인 상태"**이며 로그아웃 시 지움 |
 | `sessionStorage['routy.draftSignup']` | 회원가입 제출 값 (`/welcome` 이 읽음) |
 | 컴포넌트 `useState` | 국가 필터, 별점, 사진 목록, 로딩·에러, 비밀번호 확인 등 |
@@ -355,12 +376,12 @@ Tailwind 는 클래스를 쓴 순서가 아니라 생성된 CSS 순서로 이깁
 
 ## 8. 문구(i18n)
 
-**화면에 보이는 모든 글자가 `messages/*.json` 에 있습니다.** 4개 파일(`en` `ja` `zh-CN` `ko`)은 **키 구조가 완전히 같습니다(각 203개).**
+**화면에 보이는 모든 글자가 `messages/*.json` 에 있습니다.** 4개 파일(`en` `ja` `zh-CN` `ko`)은 **키 구조가 완전히 같습니다(각 217개).**
 
 ```
 common        워드마크, 언어 라벨, 탭, 브랜드 헤드라인, 비밀번호 표시, backToStart(← 화살표 라벨)
 auth.login    로그인
-auth.signup   회원가입 (아이디·비밀번호 확인·국가·나이대·피부타입·성분)
+auth.signup   회원가입 (아이디·비밀번호 확인·국가·나이대·피부타입·성분, emailVerify.* 이메일 인증, passwordRule.hint)
 auth.errors   입력 오류 — zod 가 이 키를 내보낸다
 welcome       제출 확인 화면
 app           서비스 화면 (header.myInfo / tabs / pager / ranking / chat / reviews / reviewForm)
@@ -379,7 +400,8 @@ start         시작 화면 (badge / hero.* / goals.*)  — 배열은 t.raw() �
 | 파일 | 확인하는 것 | 개수 |
 | --- | --- | --- |
 | `src/stores/signupStore.test.ts` | 온보딩 상태 전이, 건너뛸 때 초기화, dim 규칙 | 15 |
-| `src/lib/validation/auth.test.ts` | 비밀번호 경계값, 성분 제한, 아이디 가입·로그인 스키마, 비밀번호 확인, 데모 계정 | 23 |
+| `src/lib/validation/auth.test.ts` | 비밀번호 규칙 경계값·`isPasswordValid`, 성분 제한, 아이디 가입·로그인 스키마, 비밀번호 확인, 데모 계정 | 24 |
+| `src/lib/auth/demoVerification.test.ts` | 인증코드 성공·오답·만료(600초 경계), 남은 시간 올림, mm:ss, 숫자만 6자 | 9 |
 | `src/lib/app/reviewRules.test.ts` | 별점·본문 20자 경계값, 사진 개수·용량 제한 | 13 |
 
 화면 렌더링 테스트는 아직 없습니다.
@@ -389,7 +411,7 @@ start         시작 화면 (badge / hero.* / goals.*)  — 배열은 t.raw() �
 ```
 npx tsc --noEmit
 npm run lint
-npm test                       # 51 passed
+npm test                       # 61 passed
 # 실행 중인 dev 서버를 끈다 (같은 .next 폴더를 쓰므로)
 rm -rf .next && npm run build  # 31/31
 rm -rf .next && npm run dev
@@ -405,7 +427,7 @@ Windows 에서 3000 포트 서버 끄기: `netstat -ano | findstr :3000` 으로 
 <저장소 루트>/
   prompt/                       1차 단계별 원본 명세 8개
   routy-web/
-    messages/                   en, ja, zh-CN, ko 번역 JSON (각 203개 키)
+    messages/                   en, ja, zh-CN, ko 번역 JSON (각 217개 키)
     public/
       routy-logo.svg            로고 원본
       images/start/             시작 화면 콜라주 사진 5장
@@ -421,7 +443,8 @@ Windows 에서 3000 포트 서버 끄기: `netstat -ano | findstr :3000` 으로 
         api/                    reviews · profile/me · uploads · uploads/[id]
       components/
         start/                  StartScreen(상단 바+페이저), HeroPanel(화면1), ProductGoalsPanel(화면2)
-        auth/                   AuthShell(← 화살표 포함), AuthTabs, OnboardingFields, RoutyMark, AuthBrandPanel(미사용)
+        auth/                   AuthShell(← 화살표 포함), AuthTabs, OnboardingFields, RoutyMark, AuthBrandPanel(미사용),
+                                EmailVerifyField(이메일 인증 칸 + 10분 타이머)
         ui/                     Button, Input, Select(커스텀 드롭다운), Chip, SkinTypeCard,
                                 Collapse, PhotoSlot, Tabs, LanguageSwitcher
         app/                    MainTopBar(내정보=로그아웃), ChatRankingPager, ChatPanel, RankingPanel,
@@ -433,11 +456,12 @@ Windows 에서 3000 포트 서버 끄기: `netstat -ano | findstr :3000` 으로 
       lib/
         api/index.ts            reviewApi · profileApi · uploadApi  ← 화면이 쓰는 유일한 통로
         app/reviewRules.ts      별점·본문·사진 규칙 (화면과 서버가 공유)
-        auth/demoAccount.ts     데모 계정 qwer / 12345
+        auth/demoAccount.ts     데모 계정 qwer / Routy2026!
+        auth/demoVerification.ts 데모 인증코드 123456 · 10분 만료 판정 (진짜 인증 붙으면 삭제)
         mock/appMock.ts         인기 순위 더미 데이터
-        validation/auth.ts      zod 스키마 + getPasswordConfirmState
+        validation/auth.ts      zod 스키마 + getPasswordConfirmState + isPasswordValid
       server/reviewStore.ts     인메모리 저장소 (DB 자리)
-      stores/                   signupStore · authFormStore
+      stores/                   signupStore · authFormStore · emailVerifyStore
       middleware.ts             언어 협상과 리다이렉트 (수정 금지 대상)
 ```
 
@@ -495,7 +519,9 @@ Windows 에서 3000 포트 서버 끄기: `netstat -ano | findstr :3000` 으로 
 
 - **인증** — 진짜 로그인 세션과 `/app` 접근 보호, 비밀번호 해싱, 소셜 로그인. 붙이면 `demoAccount.ts` 를 지우고 `내정보` 로그아웃도 세션 삭제로 바꿉니다.
 - **진짜 저장소** — 인메모리 `reviewStore` 를 DB 로, 업로드를 스토리지로
-- **회원가입 API** — 아이디 중복 확인, 피부 프로필 저장
+- **회원가입 API** — 아이디 중복 확인, 피부 프로필 저장, **실제 인증 메일 발송·검증**(붙이면 `demoVerification.ts` 삭제)
+- **비밀번호 규칙 화면 연결** — `passwordRule.hint` 문구와 `isPasswordValid` 는 만들어 두었지만 비밀번호 칸 아래 안내·빨강/초록 테두리는 아직 화면에 없음
+- **정리 후보** — 재발송 대기를 없애면서 안 쓰게 된 `RESEND_COOLDOWN_SEC` · `getResendRemainingSec` · `emailVerify.resendIn`, 쓰지 않는 `passwordNeedsLetterAndDigit` 키
 - **챗봇** — 메시지 전송과 응답
 - **지도 / 재고** — 쇼핑 동선, 올리브영 재고
 - **인기 순위 API** — 지금은 `appMock.ts` 더미

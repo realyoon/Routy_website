@@ -35,4 +35,5 @@ export type AuthErrorKey =
   | 'customTooShort'
   | 'customTooLong'
   | 'customDuplicate'
-  | 'customTooMany';
+  | 'customTooMany'
+  | 'passwordRule';

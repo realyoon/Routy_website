@@ -55,7 +55,7 @@
       "soonToast": "準備中の機能です",
       "noAccount": "アカウントをお持ちでないですか？",
       "toSignup": "新規登録",
-      "demoHint": "デモアカウント — ID: qwer / パスワード: 12345"
+      "demoHint": "デモアカウント — ID: qwer / パスワード: Routy2026!"
     },
     "signup": {
       "title": "新規登録",
@@ -71,7 +71,7 @@
         },
         "password": {
           "label": "パスワード",
-          "placeholder": "8文字以上、英字と数字"
+          "placeholder": "パスワードを入力してください"
         },
         "passwordConfirm": {
           "label": "パスワード（確認）",
@@ -151,7 +151,24 @@
         "otherEnterHint": "Enterキーでチップとして追加されます"
       },
       "cta": "登録して始める",
-      "notice": "肌・アレルギー情報はおすすめにのみ使用され、いつでも変更・削除できます"
+      "notice": "肌・アレルギー情報はおすすめにのみ使用され、いつでも変更・削除できます",
+      "passwordRule": {
+        "hint": "8文字以上、英大文字・数字・記号を必ず含めてください"
+      },
+      "emailVerify": {
+        "send": "認証コード送信",
+        "resend": "再送信",
+        "resendIn": "再送信 ({seconds}s)",
+        "verified": "認証済み",
+        "codeLabel": "認証コード",
+        "codePlaceholder": "6桁の数字",
+        "confirm": "確認",
+        "timeLeft": "残り時間",
+        "success": "認証成功！",
+        "fail": "認証失敗・再送信してもう一度お試しください",
+        "expired": "認証失敗（時間切れ）",
+        "required": "メール認証を完了してください"
+      }
     },
     "errors": {
       "ageBandRequired": "年代を選択してください",
@@ -166,7 +183,8 @@
       "passwordRequired": "パスワードを入力してください",
       "passwordTooShort": "パスワードは8文字以上で入力してください",
       "userIdRequired": "ID を入力してください",
-      "invalidCredentials": "ID またはパスワードが正しくありません"
+      "invalidCredentials": "ID またはパスワードが正しくありません",
+      "passwordRule": "パスワードのルールを確認してください"
     }
   },
   "welcome": {

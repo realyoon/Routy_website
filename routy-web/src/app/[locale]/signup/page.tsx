@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import clsx from 'clsx';
 import AuthShell from '@/components/auth/AuthShell';
+import EmailVerifyField from '@/components/auth/EmailVerifyField';
 import OnboardingFields from '@/components/auth/OnboardingFields';
 import Button from '@/components/ui/Button';
 import Collapse from '@/components/ui/Collapse';
@@ -20,6 +21,7 @@ import type { AuthErrorKey } from '@/i18n/types';
 import { getPasswordConfirmState, signupSchema } from '@/lib/validation/auth';
 import type { SignupFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
+import { selectIsVerified, useEmailVerifyStore } from '@/stores/emailVerifyStore';
 import {
   selectIsExpanded,
   selectSkipDim,
@@ -93,10 +95,35 @@ export default function SignupPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const confirmState = getPasswordConfirmState(password ?? '', passwordConfirm);
 
+  // 이메일 인증 — 인증 전이면 가입을 막고 이메일 칸으로 보낸다.
+  const emailFieldRef = useRef<HTMLInputElement>(null);
+  const [emailRequired, setEmailRequired] = useState(false);
+  const isEmailVerified = useEmailVerifyStore(selectIsVerified);
+
+  useEffect(() => {
+    if (isEmailVerified) setEmailRequired(false);
+  }, [isEmailVerified]);
+
+  /** 미인증이면 안내를 띄우고 이메일 칸으로 옮긴 뒤 true 를 돌려준다. */
+  const blockIfEmailUnverified = () => {
+    if (selectIsVerified(useEmailVerifyStore.getState())) return false;
+    setEmailRequired(true);
+    emailFieldRef.current?.scrollIntoView({ block: 'center' });
+    emailFieldRef.current?.focus();
+    return true;
+  };
+
+  const onInvalid = () => {
+    blockIfEmailUnverified();
+  };
+
   const onSubmit = (values: SignupFormValues) => {
+    if (blockIfEmailUnverified()) return;
+
     const draft = {
       locale,
       userId: values.userId,
+      email: useEmailVerifyStore.getState().email,
       password: values.password,
       countryCode: values.countryCode,
       ageBand: values.ageBand,
@@ -118,13 +145,14 @@ export default function SignupPage() {
     // 제출이 끝났으면 평문 비밀번호를 메모리에 들고 있을 이유가 없다.
     setSignupField('password', '');
 
+    useEmailVerifyStore.getState().reset();
     router.push('/welcome');
   };
 
   return (
     <>
       <AuthShell tab="signup">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-4">
           <header className="flex flex-col gap-1">
             <h1 className="text-[26px] font-extrabold leading-[34px] tracking-[-0.02em] text-glow-ink">
               {t('title')}
@@ -157,6 +185,7 @@ export default function SignupPage() {
                 </button>
               }
             />
+            <EmailVerifyField ref={emailFieldRef} required={emailRequired} />
             <Input
               label={t('fields.password.label')}
               autoComplete="new-password"
@@ -298,6 +327,9 @@ export default function SignupPage() {
           <Button type="submit" variant="primary" size="cta" fullWidth>
             {t('cta')}
           </Button>
+          <p role="alert" className="mt-2 min-h-[19px] text-center text-[13px] font-bold leading-[19px] text-glow-danger">
+            {emailRequired && !isEmailVerified ? t('emailVerify.required') : null}
+          </p>
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-glow-outline" />

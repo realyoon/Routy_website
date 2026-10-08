@@ -55,7 +55,7 @@
       "soonToast": "준비 중인 기능이에요",
       "noAccount": "계정이 없으신가요?",
       "toSignup": "회원가입",
-      "demoHint": "데모 계정 — 아이디 qwer / 비밀번호 12345"
+      "demoHint": "데모 계정 — 아이디 qwer / 비밀번호 Routy2026!"
     },
     "signup": {
       "title": "회원가입",
@@ -71,7 +71,7 @@
         },
         "password": {
           "label": "비밀번호",
-          "placeholder": "8자 이상, 영문+숫자"
+          "placeholder": "비밀번호를 입력해주세요"
         },
         "passwordConfirm": {
           "label": "비밀번호 확인",
@@ -151,7 +151,24 @@
         "otherEnterHint": "엔터를 누르면 칩으로 추가됩니다"
       },
       "cta": "가입하고 시작하기",
-      "notice": "피부·알레르기 정보는 추천에만 쓰이며 언제든 수정하거나 지울 수 있어요"
+      "notice": "피부·알레르기 정보는 추천에만 쓰이며 언제든 수정하거나 지울 수 있어요",
+      "passwordRule": {
+        "hint": "8자 이상, 영문 대문자·숫자·특수문자를 꼭 포함해주세요"
+      },
+      "emailVerify": {
+        "send": "인증코드 발송",
+        "resend": "재발송",
+        "resendIn": "재발송 ({seconds}s)",
+        "verified": "인증 완료",
+        "codeLabel": "인증코드",
+        "codePlaceholder": "6자리 숫자",
+        "confirm": "확인",
+        "timeLeft": "남은 시간",
+        "success": "인증성공!",
+        "fail": "인증 실패 · 재발송 후 다시 시도해주세요",
+        "expired": "인증 실패 (시간 초과)",
+        "required": "이메일 인증을 완료해주세요"
+      }
     },
     "errors": {
       "ageBandRequired": "나이대를 선택해주세요",
@@ -166,7 +183,8 @@
       "passwordRequired": "비밀번호를 입력해주세요",
       "passwordTooShort": "비밀번호는 8자 이상이어야 합니다",
       "userIdRequired": "아이디를 입력해주세요",
-      "invalidCredentials": "아이디 또는 비밀번호가 올바르지 않습니다"
+      "invalidCredentials": "아이디 또는 비밀번호가 올바르지 않습니다",
+      "passwordRule": "비밀번호 작성 규칙을 확인해주세요"
     }
   },
   "welcome": {

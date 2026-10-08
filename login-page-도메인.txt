@@ -31,7 +31,7 @@ locale    : en | ja | zh-CN | ko   (기본값 en)
 
   /                        middleware 가 언어를 정해 /{locale} 로 보냄
   /{locale}                /{locale}/login 으로 리다이렉트
-  /{locale}/login          로그인 화면  (데모: 아이디 qwer / 비밀번호 12345)
+  /{locale}/login          로그인 화면  (데모: 아이디 qwer / 비밀번호 Routy2026!)
   /{locale}/signup         회원가입 + 온보딩 화면
   /{locale}/welcome        회원가입 제출 값 확인용 임시 화면
   /{locale}/app            [화면1] 메인 - 인기 순위 + 챗봇   <- 로그인 성공 시 도착
@@ -227,7 +227,7 @@ zustand (메모리)
 
   [login]
     아이디 + 비밀번호 입력 -> loginSchema 검증 (빈 값인지만 본다)
-      -> src/lib/auth/demoAccount.ts 의 값과 비교  (qwer / 12345)
+      -> src/lib/auth/demoAccount.ts 의 값과 비교  (qwer / Routy2026!)
       불일치 -> 비밀번호 칸 아래 "아이디 또는 비밀번호가 올바르지 않습니다" + 포커스 이동
       일치   -> console.log('[Routy] login', draft)   (비밀번호는 찍지 않는다)
                 sessionStorage['routy.draftLogin'] 저장 (비밀번호 제외)

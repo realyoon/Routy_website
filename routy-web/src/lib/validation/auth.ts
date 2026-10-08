@@ -27,12 +27,12 @@ export const emailSchema = z
  */
 export const userIdSchema = z.string().trim().min(1, { message: key('userIdRequired') });
 
-/** 8자 이상, 영문과 숫자 각각 1자 이상 */
+/** 8자 이상, 영문 대문자·숫자·특수문자(ASCII 기호) 각각 1자 이상. 소문자는 선택. */
 export const passwordSchema = z
   .string()
   .min(8, { message: key('passwordTooShort') })
-  .refine((value) => /[A-Za-z]/.test(value) && /[0-9]/.test(value), {
-    message: key('passwordNeedsLetterAndDigit'),
+  .refine((v) => /[A-Z]/.test(v) && /[0-9]/.test(v) && /[!-\/:-@\[-`{-~]/.test(v), {
+    message: key('passwordRule'),
   });
 
 export const customAvoidedItemSchema = z
@@ -95,4 +95,9 @@ export function checkCustomAvoided(existing: string[], candidate: string): AuthE
   if (existing.includes(parsed.data)) return 'customDuplicate';
   if (existing.length >= MAX_CUSTOM_AVOIDED) return 'customTooMany';
   return null;
+}
+
+/** 회원가입 비밀번호 규칙을 만족하는지. passwordSchema 와 같은 판정을 쓴다. */
+export function isPasswordValid(value: string): boolean {
+  return passwordSchema.safeParse(value).success;
 }

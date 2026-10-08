@@ -9,7 +9,7 @@
  */
 export const DEMO_ACCOUNT = {
   userId: 'qwer',
-  password: '12345',
+  password: 'Routy2026!',
 } as const;
 
 /** 데모 계정과 일치하는지. 아이디는 앞뒤 공백을 무시한다. */

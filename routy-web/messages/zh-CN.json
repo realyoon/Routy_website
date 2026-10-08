@@ -55,7 +55,7 @@
       "soonToast": "功能正在准备中",
       "noAccount": "还没有账号？",
       "toSignup": "注册",
-      "demoHint": "演示账号 — ID: qwer / 密码: 12345"
+      "demoHint": "演示账号 — ID: qwer / 密码: Routy2026!"
     },
     "signup": {
       "title": "注册",
@@ -71,7 +71,7 @@
         },
         "password": {
           "label": "密码",
-          "placeholder": "8 位以上，字母加数字"
+          "placeholder": "请输入密码"
         },
         "passwordConfirm": {
           "label": "确认密码",
@@ -151,7 +151,24 @@
         "otherEnterHint": "按回车键即可添加为标签"
       },
       "cta": "注册并开始",
-      "notice": "肤质与过敏信息仅用于推荐，你可以随时修改或删除"
+      "notice": "肤质与过敏信息仅用于推荐，你可以随时修改或删除",
+      "passwordRule": {
+        "hint": "至少 8 位，须包含大写字母、数字和特殊字符"
+      },
+      "emailVerify": {
+        "send": "发送验证码",
+        "resend": "重新发送",
+        "resendIn": "重新发送 ({seconds}s)",
+        "verified": "已验证",
+        "codeLabel": "验证码",
+        "codePlaceholder": "6位数字",
+        "confirm": "确认",
+        "timeLeft": "剩余时间",
+        "success": "验证成功！",
+        "fail": "验证失败 · 请重新发送后再试",
+        "expired": "验证失败（已超时）",
+        "required": "请先完成邮箱验证"
+      }
     },
     "errors": {
       "ageBandRequired": "请选择年龄段",
@@ -166,7 +183,8 @@
       "passwordRequired": "请输入密码",
       "passwordTooShort": "密码至少需要 8 位",
       "userIdRequired": "请输入ID",
-      "invalidCredentials": "ID或密码不正确"
+      "invalidCredentials": "ID或密码不正确",
+      "passwordRule": "请检查密码规则"
     }
   },
   "welcome": {

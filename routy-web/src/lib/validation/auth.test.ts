@@ -4,6 +4,7 @@ import {
   customAvoidedListSchema,
   emailSchema,
   getPasswordConfirmState,
+  isPasswordValid,
   loginSchema,
   passwordSchema,
   signupSchema,
@@ -41,17 +42,25 @@ describe('이메일', () => {
 
 describe('비밀번호 경계값', () => {
   it('7자는 짧고 8자는 통과한다', () => {
-    expect(firstIssue(passwordSchema.safeParse('abc123d'))).toBe('passwordTooShort');
-    expect(passwordSchema.safeParse('abc123de').success).toBe(true);
+    expect(firstIssue(passwordSchema.safeParse('Routy2!'))).toBe('passwordTooShort');
+    expect(passwordSchema.safeParse('Routy20!').success).toBe(true);
   });
 
-  it('영문만 또는 숫자만이면 걸린다', () => {
-    expect(firstIssue(passwordSchema.safeParse('abcdefgh'))).toBe('passwordNeedsLetterAndDigit');
-    expect(firstIssue(passwordSchema.safeParse('12345678'))).toBe('passwordNeedsLetterAndDigit');
+  it('대문자·숫자·특수문자 중 하나라도 없으면 passwordRule', () => {
+    expect(firstIssue(passwordSchema.safeParse('routy2026!'))).toBe('passwordRule');
+    expect(firstIssue(passwordSchema.safeParse('RoutyRouty!'))).toBe('passwordRule');
+    expect(firstIssue(passwordSchema.safeParse('Routy2026'))).toBe('passwordRule');
+    expect(firstIssue(passwordSchema.safeParse('12345678'))).toBe('passwordRule');
   });
 
-  it('영문과 숫자가 한 자씩만 있어도 통과한다', () => {
-    expect(passwordSchema.safeParse('aaaaaaa1').success).toBe(true);
+  it('소문자는 없어도 통과한다', () => {
+    expect(passwordSchema.safeParse('ROUTY2026!').success).toBe(true);
+  });
+
+  it('isPasswordValid 는 passwordSchema 와 같은 판정을 낸다', () => {
+    for (const value of ['Routy20!', 'Routy2!', 'routy2026!', 'Routy2026', 'ROUTY2026!', '12345678']) {
+      expect(isPasswordValid(value)).toBe(passwordSchema.safeParse(value).success);
+    }
   });
 });
 
@@ -59,7 +68,7 @@ describe('폼 스키마', () => {
   it('회원가입은 국가와 나이대가 비면 걸린다', () => {
     const result = signupSchema.safeParse({
       userId: 'routy01',
-      password: 'abc12345',
+      password: 'Routy2026!',
       countryCode: 'jp',
       ageBand: '',
     });
@@ -70,7 +79,7 @@ describe('폼 스키마', () => {
     expect(
       signupSchema.safeParse({
         userId: 'routy01',
-        password: 'abc12345',
+        password: 'Routy2026!',
         countryCode: 'jp',
         ageBand: '20s',
       }).success,
@@ -78,7 +87,7 @@ describe('폼 스키마', () => {
   });
 
   it('회원가입은 아이디로 받는다 — 비면 userIdRequired, 이메일 형식은 요구하지 않는다', () => {
-    const base = { password: 'abc12345', countryCode: 'jp', ageBand: '20s' };
+    const base = { password: 'Routy2026!', countryCode: 'jp', ageBand: '20s' };
     expect(firstIssue(signupSchema.safeParse({ ...base, userId: '   ' }))).toBe('userIdRequired');
     expect(signupSchema.safeParse({ ...base, userId: 'qwer' }).success).toBe(true);
     expect(signupSchema.safeParse({ ...base, email: 'name@email.com' }).success).toBe(false);
@@ -119,18 +128,18 @@ describe('비밀번호 확인', () => {
 
 describe('데모 계정', () => {
   it('아이디와 비밀번호가 모두 맞아야 통과한다', () => {
-    expect(isDemoAccount('qwer', '12345')).toBe(true);
-    expect(isDemoAccount('qwer', '1234')).toBe(false);
-    expect(isDemoAccount('qwe', '12345')).toBe(false);
+    expect(isDemoAccount('qwer', 'Routy2026!')).toBe(true);
+    expect(isDemoAccount('qwer', 'Routy2026')).toBe(false);
+    expect(isDemoAccount('qwe', 'Routy2026!')).toBe(false);
     expect(isDemoAccount('', '')).toBe(false);
   });
 
   it('아이디의 앞뒤 공백은 무시한다', () => {
-    expect(isDemoAccount('  qwer  ', '12345')).toBe(true);
+    expect(isDemoAccount('  qwer  ', 'Routy2026!')).toBe(true);
   });
 
   it('비밀번호는 공백까지 그대로 비교한다', () => {
-    expect(isDemoAccount('qwer', ' 12345 ')).toBe(false);
+    expect(isDemoAccount('qwer', ' Routy2026! ')).toBe(false);
   });
 });
 
