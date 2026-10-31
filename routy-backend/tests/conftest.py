@@ -14,14 +14,19 @@ os.environ["DATABASE_URL"] = f"sqlite:///{Path(_test_dir, 'test.db').as_posix()}
 os.environ["GMAIL_ADDRESS"] = "sender@gmail.com"
 os.environ["GMAIL_PASSWORD"] = "not-used-in-tests"
 os.environ["BCRYPT_ROUNDS"] = "4"
+# 개발 PC의 .env(WALKING_DAILY_LIMIT=30, 시험용 키 등)와 상관없이 같은 값으로 테스트한다 (.env는 이미 있는 값을 덮어쓰지 않음)
+os.environ["WALKING_API_KEY"] = ""
+os.environ["WALKING_DAILY_LIMIT"] = "900"
 
 from fastapi.testclient import TestClient
 
-from app import rate_limit
-from app.database import Base, engine
+from app import rate_limit, walking
+from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.product_import import import_catalog
 from app.routers import auth as auth_router
 from app.routers import password_reset as password_reset_router
+from app.routers import users as users_router
 
 DEFAULT_PASSWORD = "Abcd1234!"
 ALL_REQUIRED_AGREEMENTS = {
@@ -38,6 +43,9 @@ def fresh_state():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     rate_limit.limiter.reset()
+    walking.API_KEY = None          # 테스트는 실제 길찾기 API를 부르지 않는다 (직선거리만)
+    walking.usage.reset()
+    walking.cache.reset()
     yield
 
 
@@ -59,6 +67,7 @@ def outbox(monkeypatch):
 
     monkeypatch.setattr(auth_router, "send_email", fake_send_email)
     monkeypatch.setattr(password_reset_router, "send_email", fake_send_email)
+    monkeypatch.setattr(users_router, "send_email", fake_send_email)
     return sent
 
 
@@ -89,6 +98,7 @@ def signup(client, outbox):
             "username": username,
             "email": email,
             "password": password,
+            "country": "JP",
             "language": "ja",
             "age_group": "20s",
             "agreements": ALL_REQUIRED_AGREEMENTS,
@@ -96,7 +106,7 @@ def signup(client, outbox):
         }
         response = client.post("/signup", json=body)
         assert response.status_code == 200, response.json()
-        return response.json()
+        return response.json()["user"]
 
     return _signup
 
@@ -114,3 +124,44 @@ def login(client):
 
 def bearer(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
+
+
+# ---------- 제품 테스트 데이터 (제품·매장 테스트가 같이 씀)
+INGREDIENTS = [
+    {"ingredient_id": "I0001", "inci_name": "Water", "name_ko": "정제수", "aliases": "물", "irritation": 0, "soothing": "N"},
+    {"ingredient_id": "I0002", "inci_name": "Fragrance", "name_ko": "향료", "aliases": "Parfum",
+     "avoid_code": "fragrance", "irritation": 2, "soothing": "N", "name_ja": "香料"},
+    {"ingredient_id": "I0003", "inci_name": "Alcohol", "name_ko": "에탄올", "aliases": "알코올|변성알코올",
+     "avoid_code": "ethanol", "irritation": 1, "soothing": "N"},
+    {"ingredient_id": "I0004", "inci_name": "Phenoxyethanol", "name_ko": "페녹시에탄올", "irritation": 0, "soothing": "N"},
+    {"ingredient_id": "I0005", "inci_name": "Centella Asiatica Extract", "name_ko": "병풀추출물", "aliases": "시카",
+     "irritation": 0, "soothing": "Y", "function": "진정"},
+    {"ingredient_id": "I0006", "inci_name": "Glycerin", "name_ko": "글리세린", "irritation": 0, "soothing": "N"},
+]
+
+
+def _product(product_id, name, ingredients, **fields):
+    return {
+        "product_id": product_id, "brand": "테스트브랜드", "name_ko": name, "category": "toner",
+        "full_ingredients": ingredients, "source": "제품 포장", "collected_at": "2026-10-31", **fields,
+    }
+
+
+PRODUCTS = [
+    _product("P0001", "시카 토너", "정제수, 글리세린, 병풀추출물, 페녹시에탄올",
+             name_en="Cica Toner", name_ja="シカトナー", price_krw=18000, skin_types="DRY|NORMAL"),
+    _product("P0002", "향기 토너", "정제수, 향료, 글리세린", name_en="Scent Toner", price_krw=15000),
+    _product("P0003", "상쾌 토너", "정제수, 변성알코올, 글리세린", price_krw=12000, skin_types="OILY"),
+    _product("P0004", "수분 크림", "정제수, 글리세린, 1,2-헥산다이올", category="cream", price_krw=30000),
+]
+
+
+@pytest.fixture
+def catalog(client):
+    with SessionLocal() as db:
+        report = import_catalog(
+            db,
+            list(enumerate(INGREDIENTS, 3)),
+            list(enumerate(PRODUCTS, 4)),
+        )
+    return report

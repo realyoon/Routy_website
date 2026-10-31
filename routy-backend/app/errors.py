@@ -35,6 +35,15 @@ class ErrorCode(str, Enum):
     WRONG_CURRENT_PASSWORD = "WRONG_CURRENT_PASSWORD"
     TOO_MANY_PASSWORD_ATTEMPTS = "TOO_MANY_PASSWORD_ATTEMPTS"
     SAME_AS_CURRENT_PASSWORD = "SAME_AS_CURRENT_PASSWORD"
+    SAME_AS_CURRENT_EMAIL = "SAME_AS_CURRENT_EMAIL"
+    EMAIL_SEND_FAILED = "EMAIL_SEND_FAILED"
+    PRODUCT_NOT_FOUND = "PRODUCT_NOT_FOUND"
+    REVIEW_NOT_FOUND = "REVIEW_NOT_FOUND"
+    NOTE_NOT_FOUND = "NOTE_NOT_FOUND"
+    PURCHASE_REQUIRED = "PURCHASE_REQUIRED"
+    REVIEW_ALREADY_EXISTS = "REVIEW_ALREADY_EXISTS"
+    STORE_NOT_FOUND = "STORE_NOT_FOUND"
+    LINK_NOT_FOUND = "LINK_NOT_FOUND"
 
 
 # 에러 코드별 HTTP 상태 번호와 기본 안내 문구
@@ -67,6 +76,15 @@ ERRORS: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.WRONG_CURRENT_PASSWORD: (400, "현재 비밀번호가 올바르지 않습니다"),
     ErrorCode.TOO_MANY_PASSWORD_ATTEMPTS: (429, "비밀번호를 너무 많이 틀렸습니다. 잠시 후 다시 시도해주세요"),
     ErrorCode.SAME_AS_CURRENT_PASSWORD: (400, "현재 비밀번호와 다른 비밀번호를 입력해주세요"),
+    ErrorCode.SAME_AS_CURRENT_EMAIL: (400, "지금 쓰고 있는 이메일과 다른 이메일을 입력해주세요"),
+    ErrorCode.EMAIL_SEND_FAILED: (503, "메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요"),
+    ErrorCode.PRODUCT_NOT_FOUND: (404, "제품을 찾을 수 없습니다"),
+    ErrorCode.REVIEW_NOT_FOUND: (404, "후기를 찾을 수 없습니다"),
+    ErrorCode.NOTE_NOT_FOUND: (404, "노트에 저장되지 않은 제품입니다"),
+    ErrorCode.PURCHASE_REQUIRED: (403, "노트에서 '구매함'으로 표시한 제품만 후기를 쓸 수 있습니다"),
+    ErrorCode.REVIEW_ALREADY_EXISTS: (409, "이미 이 제품에 후기를 작성했습니다. 기존 후기를 수정해주세요"),
+    ErrorCode.STORE_NOT_FOUND: (404, "매장을 찾을 수 없습니다"),
+    ErrorCode.LINK_NOT_FOUND: (404, "링크를 찾을 수 없습니다"),
 }
 
 

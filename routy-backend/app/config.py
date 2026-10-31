@@ -29,7 +29,7 @@ DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{(BASE_DIR / 'routy.db')
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
-        "CORS_ORIGINS", "http://172.16.152.115:3000,http://localhost:3000"
+        "CORS_ORIGINS", "http://localhost:3000"
     ).split(",")
     if origin.strip()
 ]
@@ -67,3 +67,50 @@ EMAIL_RATE_LIMIT = (5, 10 * 60)
 EMAIL_DAILY_RATE_LIMIT = (30, 24 * 60 * 60)
 VERIFY_RATE_LIMIT = (30, 10 * 60)
 LOGIN_RATE_LIMIT = (30, 10 * 60)
+REVIEW_WRITE_RATE_LIMIT = (20, 10 * 60)
+LINK_CLICK_RATE_LIMIT = (60, 60)
+
+# 외부 링크 허용 도메인 (https만, 하위 도메인 포함). 브랜드 공식몰은 매장 엑셀 '코드표'에서 추가한다
+# 경로까지 적은 항목(google.com/maps)은 그 경로로 시작하는 주소만 허용
+ALLOWED_LINK_DOMAINS = (
+    "oliveyoung.co.kr",
+    "m.oliveyoung.co.kr",
+    "map.naver.com",
+    "naver.me",
+    "maps.google.com",
+    "google.com/maps",
+    "maps.app.goo.gl",
+)
+
+# 매장·취급 정보·판매처 링크를 직접 확인한 지 이 일수가 지나면 is_stale (화면에 "확인한 지 오래됨")
+STALE_AFTER_DAYS = 90
+
+# 매장 좌표 검사 범위 (서울)
+SEOUL_LAT_RANGE = (37.41, 37.72)
+SEOUL_LNG_RANGE = (126.76, 127.19)
+
+# 도보 거리·시간 (길찾기 API, app/walking.py). 키는 서버 .env에만 두고 프론트에는 주지 않는다. 키가 없으면 직선거리만 준다
+WALKING_API_KEY = os.getenv("WALKING_API_KEY") or None
+# 하루 호출 수: TMAP 무료 1,000건에서 여유 100건(개발 PC 시험·오차용)을 뺀 값. 개발 PC에서 시험할 때는 30처럼 작게
+WALKING_DAILY_LIMIT = int(os.getenv("WALKING_DAILY_LIMIT", "900"))
+WALKING_MAX_PER_REQUEST = 10      # 목록 한 번에 도보 정보를 붙이는 매장 수 (가까운 순 앞에서부터)
+WALKING_MAX_CONCURRENT = 3        # 동시에 부르는 수 (길찾기 API의 초당 호출 제한에 걸리지 않게)
+WALKING_TIMEOUT_SECONDS = 2
+WALKING_PAUSE_SECONDS = 60        # 호출이 실패하면(429 포함) 이 시간 동안은 부르지 않고 직선거리만 준다
+WALKING_ROUTE_SHARE = 1 / 3       # 하루 호출 수 중 쇼핑 루트 몫 (900이면 루트 300, 목록 600). 루트는 목록 몫을 빌려 쓸 수 있다
+WALKING_PUBLIC_SHARE = 0.7        # 목록 몫의 70%까지는 누구나, 나머지 30%는 로그인 사용자만
+WALKING_MAX_STRAIGHT_M = 1500     # 직선거리가 이보다 먼 매장은 걸어가기 멀어서 도보 계산을 하지 않는다
+WALKING_CACHE_GRID_M = 50         # 현재 위치를 이 간격으로 반올림해 캐시 키로 쓴다 (API에도 반올림한 좌표를 보낸다)
+WALKING_CACHE_SECONDS = 20 * 60   # 도보 결과를 서버 메모리에만 이 시간 동안 둔다 (DB·로그에는 남기지 않음)
+WALKING_CACHE_MAX_ITEMS = 20000
+STORE_WALK_CACHE_HOURS = 23      # 매장↔매장 구간 결과를 DB에 두는 시간 (TMAP 약관: 24시간 넘게 쓰지 않기)
+
+# 쇼핑 루트: 매장 조합은 추정 도보 거리로 고르고(API 0건), 정해진 순서만 실제 도보 경로로 확인한다
+ROUTE_MAX_STORES = 5              # 매장 최대 5곳 → 구간 최대 6개 (현재 위치 → 매장 5곳 → 도착지)
+WALKING_DETOUR_FACTOR = 1.3       # 추정 도보 거리 = 직선거리 × 1.3
+WALKING_SPEED_M_PER_MIN = 67      # 추정 도보 시간: 시속 4km
+
+# 도보 계산 제한 (목록 요청 1번 = 1번). 넘으면 에러 없이 직선거리만 준다
+WALKING_IP_RATE_LIMIT = (30, 10 * 60)              # 비로그인: IP당
+WALKING_IP_DAILY_RATE_LIMIT = (200, 24 * 60 * 60)  # 비로그인: IP당
+WALKING_USER_DAILY_RATE_LIMIT = (100, 24 * 60 * 60)   # 로그인: 계정당 (같은 호텔 Wi-Fi 등 IP를 나눠 쓰는 경우를 위해 IP 제한 대신)

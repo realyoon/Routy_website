@@ -1,5 +1,5 @@
 # 이메일 인증 코드 처리: 발급 → 확인 → '인증 완료' 기록 조회.
-# 회원가입과 비밀번호 재설정이 함께 쓴다.
+# 회원가입·비밀번호 재설정·이메일 변경이 함께 쓴다.
 
 from datetime import datetime, timedelta, timezone
 
@@ -17,11 +17,24 @@ from app.models import EmailVerification, VerificationPurpose
 from app.security import as_utc, codes_match, generate_verification_code
 
 
-def _find(db: Session, email: str, purpose: VerificationPurpose) -> EmailVerification | None:
+# 용도 값: 보통은 VerificationPurpose, 이메일 변경은 사용자별 키("email_change:12")
+Purpose = VerificationPurpose | str
+
+
+def _purpose_value(purpose: Purpose) -> str:
+    return purpose.value if isinstance(purpose, VerificationPurpose) else purpose
+
+
+# 이메일 변경 코드는 요청한 사용자에게만 묶는다 (다른 계정이 같은 코드를 쓰거나 덮어쓰지 못하게)
+def email_change_purpose(user_id: int) -> str:
+    return f"{VerificationPurpose.EMAIL_CHANGE.value}:{user_id}"
+
+
+def _find(db: Session, email: str, purpose: Purpose) -> EmailVerification | None:
     return db.scalar(
         select(EmailVerification).where(
             EmailVerification.email == email,
-            EmailVerification.purpose == purpose.value,
+            EmailVerification.purpose == _purpose_value(purpose),
         )
     )
 
@@ -36,7 +49,7 @@ def purge_expired_verifications(db: Session) -> int:
 
 
 # 새 코드 발급 (60초 안에 다시 요청하면 막음)
-def issue_code(db: Session, email: str, purpose: VerificationPurpose) -> str:
+def issue_code(db: Session, email: str, purpose: Purpose) -> str:
     purge_expired_verifications(db)
     now = datetime.now(timezone.utc)
     verification = _find(db, email, purpose)
@@ -51,7 +64,7 @@ def issue_code(db: Session, email: str, purpose: VerificationPurpose) -> str:
                 extra={"retry_after": retry_after},
             )
     else:
-        verification = EmailVerification(email=email, purpose=purpose.value)
+        verification = EmailVerification(email=email, purpose=_purpose_value(purpose))
         db.add(verification)
 
     code = generate_verification_code()
@@ -66,7 +79,7 @@ def issue_code(db: Session, email: str, purpose: VerificationPurpose) -> str:
 
 
 # 코드 확인: 만료·불일치·시도 초과를 검사하고, 맞으면 '인증 완료'로 바꾼다
-def check_code(db: Session, email: str, purpose: VerificationPurpose, code: str) -> EmailVerification:
+def check_code(db: Session, email: str, purpose: Purpose, code: str) -> EmailVerification:
     now = datetime.now(timezone.utc)
     verification = _find(db, email, purpose)
 
@@ -102,10 +115,18 @@ def check_code(db: Session, email: str, purpose: VerificationPurpose, code: str)
 
 
 # 인증을 마친(아직 유효한) 기록 찾기 → 가입·비밀번호 재설정 직전에 사용
-def find_verified(db: Session, email: str, purpose: VerificationPurpose) -> EmailVerification | None:
+def find_verified(db: Session, email: str, purpose: Purpose) -> EmailVerification | None:
     verification = _find(db, email, purpose)
     if not verification or not verification.is_verified:
         return None
     if datetime.now(timezone.utc) > as_utc(verification.expires_at):
         return None
     return verification
+
+
+# 메일 발송에 실패했을 때 방금 만든 코드를 지운다 (바로 다시 요청할 수 있게)
+def discard_code(db: Session, email: str, purpose: Purpose) -> None:
+    verification = _find(db, email, purpose)
+    if verification:
+        db.delete(verification)
+        db.commit()

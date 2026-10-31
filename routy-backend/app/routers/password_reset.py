@@ -1,7 +1,7 @@
 # 비밀번호 재설정 API (로그인 전, 비밀번호를 잊었을 때)
 # 흐름: 아이디+이메일로 코드 발송 → 코드 확인 후 재설정 토큰 발급 → 새 비밀번호 저장
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.config import VERIFICATION_CODE_EXPIRE_MINUTES
@@ -24,18 +24,14 @@ from app.security import (
     read_password_reset_token,
     revoke_all_tokens,
 )
-from app.verification import check_code, find_verified, issue_code
+from app.verification import check_code, discard_code, find_verified, issue_code
 
 router = APIRouter(prefix="/password-reset", tags=["password-reset"])
 
 
 # 1단계: 인증 코드 발송
 @router.post("/send-code", response_model=MessageResponse, dependencies=EMAIL_SEND_LIMITS)
-def send_reset_code(
-    body: PasswordResetSendCodeRequest,
-    background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
-):
+def send_reset_code(body: PasswordResetSendCodeRequest, db: Session = Depends(get_db)):
     user = get_user_by_username(db, body.username.strip())
     if not user or user.email != body.email:
         raise AppError(ErrorCode.USER_NOT_FOUND, "아이디와 이메일이 일치하는 계정이 없습니다")
@@ -44,7 +40,9 @@ def send_reset_code(
     subject, text = build_email(
         "password_reset_code", body.lang.value, code=code, minutes=VERIFICATION_CODE_EXPIRE_MINUTES
     )
-    background_tasks.add_task(send_email, user.email, subject, text)
+    if not send_email(user.email, subject, text):
+        discard_code(db, user.email, VerificationPurpose.PASSWORD_RESET)
+        raise AppError(ErrorCode.EMAIL_SEND_FAILED)
 
     return {"message": "인증 코드가 이메일로 발송되었습니다"}
 

@@ -4,7 +4,7 @@
 import math
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -37,13 +37,13 @@ from app.schemas import (
     SendCodeRequest,
     Sensitivity,
     SignupRequest,
+    SignupResponse,
     TokenResponse,
-    UserResponse,
     VerifyCodeRequest,
     VerifyEmailResponse,
 )
 from app.security import as_utc, create_access_token, hash_password, verify_password
-from app.verification import check_code, find_verified, issue_code
+from app.verification import check_code, discard_code, find_verified, issue_code
 
 router = APIRouter(tags=["auth"])
 
@@ -60,17 +60,13 @@ def check_username(body: CheckUsernameRequest, db: Session = Depends(get_db)):
     return {"available": True, "message": "사용 가능한 아이디입니다"}
 
 
-# 가입용 이메일 인증 코드 발송 (메일은 응답 후 백그라운드로 보냄)
+# 가입용 이메일 인증 코드 발송 (메일 발송에 실패하면 EMAIL_SEND_FAILED)
 @router.post(
     "/send-verification-email",
     response_model=MessageResponse,
     dependencies=EMAIL_SEND_LIMITS,
 )
-def send_verification_email(
-    body: SendCodeRequest,
-    background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
-):
+def send_verification_email(body: SendCodeRequest, db: Session = Depends(get_db)):
     if get_user_by_email(db, body.email):
         raise AppError(ErrorCode.EMAIL_TAKEN)
 
@@ -78,7 +74,9 @@ def send_verification_email(
     subject, text = build_email(
         "signup_code", body.lang.value, code=code, minutes=VERIFICATION_CODE_EXPIRE_MINUTES
     )
-    background_tasks.add_task(send_email, body.email, subject, text)
+    if not send_email(body.email, subject, text):
+        discard_code(db, body.email, VerificationPurpose.SIGNUP)
+        raise AppError(ErrorCode.EMAIL_SEND_FAILED)
 
     return {"message": "인증 코드가 이메일로 발송되었습니다"}
 
@@ -94,8 +92,8 @@ def verify_email(body: VerifyCodeRequest, db: Session = Depends(get_db)):
     return {"verified": True, "message": "이메일 인증이 완료되었습니다"}
 
 
-# 회원가입: 이메일 인증·중복·동의를 확인한 뒤 저장
-@router.post("/signup", response_model=UserResponse)
+# 회원가입: 이메일 인증·중복·동의를 확인한 뒤 저장하고, 바로 로그인 토큰도 준다
+@router.post("/signup", response_model=SignupResponse)
 def signup(body: SignupRequest, db: Session = Depends(get_db)):
     verification = find_verified(db, body.email, VerificationPurpose.SIGNUP)
     if not verification:
@@ -114,6 +112,7 @@ def signup(body: SignupRequest, db: Session = Depends(get_db)):
         username=body.username,
         email=body.email,
         password_hash=hash_password(body.password),
+        country=body.country.value,
         language=body.language.value,
         age_group=body.age_group.value,
         skin_type=body.skin_type.value if body.skin_type else None,
@@ -132,7 +131,8 @@ def signup(body: SignupRequest, db: Session = Depends(get_db)):
         raise AppError(ErrorCode.USERNAME_OR_EMAIL_TAKEN)
 
     db.refresh(new_user)
-    return new_user
+    token, expires_in = create_access_token(new_user)
+    return {"user": new_user, "access_token": token, "token_type": "bearer", "expires_in": expires_in}
 
 
 # 로그인
@@ -180,16 +180,13 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
     response_model=MessageResponse,
     dependencies=EMAIL_SEND_LIMITS,
 )
-def find_username(
-    body: FindUsernameRequest,
-    background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
-):
+def find_username(body: FindUsernameRequest, db: Session = Depends(get_db)):
     user = get_user_by_email(db, body.email)
     if not user:
         raise AppError(ErrorCode.USER_NOT_FOUND, "해당 이메일로 가입된 계정을 찾을 수 없습니다")
 
     subject, text = build_email("find_username", body.lang.value, username=user.username)
-    background_tasks.add_task(send_email, body.email, subject, text)
+    if not send_email(body.email, subject, text):
+        raise AppError(ErrorCode.EMAIL_SEND_FAILED)
 
     return {"message": "아이디가 이메일로 발송되었습니다"}
