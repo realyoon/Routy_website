@@ -123,6 +123,16 @@ def get_current_user(auth: AuthContext = Depends(get_auth_context)) -> User:
     return auth.user
 
 
+# 로그인 선택: 토큰이 없으면 None (비로그인 조회 허용), 토큰이 있는데 틀리면 INVALID_TOKEN
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if credentials is None:
+        return None
+    return get_auth_context(credentials, db).user
+
+
 # 지금까지 발급한 로그인 토큰을 전부 무효화 (비밀번호 변경·재설정 시)
 def revoke_all_tokens(user: User) -> None:
     user.token_version += 1
