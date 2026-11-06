@@ -1,13 +1,6 @@
-# 쇼핑 루트용 도보 거리. (루트 API는 다음 단계에서 이 함수들을 쓴다)
-# 1) 매장 조합 고르기: estimate_walk(직선 × 1.3, 시속 4km)로 추정한다. 길찾기 API 0건
-# 2) 정해진 순서 확인: confirm_route가 실제 도보 경로를 구한다. 매장 최대 5곳, 구간 최대 6개
-#    - 현재 위치·도착지가 들어간 구간: 반올림 좌표로 서버 메모리에 20분 (walking.cache)
-#    - 매장↔매장 구간: 사용자와 상관없는 값이라 DB(store_walks)에 23시간 두고 다른 사용자도 같이 쓴다
-#    TMAP 약관(얻은 데이터는 24시간 넘게 쓰지 않기) 때문에 23시간이 지난 구간은 쓰지 않고 지운다
-# 호출 수는 루트 몫에서 떼고, 다 쓰면 목록 몫을 빌린다 (walking.usage.take_route)
-# 지우기·저장은 별도의 짧은 세션에서 바로 commit한다. 호출한 쪽 세션(db)은 읽기에만 쓰므로
-# 그 세션의 변경을 commit하거나 취소하지 않고, SQLite 쓰기 잠금을 붙잡아 하루 호출 수 기록을 막지도 않는다
-# 주의: 호출한 쪽이 DB에 쓰고 commit하지 않은 채 confirm_route를 부르면 SQLite 잠금에 걸린다 (쓰기 전에 부르거나 먼저 commit)
+# 쇼핑 루트용 도보 거리: 조합을 고를 땐 추정(직선 × 1.3), 정해진 순서만 TMAP으로 확인
+# 캐시: 현재 위치 구간은 메모리 20분, 매장↔매장은 DB 23시간 (TMAP 24시간 규칙)
+# 주의: 요청 세션에 쓰고 commit하지 않은 채 confirm_route를 부르면 SQLite 잠금에 걸린다 (쓰기 전에 부르기)
 
 import math
 from datetime import datetime, timedelta, timezone
@@ -46,17 +39,20 @@ def purge_expired_store_walks() -> int:
         return deleted
 
 
-def _cached_store_walk(walk: StoreWalk | None, first: Store, second: Store) -> walking.WalkingRoute | None:
+# 쓸 수 있는 캐시면 (도보 결과, 계산 시각)
+def _cached_store_walk(
+    walk: StoreWalk | None, first: Store, second: Store
+) -> tuple[walking.WalkingRoute, datetime] | None:
     if walk is None or as_utc(walk.computed_at) < _cutoff():
         return None
     if (walk.from_latitude, walk.from_longitude, walk.to_latitude, walk.to_longitude) != (
         first.latitude, first.longitude, second.latitude, second.longitude
     ):
         return None                     # 매장이 옮겼으면 다시 부른다
-    return walking.WalkingRoute(walk.distance_m, walk.minutes)
+    return walking.WalkingRoute(walk.distance_m, walk.minutes), as_utc(walk.computed_at)
 
 
-# INSERT ... ON CONFLICT DO UPDATE: 다른 요청이 같은 구간을 먼저 저장했어도 에러 없이 덮어쓴다
+# 다른 요청이 같은 구간을 먼저 저장했어도 에러 없이 덮어쓴다
 # (예외·rollback이 없어서 다른 구간 저장이 날아가지 않음). SQLite·PostgreSQL 문법이 같다
 def _save_store_walk(db: Session, first: Store, second: Store, route: walking.WalkingRoute) -> None:
     values = {
@@ -75,10 +71,16 @@ def _save_store_walk(db: Session, first: Store, second: Store, route: walking.Wa
 
 # 정해진 순서의 실제 도보 경로. 구간: 현재 위치 → 매장1 → ... → 매장N (→ 도착지)
 # 못 구한 구간(키 없음·실패·사용량)은 None → 화면은 estimate_between으로 "약 ○분"을 보여준다
-# 새로 구한 매장↔매장 구간은 별도 세션에 저장하고 바로 commit해서 다른 사용자도 바로 쓴다
 def confirm_route(
     db: Session, origin: Point, stores: list[Store], end: Point | None = None
 ) -> list[walking.WalkingRoute | None]:
+    return [item[0] if item else None for item in confirm_route_timed(db, origin, stores, end)]
+
+
+# confirm_route와 같고, 구간마다 (도보 결과, 그 값을 받은 시각)을 준다. 23시간 제한의 기준 시각
+def confirm_route_timed(
+    db: Session, origin: Point, stores: list[Store], end: Point | None = None
+) -> list[tuple[walking.WalkingRoute, datetime] | None]:
     if not 1 <= len(stores) <= ROUTE_MAX_STORES:
         raise ValueError(f"매장은 1~{ROUTE_MAX_STORES}곳")
     if len({store.id for store in stores}) != len(stores):
@@ -97,14 +99,14 @@ def confirm_route(
         last_point, finish = (stores[-1].latitude, stores[-1].longitude), walking.rounded_origin(end)
         segments.append((last_point, finish, ("memory", last_point, finish)))
 
-    results: list[walking.WalkingRoute | None] = [None] * len(segments)
+    results: list[tuple[walking.WalkingRoute, datetime] | None] = [None] * len(segments)
     if not walking.API_KEY:
         return results
 
     misses = []
     for index, (_, _, key) in enumerate(segments):
         if key[0] == "memory":
-            results[index] = walking.cache.get(key[1:])
+            results[index] = walking.cache.get_timed(key[1:])
         else:
             low, high = key[1], key[2]
             walk = db.scalar(select(StoreWalk).where(StoreWalk.from_store_id == low.id, StoreWalk.to_store_id == high.id))
@@ -114,11 +116,12 @@ def confirm_route(
 
     # 같은 매장은 두 번 들어올 수 없어서 같은 구간도 겹치지 않는다
     routes = walking.call_many([segments[index][:2] for index in misses], walking.usage.take_route)
+    fetched_at = datetime.now(timezone.utc)
     with database.SessionLocal() as save_db:
         for index, route in zip(misses, routes):
-            results[index] = route
             if route is None:
                 continue
+            results[index] = (route, fetched_at)
             key = segments[index][2]
             if key[0] == "memory":
                 walking.cache.put(key[1:], route)

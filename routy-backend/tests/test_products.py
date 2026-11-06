@@ -16,7 +16,7 @@ def _user_token(signup, login, **fields):
     return login().json()["access_token"]
 
 
-# ---------- 가져오기
+# 가져오기
 def test_import_report(catalog):
     assert catalog["ingredients"] == 6
     assert catalog["products"] == 4
@@ -49,7 +49,7 @@ def test_import_twice_updates_instead_of_duplicating(client, catalog):
     assert client.get("/products").json()["total"] == 4
 
 
-# ---------- 목록
+# 목록
 def test_list_without_login(client, catalog):
     response = client.get("/products")
     assert response.status_code == 200
@@ -112,7 +112,7 @@ def test_name_follows_language(client, catalog):
     assert items["P0003"]["name"] == "상쾌 토너"        # 영어도 없으면 한국어
 
 
-# ---------- 상세
+# 상세
 def test_product_detail_marks_ingredients(client, catalog, signup, login):
     token = _user_token(signup, login, avoided_ingredients=["fragrance"])
     response = client.get("/products/P0002", headers=bearer(token), params={"lang": "ja"})
@@ -133,7 +133,7 @@ def test_unknown_product(client, catalog):
     assert response.json()["code"] == "PRODUCT_NOT_FOUND"
 
 
-# ---------- 노트
+# 노트
 def test_note_save_change_and_delete(client, catalog, signup, login):
     token = _user_token(signup, login)
     headers = bearer(token)
@@ -168,7 +168,7 @@ def test_note_needs_login_and_real_product(client, catalog, signup, login):
     assert response.json()["code"] == "PRODUCT_NOT_FOUND"
 
 
-# ---------- 후기
+# 후기
 REVIEW = {"rating": 5, "content": "순하고 촉촉해서 매일 쓰고 있어요"}
 
 

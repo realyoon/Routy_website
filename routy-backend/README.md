@@ -4,8 +4,10 @@ FastAPI + SQLite 백엔드
 
 ## 처음 설정 (Windows)
 
+**Python 3.13**으로 개발·테스트했다 (3.10 미만이면 서버가 이유를 알려주며 켜지지 않는다). PC에 여러 버전이 깔려 있으면 기본 `python`이 다른 버전일 수 있으니 `py -3.13`으로 버전을 지정한다.
+
 ```bash
-python -m venv venv
+py -3.13 -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
@@ -41,6 +43,18 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 API 문서: http://localhost:8000/docs
+
+### 로그
+
+- 형식: `2026-11-01 20:51:59 WARNING [routy.email] ...` (시각·수준·위치). `.env`의 `LOG_LEVEL`(기본 `INFO`)로 수준을 바꾼다. `DEBUG`·`INFO`·`WARNING`·`ERROR`·`CRITICAL`만 되고, 잘못 쓰면 서버가 그 이유를 알려주며 켜지지 않는다
+- `LOG_FILE`에 경로를 넣으면 화면과 함께 파일에도 남는다 (5MB씩 최대 5개 돌려 씀, 접속 기록 포함). 폴더가 없으면 만들고, 쓸 수 없는 경로면 이유를 알려주며 서버가 켜지지 않는다. 운영 서버는 꼭 넣는다
+- 로그에는 위치 좌표·이메일 주소·인증 코드를 남기지 않는다
+  - 접속 기록의 `lat`·`lng`는 `***`로 가린다
+  - 서버 오류 로그에는 방식과 경로만 남긴다 (쿼리 제외)
+  - 메일 발송 실패는 가린 주소(`ab***@gmail.com`)와 오류 종류만 남긴다
+  - DB 오류 메시지에는 SQL 구조만 남고 넣은 값(이메일·아이디·메모 등)은 빠진다 (`database.py`의 `hide_parameters=True`)
+- `EMAIL_BACKEND=console`이면 서버가 켜질 때 경고가 찍힌다 (이 방식은 인증 코드를 서버 화면에 찍기 때문에 운영에서 쓰면 안 됨)
+- 예상 못 한 오류(버그)는 `INTERNAL_ERROR`(500)로 응답하고 `[routy.errors] 처리 중 오류: GET /경로`와 상세 내용을 로그에 남긴다. 이 응답에도 CORS 헤더가 붙어서 브라우저에 "CORS 에러"가 아닌 실제 500으로 보인다
 
 ## 테스트
 
@@ -88,7 +102,7 @@ pip freeze > requirements.lock
 | `/users/me/email/send-code` | POST | 새 이메일로 이메일 변경 인증 코드 발송 | ✅ |
 | `/users/me/email` | PUT | 이메일 변경 (코드 + 현재 비밀번호) | ✅ |
 | `/users/me/logout-all` | POST | 모든 기기에서 로그아웃 | ✅ |
-| `/users/me` | DELETE | 회원 탈퇴 (비밀번호 필요, 노트·후기도 삭제) | ✅ |
+| `/users/me` | DELETE | 회원 탈퇴 (비밀번호 필요, 노트·후기·쇼핑 루트도 삭제) | ✅ |
 | `/products` | GET | 제품 목록 (검색·필터·정렬, 피하고 싶은 성분 제외) | 선택 |
 | `/products/{id}` | GET | 제품 상세 (성분별 기능·자극·진정 표시) | 선택 |
 | `/products/{id}/reviews` | GET | 제품 후기 목록 (필터 + 평점 요약) | 선택 |
@@ -104,6 +118,11 @@ pip freeze > requirements.lock
 | `/products/{id}/stores` | GET | 이 제품의 취급 매장 목록 | 선택 |
 | `/products/{id}/links` | GET | 판매처 상품 페이지 링크 (판매처에서 재고 확인) | 선택 |
 | `/links/click` | POST | 외부 링크 클릭 기록 (집계용) → 204 | 선택 |
+| `/routes` | POST | 쇼핑 루트 만들기 (매장 조합·순서 계산 + 실제 도보 확인 + 저장) → 201 | ✅ |
+| `/routes` | GET | 내 루트 목록 (최신순, 최대 10개) | ✅ |
+| `/routes/{id}` | GET | 내 루트 상세 | ✅ |
+| `/routes/{id}/refresh` | POST | 출발 전 새로고침 (지금 위치·시각으로 영업 여부·도보 시간 다시 확인) | ✅ |
+| `/routes/{id}` | DELETE | 내 루트 삭제 | ✅ |
 
 로그인이 필요한 API는 헤더에 `Authorization: Bearer <access_token>`을 넣는다. "선택"은 로그인 없이도 되지만, 토큰을 넣으면 내 언어·피하고 싶은 성분·민감도가 반영된다 (틀린 토큰을 넣으면 `INVALID_TOKEN`).
 
@@ -250,6 +269,7 @@ python scripts/import_stores.py 엑셀파일.xlsx
 
 - 응답: `{ "items": [...], "total": 32, "page": 1, "size": 20 }`
 - 이름(`name`)은 `lang` → 영어 → 한국어 순으로 있는 것을 보여준다. `lang`을 안 보내면 로그인한 사용자의 언어, 비로그인은 한국어. 간체·번체끼리는 섞지 않는다.
+- `q`: 브랜드·제품 이름(모든 언어)에 그 글자가 들어간 제품. `%`, `_`도 글자 그대로 찾는다
 - `skin_type`: 브랜드 권장 피부타입이 그 값인 제품 + 권장 피부타입이 없는 제품
 - 피하고 싶은 성분: 로그인했으면 내 `avoided_ingredients`가 자동 적용된다 (`use_my_profile=false`로 끌 수 있음). `avoid=fragrance&avoid=시카`처럼 더 보낼 수도 있다 (최대 20개)
   - 기본(`exclude_avoided=true`): 해당 성분이 든 제품과 **전성분 미확인 제품**을 목록에서 뺀다
@@ -354,21 +374,115 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 
 `DELETE /users/me` `{ "password": "현재 비밀번호" }`
 
-- 비밀번호가 맞으면 회원 정보·인증 기록·노트·후기가 **즉시, 완전히 삭제**된다. 되돌릴 수 없으니 화면에서 한 번 더 확인을 받는다.
+- 비밀번호가 맞으면 회원 정보·인증 기록·노트·후기·쇼핑 루트(하루 사용 횟수 포함)가 **즉시, 완전히 삭제**된다. 되돌릴 수 없으니 화면에서 한 번 더 확인을 받는다.
 - 탈퇴 후 기존 토큰은 `INVALID_TOKEN`이 되고, 같은 아이디·이메일로 다시 가입할 수 있다.
 - 비밀번호가 틀리면 `WRONG_CURRENT_PASSWORD`가 온다.
 
 비밀번호 변경과 회원 탈퇴에서 현재 비밀번호를 **합쳐서 5번 틀리면 15분 동안** 두 기능 모두 막힌다 (`TOO_MANY_PASSWORD_ATTEMPTS`). 로그인 토큰을 도둑맞았을 때 비밀번호를 계속 맞혀보는 것을 막기 위해서다.
 
-## 쇼핑 루트용 도보 거리 (다음 단계 준비, `app/route_walks.py`)
+### 쇼핑 루트
 
-루트 API는 아직 없고, 루트를 만들 때 쓸 함수만 있다.
+고른 제품(최대 10개)을 살 매장(최대 5곳)과 걸어서 도는 순서를 만든다. 로그인 필요 (루트를 저장하기 때문). 도착지(숙소 복귀)는 받지 않고 마지막 매장에서 끝난다.
 
-- 매장 조합 고르기: `estimate_walk` / `estimate_between`으로 **추정 도보 거리**(직선 × 1.3, 시속 4km)를 쓴다. 길찾기 API 0건. 화면에는 "약 ○분"
-- 정해진 순서 확인: `confirm_route(db, 현재 위치, 매장 최대 5곳, 도착지)` → 구간마다 실제 도보 경로 (최대 6구간). 못 구한 구간은 `None` → 추정값을 쓴다
-  - 현재 위치·도착지가 들어간 구간: 반올림 좌표로 서버 메모리에 20분
-  - 매장↔매장 구간: 사용자와 상관없는 값이라 DB(`store_walks`)에 **23시간** 두고 다른 사용자도 같이 쓴다. 23시간이 지난 줄은 쓰지 않고 지운다(서버가 켜질 때와 루트를 확인할 때). 매장 좌표가 바뀌면 다시 부른다
-  - 그래서 루트 1번에 드는 호출은 하루 시작 직후 4~6건, 캐시가 차면 1~3건 정도
+**만들기** `POST /routes?lang=ja`
+
+```json
+{
+  "lat": 37.5636, "lng": 126.9850,
+  "products": [
+    { "product_id": "P0001", "priority": "MUST" },
+    { "product_id": "P0004", "priority": "NICE" }
+  ],
+  "departure_at": "2026-11-03T11:00:00+09:00"
+}
+```
+
+- `lat`·`lng`: 현재 위치. 계산에만 쓰고 **저장하지 않는다** (반올림한 좌표도)
+- `products`: 1~10개, 같은 제품 두 번 불가. `priority`는 `MUST` 꼭 사기(기본값) / `NICE` 있으면 사기. 노트에 없는 제품도 된다 (루트를 만들어도 노트 상태는 바뀌지 않음)
+- `departure_at`: 선택. 없으면 지금(서울 시간). 시간대를 안 붙이면 서울 시간으로 본다. 지금부터 72시간 안만 (10분 전까지는 '지금'으로 받아 줌)
+
+서버가 하는 일 (4번까지는 길찾기 API 0건)
+
+1. 입력 검사: 개수·중복·출발 시각(`VALIDATION_ERROR`), 없는 제품(`PRODUCT_NOT_FOUND` + `product_ids`). 여기서 걸리면 하루 횟수에 넣지 않는다
+2. 하루 무료 횟수 1번 사용 (아래 표)
+3. 제품마다 후보 매장 (취급 중 + 운영 중 + 직선 3km 안, 합쳐서 최대 12곳)
+   - 바로 걸어가면 들어갈 수 있는 매장(아직 안 열었으면 30분 안에 여는 곳) 가까운 3곳 + 그날 나중에 여는 매장 가까운 3곳. 나중에 여는 매장은 다른 매장을 먼저 들러 30분 안에 들어갈 수 있을 때만 루트에 들어간다
+   - 요청 제품을 2개 이상 파는 매장은 제품별로 4번째 이하로 가까워도 후보에 넣는다 (한 곳에서 여러 개를 사면 머무는 시간이 준다)
+   - 바로 들어갈 수 있는 매장이 없는 꼭 사기 제품은, 어떤 순서로도 30분 안에 못 들어가면 `NOT_OPEN_YET`(`opens_at`)으로 안내한다. 있으면 사기 제품은 빼고 짜고 `skipped_products`에 `NOT_OPEN_YET`
+   - 있으면 사기 제품만 고른 요청이 순서가 안 나오면, `ROUTE_NO_OPEN_ORDER` 대신 `ROUTE_PRODUCTS_UNAVAILABLE`로 있으면 사기 제품 **전부**를 이유와 함께 안내한다 (아직 안 연 제품은 `NOT_OPEN_YET` + `opens_at`, 이미 걸러진 제품은 `NO_STORE`·`CLOSED` 등 원래 이유)
+   - 후보가 없는 제품의 이유: `NO_STORE` 취급 매장 없음 / `TOO_FAR` 3km 밖에만 있음 / `NOT_OPEN_YET` 아직 안 열었고 30분 넘게 기다려야 함, 그날 나중에 엶(`opens_at`) / `CLOSED` 휴무일이거나 그날 이미 마감
+   - **꼭 사기 제품**이 하나라도 걸리면 루트를 짜지 않고 `ROUTE_PRODUCTS_UNAVAILABLE`. 있으면 사기 제품만 걸리면 빼고 짠다(`skipped_products`)
+4. 후보 중 최대 5곳 조합 × 방문 순서를 모두 따진다 (추정 도보 = 직선 × 1.3, 시속 4km, 매장마다 20분 머묾)
+   - 도착 = 앞 매장 출발 + 도보 / 입장 = 도착 시각(영업 중이면) 또는 **30분 안의 오픈 시각** (그 안에 안 열면 그 순서는 불가) / 출발 = 입장 + 20분 (마감 전이어야 함)
+   - 기다린 시간도 총 소요 시간에 들어가서, 먼저 연 매장을 먼저 도는 순서가 저절로 골라진다
+   - 고르는 순서: 있으면 사기 제품을 많이 사는 것 → 총 소요 시간이 짧은 것 → 매장 수가 적은 것 → 매장 번호 순 (같은 입력이면 항상 같은 루트)
+   - 각 제품은 루트에서 그 제품을 파는 첫 매장에 배정. 매장 수 제한으로 못 넣은 있으면 사기 제품은 `NOT_IN_ROUTE`. 아직 안 연 제품은 루트 마지막 매장 다음에 가도 30분 넘게 일찍 도착하면 `NOT_IN_ROUTE` 대신 `NOT_OPEN_YET`(`opens_at`)
+5. 정해진 순서만 실제 도보 경로로 확인한다 (`confirm_route`, 루트 몫 사용량). 못 구한 구간은 추정값(`source: "estimate"`). 실제 시간이 더 걸려 영업시간에 걸리면 순서는 그대로 두고 `CLOSES_SOON`(또는 30분 넘게 일찍 도착하면 `NOT_OPEN_YET`) 경고
+6. 저장. 사용자당 최근 **10개**만 남고, 11번째를 만들면 가장 오래된 것이 지워진다
+
+**응답** (만들기 201, 상세·새로고침 200, 모양은 같음)
+
+```json
+{
+  "id": 7, "created_at": "...", "departure_at": "2026-11-03T09:45:00+09:00",
+  "recommended_departure_at": "2026-11-03T09:53:00+09:00",
+  "notice": "STOCK_NOT_GUARANTEED",
+  "total_minutes": 52, "total_walk_minutes": 12, "total_walk_m": 820,
+  "stops": [
+    {
+      "order": 1,
+      "store": { "id": "S0001", "name": "明洞H&B", "address": "...", "phone_international": "+82-2-000-0001", "links": [], "is_stale": false, "...": "매장 목록 한 줄과 같은 형식" },
+      "arrive_at": "2026-11-03T09:52:00+09:00", "enter_at": "2026-11-03T10:00:00+09:00", "wait_minutes": 8,
+      "leave_at": "2026-11-03T10:20:00+09:00",
+      "open_until": "22:00",
+      "products": [{ "product_id": "P0001", "name": "シカトナー", "brand": "...", "priority": "MUST", "carry_verified_at": "2026-10-29", "carry_is_stale": false }]
+    }
+  ],
+  "legs": [{ "from": "origin", "to": "S0001", "walk_m": 410, "walk_minutes": 4, "source": "walking", "confirmed_at": "..." }],
+  "skipped_products": [{ "product_id": "P0004", "name": "...", "priority": "NICE", "reason": "NO_STORE", "opens_at": null }],
+  "warnings": [{ "code": "CLOSES_SOON", "store_id": "S0002", "product_id": null, "open_until": "22:00", "opens_at": null }]
+}
+```
+
+- `notice`가 `STOCK_NOT_GUARANTEED`이면 "매장 취급 정보이며 재고를 보장하지 않습니다"를 띄운다. 재고가 있다고 단정하는 말은 쓰지 않는다
+- `stops[].store`의 `is_open_now`·`open_until`은 **지금** 기준, `stops[].open_until`은 **들어가는 시각** 기준 마감
+- `wait_minutes`가 0보다 크면 "10:00 오픈까지 8분 대기"처럼 보여준다 (`enter_at`이 오픈 시각, 최대 30분)
+- `recommended_departure_at`: 첫 매장 앞에서 기다리지 않게 늦춰 나가도 되는 시각 (첫 매장 대기가 없으면 `departure_at`과 같음). "10:00 오픈에 맞추려면 9:52에 출발하세요"
+- `legs[].source`: `walking`이면 "도보 ○분", `estimate`이면 "약 ○분"
+- `warnings[].code`
+  - `CLOSES_SOON`: 도착했을 때 닫혀 있거나 20분 안에 닫음 (`open_until`이 null이면 그때 닫혀 있음)
+  - `NOT_OPEN_YET`: 실제 도보가 짧아 오픈보다 30분 넘게 일찍 도착함 (`opens_at`). 시간표(`enter_at`·`leave_at`과 다음 매장들)는 오픈 시각 기준으로 이어진다
+  - `STALE_INFO`: 매장 정보(`product_id` 없음) 또는 취급 정보(`product_id` 있음)를 확인한 지 90일 넘음
+  - `STORE_CLOSED_PERMANENTLY`: 매장이 폐점함 / `NO_LONGER_CARRIED`: 그 매장이 그 제품 취급을 중단함 → 새로 루트를 만들도록 안내
+
+**목록** `GET /routes` → `[{ "id", "created_at", "departure_at", "stores": [{ "id", "name" }], "product_count", "total_minutes" }]`
+
+**출발 전 새로고침** `POST /routes/{id}/refresh` `{ "lat": 37.56, "lng": 126.98 }`
+
+- 출발 시각을 지금으로 다시 잡고, 현재 위치 → 첫 매장 구간과 기간이 지난 구간만 실제 도보로 다시 확인한다. 매장↔매장 구간은 DB 캐시가 살아 있으면 0건이라 보통 1건
+- 순서·제품 배정은 바꾸지 않는다. 바꾸려면 `POST /routes`로 새로 만든다
+
+**삭제** `DELETE /routes/{id}` → `{ "message": ... }`. 남의 루트는 조회·새로고침·삭제 모두 `ROUTE_NOT_FOUND`
+
+**에러별 화면 처리**
+
+| code | 화면 |
+|---|---|
+| `ROUTE_PRODUCTS_UNAVAILABLE` | `products[]`(`product_id`, `name`, `reason`)를 보여주고 "이 제품을 빼고 다시 찾아주세요". `reason`: `NO_STORE` 파는 매장 없음 / `TOO_FAR` 3km 안에 없음 / `NOT_OPEN_YET` 아직 안 엶 → `opens_at`(예: 10:00) 이후로 출발 시각을 바꿔 보라고 안내하고 출발 시각 선택 화면으로 보냄 / `CLOSED` 휴무일이거나 오늘 영업이 끝남 |
+| `ROUTE_TOO_MANY_STORES` | 꼭 사기 제품을 5곳 안에서 다 살 수 없음. `required_stores`(필요한 최소 매장 수, 계산 못 하면 null), `max_stores`(5), `products[]`(5곳으로 가장 많이 사도 남는 꼭 사기 제품) → 일부를 '있으면 사기'로 바꾸거나 빼도록 안내 |
+| `ROUTE_NO_OPEN_ORDER` | 영업시간 안에 다 도는 순서가 없음 → 출발 시각을 앞당기거나 제품을 줄이도록 안내 |
+| `ROUTE_DAILY_LIMIT_REACHED` | 오늘 무료 횟수를 다 씀. `kind`(`create`/`refresh`), `limit`, `resets_at`(다음 날 00:00 서울 시간). 나중에 "추가 횟수 구매" 화면을 붙일 자리 |
+
+### 쇼핑 루트 저장 규칙 (TMAP 약관)
+
+TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는다.
+
+- 테이블 `routes`: 매장 순서, 제품 배정, 빠진 제품, 구간별 추정값(`est_m`, `est_minutes`)과 TMAP 값(`walk_m`, `walk_minutes`, `confirmed_at`). **현재 위치 좌표는 저장하지 않는다**
+- `confirmed_at`은 그 값을 **받은 시각**이다 (캐시에서 꺼냈으면 캐시에 넣은 시각, 새로 불렀으면 그때). TMAP 값은 `confirmed_at`부터 **23시간**이 지나면 쓰지 않고 응답에서 추정값(`estimate`)으로 보여준다. 서버가 켜질 때와 루트 조회·생성·새로고침 때 DB에서도 그 값을 null로 지운다. 루트 자체(순서·배정·추정값)는 우리 데이터라 기간 제한이 없다
+- 도보 경로 캐시 (`app/route_walks.py`)
+  - 현재 위치 → 첫 매장: 반올림 좌표로 서버 메모리에 20분
+  - 매장↔매장: 사용자와 상관없는 값이라 DB(`store_walks`)에 23시간 두고 다른 사용자도 같이 쓴다. 매장 좌표가 바뀌면 다시 부른다
+  - 그래서 루트 1번에 드는 호출은 캐시가 비었을 때 최대 5건, 캐시가 차면 1~2건. 새로고침은 보통 1건
   - 호출 수는 루트 몫(300)에서 떼고, 다 쓰면 목록 몫을 빌린다
 
 ## 정해진 값
@@ -390,6 +504,7 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 
 ## 입력 규칙
 
+- 주소의 번호(`/reviews/{id}`, `/routes/{id}`)는 1 이상 DB 정수 범위 안, 페이지 번호(`page`)는 1~10,000. 벗어나면 `VALIDATION_ERROR`
 - 아이디: 영문과 숫자만 4~20자 (밑줄·띄어쓰기·한글·특수문자 불가). 대소문자를 구분하지 않는다. `Routy01`로 입력해도 `routy01`로 저장되고, 로그인·중복확인·비밀번호 찾기에서도 대소문자 상관없이 같은 아이디로 처리한다.
 - 비밀번호: 8~64자, 영문·숫자·특수문자만 사용 가능 (띄어쓰기 불가), 영문·숫자·특수문자를 각각 1자 이상 포함 (대소문자는 상관없음)
   - `qwer1234!`, `password1!`처럼 너무 흔한 비밀번호는 막는다 (목록: `app/schemas.py`의 `COMMON_PASSWORDS`)
@@ -413,9 +528,14 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 | 외부 링크 클릭 기록 | 1분에 60번 |
 | 도보 계산 (좌표를 넣은 매장 목록, 같은 자리 다시 찾기는 세지 않음) | 비로그인: IP당 10분에 30번, 하루 200번 / 로그인: 계정당 하루 100번 |
 
+| 쇼핑 루트 만들기 (`POST /routes`) | 계정당 하루(서울 날짜) 무료 10번 |
+| 쇼핑 루트 새로고침 (`POST /routes/{id}/refresh`) | 계정당 하루(서울 날짜) 무료 20번 |
+
 넘으면 `RATE_LIMITED`(429)와 함께 `retry_after`(초)가 온다. 단, 도보 계산은 에러 없이 직선거리만 준다. 숫자는 `app/config.py`에서 바꾼다.
 
-이 제한은 서버 메모리에 기록되기 때문에 서버를 다시 켜면 초기화된다. 지금처럼 서버를 하나만 띄울 때만 정확하게 동작한다. 나중에 Nginx 같은 프록시 뒤에서 서버를 돌리면 모든 요청이 프록시 IP로 보이므로, uvicorn을 `--proxy-headers --forwarded-allow-ips=<프록시 IP>` 옵션으로 실행해야 한다.
+쇼핑 루트 횟수는 예외다: 넘으면 `ROUTE_DAILY_LIMIT_REACHED`(429, `kind`·`limit`·`resets_at`)가 오고, 횟수는 **DB**(`route_daily_usage`)에 세서 서버를 다시 켜도 남는다. 살 수 없는 제품 때문에 실패한 요청도 센다(같은 실패 반복 방지). 입력값 오류(`VALIDATION_ERROR`)와 없는 제품(`PRODUCT_NOT_FOUND`)은 세지 않는다. 서버 오류(`INTERNAL_ERROR`)가 나면 쓴 1번을 되돌린다. 유료 추가 횟수는 `app/route_quota.py`의 `take_route_quota`·`refund_route_quota`에 붙이면 된다.
+
+그 밖의 제한은 서버 메모리에 기록되기 때문에 서버를 다시 켜면 초기화된다. 지금처럼 서버를 하나만 띄울 때만 정확하게 동작한다. 나중에 Nginx 같은 프록시 뒤에서 서버를 돌리면 모든 요청이 프록시 IP로 보이므로, uvicorn을 `--proxy-headers --forwarded-allow-ips=<프록시 IP>` 옵션으로 실행해야 한다.
 
 ## 에러 응답
 
@@ -428,6 +548,7 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 | code | 상태 | 의미 | 추가 값 |
 |---|---|---|---|
 | `VALIDATION_ERROR` | 422 | 입력값 규칙 위반 (너무 긴 입력 포함) | `errors: [{field, reason}]` |
+| `INTERNAL_ERROR` | 500 | 서버 버그 등 예상 못 한 오류. 화면은 "잠시 후 다시 시도" 안내, 서버 로그에서 원인 확인 | |
 | `NOT_FOUND` | 404 | 없는 주소로 요청 | |
 | `METHOD_NOT_ALLOWED` | 405 | 잘못된 요청 방식 (예: POST API에 GET) | |
 | `USERNAME_TAKEN` | 400 | 이미 있는 아이디 | |
@@ -453,10 +574,15 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 | `SAME_AS_CURRENT_PASSWORD` | 400 | 새 비밀번호가 현재와 같음 | |
 | `SAME_AS_CURRENT_EMAIL` | 400 | 바꾸려는 이메일이 지금 이메일과 같음 | |
 | `EMAIL_SEND_FAILED` | 503 | 메일 발송 실패 (Gmail 설정 문제 등). 바로 다시 요청할 수 있음 | |
-| `PRODUCT_NOT_FOUND` | 404 | 없는 제품 번호 | |
+| `PRODUCT_NOT_FOUND` | 404 | 없는 제품 번호 | 쇼핑 루트에서는 `product_ids` (없는 제품 목록) |
 | `NOTE_NOT_FOUND` | 404 | 노트에 없는 제품을 삭제하려 함 | |
 | `REVIEW_NOT_FOUND` | 404 | 없는 후기이거나 남의 후기를 수정·삭제하려 함 | |
 | `PURCHASE_REQUIRED` | 403 | 노트에서 구매함 이상으로 표시하지 않은 제품에 후기 작성 | |
 | `REVIEW_ALREADY_EXISTS` | 409 | 이 제품에 이미 후기를 씀 → 수정으로 안내 | |
 | `STORE_NOT_FOUND` | 404 | 없는 매장 번호 | |
 | `LINK_NOT_FOUND` | 404 | 클릭 기록: 매장에 그 링크(매장 페이지·지도·전화)가 없거나 없는 판매처 링크 | |
+| `ROUTE_NOT_FOUND` | 404 | 없는 루트 또는 남의 루트 | |
+| `ROUTE_PRODUCTS_UNAVAILABLE` | 422 | 살 수 없는 제품이 있음 (꼭 사기 제품, 또는 있으면 사기만 골랐는데 전부) | `products: [{product_id, name, reason, opens_at?}]` (`opens_at`은 `NOT_OPEN_YET`일 때만) |
+| `ROUTE_TOO_MANY_STORES` | 422 | 꼭 사기 제품을 5곳 안에서 다 살 수 없음 | `required_stores`, `max_stores`, `products: [{product_id, name}]` |
+| `ROUTE_NO_OPEN_ORDER` | 422 | 영업시간 안에 다 도는 순서가 없음 | |
+| `ROUTE_DAILY_LIMIT_REACHED` | 429 | 하루 무료 횟수(만들기 10번·새로고침 20번)를 다 씀 | `kind`, `limit`, `resets_at` |

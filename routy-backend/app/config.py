@@ -23,6 +23,13 @@ if EMAIL_BACKEND not in ("smtp", "console"):
 GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS")
 GMAIL_PASSWORD = os.getenv("GMAIL_PASSWORD")
 
+# 로그: 수준(DEBUG/INFO/WARNING/ERROR)과 파일 위치(비우면 화면에만)
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip().upper()
+LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+if LOG_LEVEL not in LOG_LEVELS:
+    raise RuntimeError(f"LOG_LEVEL은 {', '.join(LOG_LEVELS)} 중 하나여야 합니다 (지금 값: {LOG_LEVEL})")
+LOG_FILE = os.getenv("LOG_FILE") or None
+
 # DB 위치와 프론트엔드 주소(CORS)
 DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{(BASE_DIR / 'routy.db').as_posix()}"
 
@@ -106,9 +113,19 @@ WALKING_CACHE_MAX_ITEMS = 20000
 STORE_WALK_CACHE_HOURS = 23      # 매장↔매장 구간 결과를 DB에 두는 시간 (TMAP 약관: 24시간 넘게 쓰지 않기)
 
 # 쇼핑 루트: 매장 조합은 추정 도보 거리로 고르고(API 0건), 정해진 순서만 실제 도보 경로로 확인한다
-ROUTE_MAX_STORES = 5              # 매장 최대 5곳 → 구간 최대 6개 (현재 위치 → 매장 5곳 → 도착지)
+ROUTE_MAX_STORES = 5              # 매장 최대 5곳 → 구간 최대 5개 (현재 위치 → 매장 5곳, 도착지는 받지 않음)
 WALKING_DETOUR_FACTOR = 1.3       # 추정 도보 거리 = 직선거리 × 1.3
 WALKING_SPEED_M_PER_MIN = 67      # 추정 도보 시간: 시속 4km
+ROUTE_MAX_PRODUCTS = 10           # 루트 한 번에 고를 수 있는 제품 수
+ROUTE_DWELL_MINUTES = 20          # 매장 1곳에 머무는 시간 (들어간 시각부터)
+ROUTE_MAX_WAIT_MINUTES = 30       # 도착했는데 아직 안 열었으면 이 시간 안에 여는 경우만 기다린다
+ROUTE_MAX_RADIUS_M = 3000         # 현재 위치에서 직선 3km 안의 매장만 후보
+ROUTE_CANDIDATES_PER_PRODUCT = 3  # 제품마다 가까운 매장 3곳만 후보로 남긴다
+ROUTE_MAX_CANDIDATES = 12         # 후보 매장은 합쳐서 최대 12곳 (조합 1,585개 × 순서 최대 120개)
+ROUTE_MAX_DEPARTURE_HOURS = 72    # 출발 시각은 지금부터 72시간 안 (여행 중 일정용)
+ROUTE_MAX_SAVED = 10              # 사용자당 최근 루트 10개만 보관
+ROUTE_FREE_DAILY_CREATES = 10     # 하루 무료: 루트 만들기 (계정·서울 날짜 기준, DB에 센다)
+ROUTE_FREE_DAILY_REFRESHES = 20   # 하루 무료: 출발 전 새로고침
 
 # 도보 계산 제한 (목록 요청 1번 = 1번). 넘으면 에러 없이 직선거리만 준다
 WALKING_IP_RATE_LIMIT = (30, 10 * 60)              # 비로그인: IP당

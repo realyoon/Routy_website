@@ -1,8 +1,6 @@
-# 도보 거리·시간 조회. 지금은 TMAP 보행자 경로 API를 쓴다. 다른 API로 바꾸려면 request_route만 바꾸면 된다.
-# 키는 서버 .env(WALKING_API_KEY)에만 둔다. 현재 위치는 약 50m 단위로 반올림해서 API에 보내고,
-# 반올림한 좌표만 서버 메모리 캐시에 잠깐(20분) 둔다. DB·로그에는 남기지 않는다.
-# 키가 없거나, 호출이 실패하거나(429 포함, 잠시 멈춤), 하루 사용량을 넘으면 None을 돌려주고 화면은 직선거리(추정)를 쓴다.
-# TMAP 약관: API로 얻은 데이터는 24시간 넘게 쓰지 않는다 (현재 위치 결과 20분, 매장↔매장 구간 23시간).
+# 도보 거리·시간 조회 (TMAP 보행자 API, 바꾸려면 request_route만 수정)
+# 현재 위치는 약 50m로 반올림해 보내고 메모리에 20분만 둔다. 실패·한도 초과면 None → 직선거리
+# TMAP 약관: 얻은 데이터는 24시간 넘게 쓰지 않는다
 
 import json
 import logging
@@ -10,6 +8,7 @@ import math
 import threading
 import time
 import urllib.error
+from datetime import datetime, timezone
 import urllib.request
 from collections import OrderedDict
 from collections.abc import Callable
@@ -92,10 +91,8 @@ def request_route(start: tuple[float, float], end: tuple[float, float]) -> Walki
         raise WalkingUnavailable(type(error).__name__) from None
 
 
-# 하루 호출 수(서울 날짜 기준)는 DB(walking_daily_usage)에 센다. 서버를 다시 켜도, 서버를 여러 개 띄워도 한 숫자다
-# 몫 나누기 (WALKING_DAILY_LIMIT=900이면): 루트 300, 목록 600 (그중 비로그인은 70%인 420까지)
-# 루트는 자기 몫을 다 쓰면 목록 몫을 빌려 쓴다. 목록은 루트 몫을 쓰지 못한다
-# 실패 후 쉬는 시간(pause)은 서버마다 메모리에 둔다
+# 하루 호출 수는 DB에 센다 (900이면 루트 300, 목록 600 중 비로그인 420)
+# 루트는 목록 몫을 빌릴 수 있고, 목록은 루트 몫을 못 쓴다
 class Usage:
     def __init__(self, daily_limit: int):
         self.daily_limit = daily_limit
@@ -202,9 +199,10 @@ def rounded_origin(origin: tuple[float, float]) -> tuple[float, float]:
 
 
 # (반올림한 현재 위치, 매장 좌표) → 도보 결과. 서버 메모리에만 WALKING_CACHE_SECONDS 동안 둔다
+# 받은 시각(UTC)도 같이 둔다: 쇼핑 루트가 TMAP 값의 기간 제한(23시간)을 그 시각부터 센다
 class RouteCache:
     def __init__(self):
-        self._items: OrderedDict[tuple, tuple[float, WalkingRoute]] = OrderedDict()
+        self._items: OrderedDict[tuple, tuple[float, WalkingRoute, datetime]] = OrderedDict()
         self._lock = threading.Lock()
 
     def reset(self) -> None:
@@ -212,14 +210,19 @@ class RouteCache:
             self._items.clear()
 
     def get(self, key: tuple) -> WalkingRoute | None:
+        item = self.get_timed(key)
+        return item[0] if item else None
+
+    # (도보 결과, 받은 시각). 없거나 지났으면 None
+    def get_timed(self, key: tuple) -> tuple[WalkingRoute, datetime] | None:
         with self._lock:
             item = self._items.get(key)
-            return item[1] if item and item[0] > time.monotonic() else None
+            return (item[1], item[2]) if item and item[0] > time.monotonic() else None
 
     def put(self, key: tuple, route: WalkingRoute) -> None:
         with self._lock:
             now = time.monotonic()
-            self._items[key] = (now + WALKING_CACHE_SECONDS, route)
+            self._items[key] = (now + WALKING_CACHE_SECONDS, route, datetime.now(timezone.utc))
             self._items.move_to_end(key)
             while self._items and (
                 len(self._items) > WALKING_CACHE_MAX_ITEMS or next(iter(self._items.values()))[0] <= now
@@ -258,9 +261,7 @@ def call_many(pairs: list[tuple[tuple, tuple]], take: Callable[[], bool]) -> lis
         return list(pool.map(lambda pair: route_or_none(pair[0], pair[1], take), pairs))
 
 
-# 매장 목록: 현재 위치에서 각 매장까지의 도보 경로 (못 구하면 None). 앞에서부터 WALKING_MAX_PER_REQUEST개만 본다
-# 캐시에 있으면 API를 부르지 않는다. 캐시에 없는 매장이 있을 때만 allow()로 요청 제한을 1번 센다
-# member: 로그인 사용자 요청이면 True (목록 몫 중 남겨 둔 30%까지 쓸 수 있음)
+# 매장 목록용: 현재 위치 → 각 매장 도보 경로 (못 구하면 None). member면 회원용 30%까지 쓸 수 있음
 def walking_routes(
     origin: tuple[float, float],
     destinations: list[tuple[float, float]],

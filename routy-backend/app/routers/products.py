@@ -1,6 +1,5 @@
-# 제품·후기 API (조회는 로그인 없이도 가능, 로그인하면 내 '피하고 싶은 성분'과 민감도가 반영됨)
-# 제품: 목록(검색·필터·정렬) / 상세(성분 표시)
-# 후기: 제품별 목록(필터) / 작성(노트에서 '구매함' 이상만) / 수정·삭제(본인만)
+# 제품·후기 API: 조회는 비로그인도 가능, 로그인하면 피하고 싶은 성분·민감도 반영
+# 후기 작성은 노트에서 '구매함' 이상만, 수정·삭제는 본인만
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
@@ -39,7 +38,7 @@ from app.product_schemas import (
     ReviewUpdateRequest,
 )
 from app.rate_limit import REVIEW_WRITE_LIMITS
-from app.schemas import AgeGroup, Country, Language, MessageResponse, SkinType
+from app.schemas import AgeGroup, Country, DbId, Language, MessageResponse, SkinType, page_query
 from app.security import get_current_user, get_optional_user
 
 router = APIRouter(tags=["products"])
@@ -77,9 +76,7 @@ def _summary(product: Product, lang: str, stats: dict, avoided: list[str]) -> di
     }
 
 
-# 제품 목록
-# - exclude_avoided=true(기본): 피하고 싶은 성분이 든 제품과 전성분 미확인 제품을 뺀다
-# - exclude_avoided=false: 빼지 않고 contains_avoided로 경고만 표시
+# 제품 목록. exclude_avoided=true(기본)면 피하고 싶은 성분·전성분 미확인 제품을 빼고, false면 경고만
 @router.get("/products", response_model=ProductListResponse)
 def list_products(
     q: str | None = Query(None, max_length=50, description="브랜드·제품명 검색"),
@@ -90,7 +87,7 @@ def list_products(
     exclude_avoided: bool = True,
     lang: Language | None = None,
     sort: ProductSort = ProductSort.RECOMMENDED,
-    page: int = Query(1, ge=1),
+    page: int = page_query(),
     size: int = Query(20, ge=1, le=50),
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
@@ -103,9 +100,11 @@ def list_products(
     if category is not None:
         query = query.where(Product.category == category.value)
     if q and q.strip():
-        pattern = f"%{q.strip()}%"
+        # 검색어의 %, _ 는 와일드카드가 아니라 글자 그대로 찾는다
+        escaped = q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         query = query.where(
-            or_(*(column.ilike(pattern) for column in (
+            or_(*(column.ilike(pattern, escape="\\") for column in (
                 Product.brand, Product.name_ko, Product.name_en,
                 Product.name_ja, Product.name_zh_cn, Product.name_zh_tw,
             )))
@@ -213,7 +212,7 @@ def list_reviews(
     age_group: AgeGroup | None = None,
     rating: int | None = Query(None, ge=1, le=5),
     sort: ReviewSort = ReviewSort.NEWEST,
-    page: int = Query(1, ge=1),
+    page: int = page_query(),
     size: int = Query(20, ge=1, le=50),
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),
@@ -300,7 +299,7 @@ def _my_review_or_404(db: Session, review_id: int, user: User) -> Review:
 # 후기 수정 (보낸 항목만 바뀜) / 삭제: 본인 후기만
 @router.patch("/reviews/{review_id}", response_model=ReviewResponse, dependencies=REVIEW_WRITE_LIMITS)
 def update_review(
-    review_id: int,
+    review_id: DbId,
     body: ReviewUpdateRequest,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -314,7 +313,7 @@ def update_review(
 
 
 @router.delete("/reviews/{review_id}", response_model=MessageResponse)
-def delete_review(review_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_review(review_id: DbId, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     review = _my_review_or_404(db, review_id, user)
     db.delete(review)
     db.commit()

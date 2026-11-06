@@ -1,6 +1,5 @@
-# 매장 엑셀 양식(Routy_매장데이터셋_양식.xlsx)을 만든다. 열을 바꾸면 이 파일을 고치고 다시 실행한다.
-# 실행 (routy-backend 폴더에서): python scripts/make_store_template.py [저장할 경로]
-# 규칙: 1행 = 열 이름(영문, 가져오기에 쓰임), 2행 = 설명, 3행 = 작성 예시, 4행부터 노란 칸에 입력.
+# 매장 엑셀 양식을 만든다. 열을 바꾸면 이 파일을 고치고 다시 실행
+# 실행: python scripts/make_store_template.py [저장할 경로]
 
 import sys
 from pathlib import Path

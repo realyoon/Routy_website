@@ -6,8 +6,10 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from app.config import DATABASE_URL
 
 # SQLite: 여러 요청이 동시에 쓸 때 'database is locked'로 바로 실패하지 않고 최대 15초 기다린다
+# hide_parameters: DB 오류 메시지에 넣은 값(이메일·아이디·메모 등)을 빼고 SQL 구조만 남긴다 (오류 로그에 개인정보가 남지 않게)
 engine = create_engine(
     DATABASE_URL,
+    hide_parameters=True,
     connect_args={"check_same_thread": False, "timeout": 15} if DATABASE_URL.startswith("sqlite") else {},
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

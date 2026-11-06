@@ -1,11 +1,11 @@
-# 요청/응답 형식: 프론트가 보내는 값을 검사하고, 돌려줄 값의 모양을 정한다.
-# 언어·나이대·피부타입 코드와 비밀번호 규칙은 프론트(routy-web)와 맞춰 둔 값이다.
-# 국가/지역과 언어는 따로 받는다 (예: 대만 거주 + 일본어 화면). 대만·홍콩은 "지역"으로 표기한다.
+# 요청/응답 형식. 언어·나이대·피부타입 코드는 프론트와 맞춘 값
+# 국가/지역과 언어는 따로 받는다 (예: 대만 거주 + 일본어)
 
 import re
 from enum import Enum
 from typing import Annotated
 
+from fastapi import Path, Query
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -18,6 +18,17 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+
+
+# 주소의 번호(후기·루트 id)와 페이지 번호 범위. DB 정수 범위(2^63-1)를 넘는 값이 들어오면 SQLite 오류로 500이 되므로 422로 막는다
+# 페이지는 DB에서 OFFSET (page-1)×size로 건너뛰는 곳이 있어 같은 문제가 생긴다
+MAX_DB_ID = 2**63 - 1
+MAX_PAGE = 10_000
+DbId = Annotated[int, Path(ge=1, le=MAX_DB_ID)]
+
+
+def page_query():
+    return Query(1, ge=1, le=MAX_PAGE)
 
 
 # 선택지 값

@@ -9,13 +9,12 @@ import sys
 import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from openpyxl import load_workbook
 from sqlalchemy import delete, inspect, select
 
-from conftest import bearer
+from conftest import BRAND_DOMAIN, CARRIES, STORES, _import, _store, bearer
 from app import rate_limit, route_walks, walking
 from app.access_log import HideCoordinates
 from app.database import SessionLocal, engine
@@ -28,74 +27,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import make_store_template  # noqa: E402
 from import_products import read_sheet  # noqa: E402
 
-BRAND_DOMAIN = "cicabrand.co.kr"
-WEEK = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-
-
-def _store(store_id, name, lat, lng, hours, **fields):
-    hours = hours if isinstance(hours, dict) else dict.fromkeys(WEEK, hours)
-    return {
-        "store_id": store_id, "name_ko": name, "store_type": "hnb", "area": "myeongdong",
-        "address_ko": "서울 중구 명동길 1", "latitude": lat, "longitude": lng,
-        **{f"hours_{day}": value for day, value in hours.items()},
-        "source": "매장 방문", "verified_at": "2026-10-30", **fields,
-    }
-
-
-STORES = [
-    # 명동 H&B: 월~토 10-22시, 일요일 휴무, 링크·전화·외국인 지원 있음
-    _store("S0001", "명동 H&B", 37.5636, 126.9850, {**dict.fromkeys(WEEK[:6], "10:00-22:00"), "sun": "휴무"},
-           name_ja="明洞H&B", address_en="1 Myeongdong-gil, Seoul", phone="02-000-0001",
-           store_page_url="https://www.oliveyoung.co.kr/store/main/main.do",
-           map_url="https://map.naver.com/p/entry/place/1", tax_refund="Y", languages_supported="ja|zh-CN"),
-    # 명동 브랜드 매장 (S0001에서 약 300m): 월~토 10시-다음날 2시, 일요일 휴무
-    _store("S0002", "명동 브랜드", 37.5609, 126.9860, {**dict.fromkeys(WEEK[:6], "10:00-02:00"), "sun": "휴무"},
-           store_type="brand", chain="시카브랜드", map_url="https://maps.app.goo.gl/abc"),
-    # 성수 H&B (약 6.6km): 24시간, 링크 없음
-    _store("S0003", "성수 H&B", 37.5445, 127.0560, "00:00-24:00", area="seongsu"),
-]
-CARRIES = [
-    {"store_id": "S0001", "product_id": "P0001", "verified_at": "2026-10-29", "source": "매장 방문"},
-    {"store_id": "S0003", "product_id": "P0001", "verified_at": "2026-10-28", "source": "매장 문의"},
-    {"store_id": "S0002", "product_id": "P0002", "verified_at": "2026-10-27", "source": "브랜드 공식몰 매장 안내"},
-]
-LINKS = [
-    {"product_id": "P0001", "seller": "oliveyoung", "verified_at": "2026-10-30",
-     "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A1"},
-    {"product_id": "P0001", "seller": "brand_official", "verified_at": "2026-10-30",
-     "url": f"https://shop.{BRAND_DOMAIN}/products/1"},
-]
-
-
-def _import(stores=(), carries=(), links=(), extra_domains=(BRAND_DOMAIN,)):
-    with SessionLocal() as db:
-        return import_stores(
-            db, list(enumerate(stores, 4)), list(enumerate(carries, 4)), list(enumerate(links, 4)), extra_domains
-        )
-
-
-@pytest.fixture
-def stores(catalog):
-    return _import(STORES, CARRIES, LINKS)
-
-
-# 서울 시각 고정: set_now(2026, 11, 2, 12) → 2026-11-02(월) 12:00
-@pytest.fixture
-def set_now(monkeypatch):
-    def _set(*args):
-        moment = datetime(*args, tzinfo=SEOUL)
-        monkeypatch.setattr(stores_router, "now_seoul", lambda: moment)
-
-    _set(2026, 11, 2, 12)
-    return _set
-
-
 def _ids(response):
     assert response.status_code == 200, response.json()
     return [item["id"] for item in response.json()["items"]]
 
 
-# ---------- 가져오기
+# 가져오기
 def test_import_report(stores):
     assert (stores["stores"], stores["store_products"], stores["links"]) == (3, 3, 2)
     assert stores["errors"] == []
@@ -204,7 +141,7 @@ def test_active_must_be_y_or_n(catalog):
     assert "매장취급제품 4행" in report["errors"][1] and "active는 Y 또는 N" in report["errors"][1]
 
 
-# ---------- 링크 도메인 검사
+# 링크 도메인 검사
 @pytest.mark.parametrize("url, allowed", [
     ("https://oliveyoung.co.kr/store", True),
     ("https://www.oliveyoung.co.kr/store/goods?no=1", True),           # 하위 도메인
@@ -228,7 +165,7 @@ def test_link_domain_rules(url, allowed):
     assert is_allowed_link(url, (BRAND_DOMAIN,)) is allowed
 
 
-# ---------- 매장 목록
+# 매장 목록
 def test_list_without_coordinates_and_area_filter(client, stores, set_now):
     assert _ids(client.get("/stores")) == ["S0001", "S0002", "S0003"]
     assert _ids(client.get("/stores", params={"area": "seongsu"})) == ["S0003"]
@@ -256,24 +193,8 @@ def test_location_params_must_be_valid(client, stores, params):
     assert response.json()["code"] == "VALIDATION_ERROR"
 
 
-# ---------- 도보 거리 (실제 길찾기 API 대신 가짜 응답)
+# 도보 거리 (실제 길찾기 API 대신 가짜 응답)
 NEAR_BRAND_STORE = {"lat": 37.5601, "lng": 126.9862}
-
-
-# fake_walking.calls: 호출된 (출발, 도착) 목록, fake_walking.error에 예외를 넣으면 그 예외를 낸다
-@pytest.fixture
-def fake_walking(monkeypatch):
-    fake = SimpleNamespace(calls=[], error=None)
-
-    def _fake(start, end):
-        fake.calls.append((start, end))
-        if fake.error:
-            raise fake.error
-        return walking.WalkingRoute(distance_m=999, minutes=12)
-
-    monkeypatch.setattr(walking, "API_KEY", "test-key")
-    monkeypatch.setattr(walking, "request_route", _fake)
-    return fake
 
 
 def _distances(response):
@@ -392,7 +313,7 @@ def test_walked_stores_sorted_by_walking_minutes(client, stores, fake_walking, m
     assert _ids(client.get("/stores", params=_near(2))) == ["S0002", "S0001"]
 
 
-# ---------- 같은 자리에서 다시 부르지 않기 (캐시)
+# 같은 자리에서 다시 부르지 않기 (캐시)
 def test_same_place_uses_cache(client, stores, fake_walking, monkeypatch):
     monkeypatch.setattr(rate_limit, "WALKING_IP_RATE_LIMIT", (1, 600))
     assert _distances(client.get("/stores", params=NEAR_BRAND_STORE)) == [("walking", 999, 12)] * 2
@@ -411,7 +332,7 @@ def test_cache_expires(client, stores, fake_walking, monkeypatch):
     assert len(fake_walking.calls) == 4
 
 
-# ---------- 도보 계산 제한: 넘어도 에러 없이 직선거리
+# 도보 계산 제한: 넘어도 에러 없이 직선거리
 @pytest.mark.parametrize("limit_name", ["WALKING_IP_RATE_LIMIT", "WALKING_IP_DAILY_RATE_LIMIT"])
 def test_walking_limited_per_ip_without_error(client, stores, fake_walking, monkeypatch, use_ip, limit_name):
     monkeypatch.setattr(rate_limit, limit_name, (2, 600))
@@ -452,7 +373,7 @@ def test_last_30_percent_is_kept_for_logged_in_users(client, stores, fake_walkin
     assert len(fake_walking.calls) == 9
 
 
-# ---------- 하루 몫 나누기: 루트는 목록 몫을 빌려 쓰고, 목록은 루트 몫을 못 쓴다
+# 하루 몫 나누기: 루트는 목록 몫을 빌려 쓰고, 목록은 루트 몫을 못 쓴다
 def test_route_borrows_list_share_but_list_cannot_use_route_share(monkeypatch):
     monkeypatch.setattr(walking.usage, "daily_limit", 3)       # 루트 1, 목록 2 (비로그인 1)
     assert (walking.usage.route_limit, walking.usage.list_limit) == (1, 2)
@@ -496,7 +417,7 @@ def test_startup_log_tells_whether_key_is_used(monkeypatch, caplog):
     assert "real-key" not in caplog.text
 
 
-# ---------- 쇼핑 루트용 도보 거리
+# 쇼핑 루트용 도보 거리
 def _confirm(store_ids, end=None):
     with SessionLocal() as db:
         return route_walks.confirm_route(db, (37.5601, 126.9862), [db.get(Store, i) for i in store_ids], end)
@@ -765,7 +686,7 @@ def test_store_summary_fields(client, stores, set_now):
     assert client.get("/stores", params={"lang": "ko"}).json()["items"][0]["address"] == "서울 중구 명동길 1"
 
 
-# ---------- 매장 상세
+# 매장 상세
 def test_store_detail(client, stores, set_now):
     set_now(2026, 11, 1, 12)                # 일요일
     body = client.get("/stores/S0001").json()
@@ -798,7 +719,7 @@ def test_store_detail_shows_my_note_products_carried_here(client, stores, signup
     assert client.get("/stores/S0003", headers=headers).json()["my_note_products"][0]["product_id"] == "P0001"
 
 
-# ---------- 제품별 취급 매장
+# 제품별 취급 매장
 def test_product_stores(client, stores, set_now):
     body = client.get("/products/P0001/stores").json()
     assert body["notice"] == "STOCK_NOT_GUARANTEED"
@@ -823,7 +744,7 @@ def test_product_stores_unknown_product(client, stores):
     assert client.get("/stores", params={"product_id": "P9999"}).json()["code"] == "PRODUCT_NOT_FOUND"
 
 
-# ---------- 판매처 링크
+# 판매처 링크
 def test_product_links(client, stores):
     links = client.get("/products/P0001/links").json()
     assert [link["seller"] for link in links] == ["brand_official", "oliveyoung"]
@@ -832,7 +753,7 @@ def test_product_links(client, stores):
     assert client.get("/products/P0002/links").json() == []
 
 
-# ---------- 링크 클릭 기록
+# 링크 클릭 기록
 def _clicks():
     with SessionLocal() as db:
         return list(db.scalars(select(LinkClick).order_by(LinkClick.id)))
@@ -891,7 +812,7 @@ def test_link_clicks_remain_after_account_deletion(client, stores, signup, login
     assert [(click.link_type, click.language) for click in _clicks()] == [("phone", "ja")]
 
 
-# ---------- 위치 좌표는 접속 기록에 남지 않음
+# 위치 좌표는 접속 기록에 남지 않음
 def test_access_log_hides_coordinates():
     record = logging.LogRecord(
         "uvicorn.access", logging.INFO, __file__, 0, '%s - "%s %s HTTP/%s" %d',
@@ -903,7 +824,7 @@ def test_access_log_hides_coordinates():
     assert "lat=***&lng=***&radius_m=500" in message
 
 
-# ---------- 엑셀 양식
+# 엑셀 양식
 def test_template_columns_and_example_rows_match_importer(stores, tmp_path):
     path = make_store_template.build_template(tmp_path / "양식.xlsx")
     workbook = load_workbook(path, data_only=True)
@@ -922,7 +843,7 @@ def test_template_columns_and_example_rows_match_importer(stores, tmp_path):
     assert {"store_type", "area", "seller", "extra_link_domain"} <= set(next(workbook["코드표"].values))
 
 
-# ---------- 표현 원칙: 재고를 보장하는 듯한 표현을 쓰지 않는다
+# 표현 원칙: 재고를 보장하는 듯한 표현을 쓰지 않는다
 def test_no_stock_guarantee_wording():
     root = Path(__file__).resolve().parent.parent
     files = [root / "README.md", *(root / "app").rglob("*.py"), *(root / "scripts").glob("*.py")]

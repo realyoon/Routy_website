@@ -1,6 +1,5 @@
-# 매장 데이터 가져오기: 엑셀(매장·매장취급제품·판매처링크 시트)에서 읽은 줄을 검사해 DB에 넣는다 (같은 id면 덮어씀).
-# 지우는 기능은 없다. 폐점·취급 중단은 active 칸을 N으로 바꿔 다시 가져온다.
-# 엑셀 파일 읽기는 scripts/import_stores.py가 하고, 여기서는 dict 목록만 다룬다.
+# 매장 엑셀 가져오기 (dict 목록 검사 → DB, 같은 id는 덮어씀)
+# 지우지 않는다. 폐점·취급 중단은 active를 N으로 바꿔 다시 가져온다
 
 import re
 from datetime import date

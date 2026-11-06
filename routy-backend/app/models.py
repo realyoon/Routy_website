@@ -1,6 +1,4 @@
-# DB 테이블 정의: 회원(users), 이메일 인증 기록(email_verifications),
-# 제품(products)·성분사전(ingredients), 노트(notes), 후기(reviews),
-# 매장(stores)·매장 취급 제품(store_products)·판매처 링크(product_links)·링크 클릭 기록(link_clicks).
+# DB 테이블 정의: 회원·인증, 제품·성분, 노트·후기, 매장·취급·링크, 쇼핑 루트
 
 from datetime import date, datetime, timezone
 from enum import Enum
@@ -238,9 +236,8 @@ class WalkingDailyUsage(Base):
     blocked: Mapped[bool] = mapped_column(default=False)
 
 
-# 매장↔매장 도보 거리 캐시 (사용자와 상관없는 값). 루트를 확인할 때 필요한 구간만 부르고 여기에 둔다 (app/route_walks.py)
-# TMAP 약관(24시간 넘게 쓰지 않기) 때문에 computed_at부터 23시간이 지나면 쓰지 않고 지운다
-# 한 쌍에 한 줄, from_store_id < to_store_id. 계산할 때의 두 매장 좌표를 같이 둬서 매장이 옮기면 다시 부른다
+# 매장↔매장 도보 거리 캐시 (한 쌍에 한 줄, from_store_id < to_store_id)
+# TMAP 약관 때문에 23시간 지나면 지운다. 매장 좌표가 바뀌면 다시 부른다
 class StoreWalk(Base):
     __tablename__ = "store_walks"
     __table_args__ = (UniqueConstraint("from_store_id", "to_store_id", name="uq_store_walk"),)
@@ -280,3 +277,29 @@ class LinkClick(Base):
     language: Mapped[str | None] = mapped_column(String(10))
     country: Mapped[str | None] = mapped_column(String(10))
     clicked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+# 쇼핑 루트. 현재 위치 좌표는 저장하지 않는다
+# product_plan: [{product_id, priority, store_id}], skipped: [{product_id, priority, reason}]
+# legs의 est_*는 계속 두고, TMAP 값(walk_*·confirmed_at)은 23시간 뒤 null로 지운다
+class Route(Base):
+    __tablename__ = "routes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    departure_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    stop_store_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
+    product_plan: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    skipped: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    legs: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+# 쇼핑 루트 하루 사용 횟수 (계정 + 서울 날짜). 서버를 다시 켜도 남도록 DB에 센다 (app/route_quota.py)
+class RouteDailyUsage(Base):
+    __tablename__ = "route_daily_usage"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    creates: Mapped[int] = mapped_column(default=0)
+    refreshes: Mapped[int] = mapped_column(default=0)

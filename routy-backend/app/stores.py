@@ -17,7 +17,7 @@ def now_seoul() -> datetime:
     return datetime.now(SEOUL)
 
 
-# ---------- 영업시간
+# 영업시간
 HOURS_PATTERN = re.compile(r"(\d{1,2}):(\d{2})\s*[-~]\s*(\d{1,2}):(\d{2})")
 
 
@@ -66,15 +66,13 @@ def today_hours(opening_hours: dict, now: datetime) -> str | None:
     return opening_hours.get(WEEKDAYS[now.astimezone(SEOUL).weekday()])
 
 
-# ---------- 오래된 정보
+# 오래된 정보
 # 직접 확인한 날(verified_at)로부터 STALE_AFTER_DAYS일이 지나면 "확인한 지 오래됨"
 def is_stale(verified_at: date, now: datetime) -> bool:
     return (now.astimezone(SEOUL).date() - verified_at).days > STALE_AFTER_DAYS
 
 
-# ---------- 전화번호
-# 국내 번호를 외국 유심 폰에서 걸 수 있는 국제 형식으로: "02-000-0001" → "+82-2-000-0001"
-# 이미 +로 시작하면 그대로. 15xx·16xx·18xx 전국대표번호는 해외에서 걸 수 없어 None
+# 전화번호: 국제 형식으로 ("02-000-0001" → "+82-2-000-0001"). 15xx 등 대표번호는 해외에서 안 돼서 None
 def international_phone(phone: str | None) -> str | None:
     if not phone:
         return None
@@ -86,7 +84,7 @@ def international_phone(phone: str | None) -> str | None:
     return "+82-" + phone[1:].lstrip("-")
 
 
-# ---------- 거리 (m, 지구를 구로 보고 계산)
+# 거리 (m, 지구를 구로 보고 계산)
 def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     d_phi, d_lambda = math.radians(lat2 - lat1), math.radians(lng2 - lng1)
@@ -94,7 +92,7 @@ def distance_m(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
     return round(2 * 6_371_000 * math.asin(math.sqrt(a)))
 
 
-# ---------- 외부 링크 검사
+# 외부 링크 검사
 DOMAIN_PATTERN = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 
 

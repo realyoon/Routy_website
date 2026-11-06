@@ -1,6 +1,5 @@
-# 매장 API (조회는 로그인 없이도 가능): 매장 목록·상세, 제품별 취급 매장, 판매처 상품 페이지 링크, 외부 링크 클릭 기록
-# 재고 수량·상태는 다루지 않는다. "취급 매장"과 "판매처에서 재고 확인" 링크만 준다.
-# 사용자가 보낸 현재 위치 좌표는 거리 계산(직선·도보)에만 쓰고 저장하지 않는다.
+# 매장 API: 목록·상세, 제품별 취급 매장, 판매처 링크, 링크 클릭 기록 (조회는 비로그인도 가능)
+# 재고는 다루지 않는다. 현재 위치 좌표는 거리 계산에만 쓰고 저장하지 않는다
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,7 +15,7 @@ from app.database import get_db
 from app.errors import AppError, ErrorCode
 from app.models import LinkClick, Note, NoteStatus, Product, ProductLink, Store, StoreProduct, User
 from app.rate_limit import LINK_CLICK_LIMITS, allow_walking
-from app.schemas import Language
+from app.schemas import Language, page_query
 from app.security import get_optional_user
 from app.store_schemas import (
     STOCK_NOT_GUARANTEED,
@@ -58,7 +57,7 @@ def store_filters(
     lng: float | None = Query(None, ge=-180, le=180, description="현재 위치 경도 (저장하지 않음)"),
     radius_m: int | None = Query(None, description="반경 500/1000/3000m (lat·lng와 함께, 기본 1000)"),
     lang: Language | None = None,
-    page: int = Query(1, ge=1),
+    page: int = page_query(),
     size: int = Query(20, ge=1, le=50),
 ) -> StoreFilters:
     if (lat is None) != (lng is None):
@@ -107,10 +106,8 @@ def _store_summary(store: Store, lang: str, now: datetime, distance: int | None 
     }
 
 
-# 조건에 맞는 매장을 찾는다. 좌표가 있으면 반경 안만 가까운 순(직선거리), 없으면 매장 번호 순
-# 도보 값을 구한 매장끼리는 도보 시간 순으로 다시 놓는다 (이 페이지 안에서만)
-# 좌표가 있으면 이 페이지 매장에 도보 거리·시간을 붙이고, 못 구하면 distance_source=straight
-# product_id를 주면 그 제품 취급 매장만, 각 매장에 취급 확인일(carry_verified_at)을 붙인다
+# 조건에 맞는 매장 찾기: 좌표가 있으면 반경 안 가까운 순 + 도보 거리, 없으면 매장 번호 순
+# product_id를 주면 그 제품 취급 매장만 (carry_verified_at 포함)
 def _search_stores(
     request: Request, db: Session, user: User | None, filters: StoreFilters, product_id: str | None = None
 ) -> dict:

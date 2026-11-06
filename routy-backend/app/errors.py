@@ -1,11 +1,16 @@
 # 에러 처리: 모든 에러를 {code, message} 형식으로 프론트에 돌려준다.
+# 예상 못 한 예외(버그)도 CatchUnhandledErrors가 잡아 INTERNAL_ERROR(500)로 바꾸고 로그를 남긴다.
 
+import logging
 from enum import Enum
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+logger = logging.getLogger("routy.errors")
 
 
 # 에러 코드 목록 (프론트는 이 code 값을 보고 화면 처리를 나눈다)
@@ -44,6 +49,12 @@ class ErrorCode(str, Enum):
     REVIEW_ALREADY_EXISTS = "REVIEW_ALREADY_EXISTS"
     STORE_NOT_FOUND = "STORE_NOT_FOUND"
     LINK_NOT_FOUND = "LINK_NOT_FOUND"
+    ROUTE_NOT_FOUND = "ROUTE_NOT_FOUND"
+    ROUTE_PRODUCTS_UNAVAILABLE = "ROUTE_PRODUCTS_UNAVAILABLE"
+    ROUTE_TOO_MANY_STORES = "ROUTE_TOO_MANY_STORES"
+    ROUTE_NO_OPEN_ORDER = "ROUTE_NO_OPEN_ORDER"
+    ROUTE_DAILY_LIMIT_REACHED = "ROUTE_DAILY_LIMIT_REACHED"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
 # 에러 코드별 HTTP 상태 번호와 기본 안내 문구
@@ -85,6 +96,12 @@ ERRORS: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.REVIEW_ALREADY_EXISTS: (409, "이미 이 제품에 후기를 작성했습니다. 기존 후기를 수정해주세요"),
     ErrorCode.STORE_NOT_FOUND: (404, "매장을 찾을 수 없습니다"),
     ErrorCode.LINK_NOT_FOUND: (404, "링크를 찾을 수 없습니다"),
+    ErrorCode.ROUTE_NOT_FOUND: (404, "루트를 찾을 수 없습니다"),
+    ErrorCode.ROUTE_PRODUCTS_UNAVAILABLE: (422, "살 수 없는 제품이 있습니다. 이 제품을 빼고 다시 찾아주세요"),
+    ErrorCode.ROUTE_TOO_MANY_STORES: (422, "매장 5곳 안에서 꼭 사기 제품을 모두 살 수 없습니다"),
+    ErrorCode.ROUTE_NO_OPEN_ORDER: (422, "영업시간 안에 모든 매장을 돌 수 있는 순서가 없습니다"),
+    ErrorCode.ROUTE_DAILY_LIMIT_REACHED: (429, "오늘 쓸 수 있는 루트 횟수를 모두 썼습니다"),
+    ErrorCode.INTERNAL_ERROR: (500, "서버에 문제가 생겼습니다. 잠시 후 다시 시도해주세요"),
 }
 
 
@@ -148,3 +165,32 @@ def register_error_handlers(app: FastAPI) -> None:
             status_code,
             {"code": ErrorCode.VALIDATION_ERROR.value, "message": message, "errors": errors},
         )
+
+
+# 예상 못 한 예외를 INTERNAL_ERROR(500)로 바꾼다. 로그엔 방식·경로만 (쿼리에 좌표가 있을 수 있음)
+# main.py에서 CORS보다 먼저 등록해야 500에도 CORS 헤더가 붙는다
+class CatchUnhandledErrors:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_tracking(message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_tracking)
+        except Exception:
+            logger.exception("처리 중 오류: %s %s", scope.get("method"), scope.get("path"))
+            if started:         # 응답을 이미 보내기 시작했으면 바꿀 수 없다
+                raise
+            status_code, message = ERRORS[ErrorCode.INTERNAL_ERROR]
+            response = _json_error(status_code, {"code": ErrorCode.INTERNAL_ERROR.value, "message": message})
+            await response(scope, receive, send)

@@ -165,5 +165,15 @@ def send_email(recipient_email: str, subject: str, body: str) -> bool:
             server.send_message(message)
         return True
     except Exception as error:
-        logger.exception("이메일 발송 실패 (%s): %s", recipient_email, error)
+        # 받는 사람 주소는 가리고, 오류 메시지(주소가 들어갈 수 있음) 대신 오류 종류만 남긴다
+        logger.error("이메일 발송 실패 (%s): %s", mask_email(recipient_email), type(error).__name__)
         return False
+
+
+# 서버가 켜질 때: console 방식이면 인증 코드가 서버 로그에 찍히므로 눈에 띄게 경고한다 (운영 .env 실수 방지)
+def log_startup() -> None:
+    if EMAIL_BACKEND == "console":
+        logger.warning(
+            "EMAIL_BACKEND=console: 메일을 보내지 않고 인증 코드를 서버 화면에 찍습니다. "
+            "운영 서버라면 반드시 smtp로 바꾸세요"
+        )

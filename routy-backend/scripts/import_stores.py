@@ -1,6 +1,5 @@
-# 매장 엑셀(Routy_매장데이터셋_양식.xlsx)을 DB에 넣는다. 같은 id는 덮어쓴다. 제품 엑셀을 먼저 가져와야 한다.
-# 실행 (routy-backend 폴더에서): python scripts/import_stores.py 엑셀파일.xlsx
-# 엑셀 규칙: 1행 = 열 이름(영문), 2행 = 설명, 3행 = 작성 예시(건너뜀). '코드표'의 extra_link_domain 열 = 추가 허용 도메인.
+# 매장 엑셀을 DB에 넣는다 (같은 id는 덮어씀, 제품 엑셀을 먼저 가져올 것)
+# 실행: python scripts/import_stores.py 엑셀파일.xlsx
 
 import sys
 from pathlib import Path
