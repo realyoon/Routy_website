@@ -1,11 +1,11 @@
-# 요청/응답 형식: 프론트가 보내는 값을 검사하고, 돌려줄 값의 모양을 정한다.
-# 언어·나이대·피부타입 코드와 비밀번호 규칙은 프론트(routy-web)와 맞춰 둔 값이다.
-# 국적은 받지 않고 사용자가 고른 언어만 저장한다.
+# 요청/응답 형식. 언어·나이대·피부타입 코드는 프론트와 맞춘 값
+# 국가/지역과 언어는 따로 받는다 (예: 대만 거주 + 일본어)
 
 import re
 from enum import Enum
 from typing import Annotated
 
+from fastapi import Path, Query
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -14,8 +14,21 @@ from pydantic import (
     EmailStr,
     Field,
     StringConstraints,
+    ValidationInfo,
+    field_validator,
     model_validator,
 )
+
+
+# 주소의 번호(후기·루트 id)와 페이지 번호 범위. DB 정수 범위(2^63-1)를 넘는 값이 들어오면 SQLite 오류로 500이 되므로 422로 막는다
+# 페이지는 DB에서 OFFSET (page-1)×size로 건너뛰는 곳이 있어 같은 문제가 생긴다
+MAX_DB_ID = 2**63 - 1
+MAX_PAGE = 10_000
+DbId = Annotated[int, Path(ge=1, le=MAX_DB_ID)]
+
+
+def page_query():
+    return Query(1, ge=1, le=MAX_PAGE)
 
 
 # 선택지 값
@@ -26,6 +39,17 @@ class Language(str, Enum):
     ZH_CN = "zh-CN"
     ZH_TW = "zh-TW"
     EN = "en"
+
+
+# 국가/지역 (ISO 국가코드). 화면 라벨은 "국가/지역"으로 쓴다
+class Country(str, Enum):
+    JP = "JP"
+    CN = "CN"
+    TW = "TW"
+    HK = "HK"
+    KR = "KR"
+    US = "US"
+    OTHER = "OTHER"
 
 
 class AgeGroup(str, Enum):
@@ -62,6 +86,14 @@ def _check_username_rule(value: str) -> str:
     return value
 
 
+COMMON_PASSWORDS = {
+    "password1!", "password123!", "p@ssw0rd", "p@ssw0rd1", "p@ssw0rd!",
+    "qwer1234!", "qwerty123!", "qwerty1!", "1q2w3e4r!", "1q2w3e4r5t!", "q1w2e3r4!",
+    "1234qwer!", "asdf1234!", "zxcv1234!", "admin1234!", "admin123!",
+    "iloveyou1!", "a1234567!", "abc12345!", "qwe123!@#",
+}
+
+
 def _check_password_rule(value: str) -> str:
     if not re.fullmatch(r"[\x21-\x7E]+", value):
         raise ValueError("비밀번호는 영문, 숫자, 특수문자만 사용할 수 있습니다")
@@ -71,6 +103,8 @@ def _check_password_rule(value: str) -> str:
         and re.search(r"[!-/:-@\[-`{-~]", value)
     ):
         raise ValueError("비밀번호는 영문, 숫자, 특수문자를 각각 1자 이상 포함해야 합니다")
+    if value.lower() in COMMON_PASSWORDS:
+        raise ValueError("너무 흔한 비밀번호예요. 다른 비밀번호를 입력해주세요")
     return value
 
 
@@ -136,12 +170,21 @@ class SignupRequest(BaseModel):
     username: Username
     email: Email
     password: NewPassword
+    country: Country
     language: Language
     age_group: AgeGroup
     skin_type: SkinType | None = None
     sensitivity: Sensitivity = Sensitivity.NONE
     avoided_ingredients: AvoidedIngredients = []
     agreements: SignupAgreements
+
+    @field_validator("password")
+    @classmethod
+    def password_without_username(cls, value: str, info: ValidationInfo) -> str:
+        username = info.data.get("username")
+        if username and username in value.lower():
+            raise ValueError("비밀번호에 아이디를 넣을 수 없습니다")
+        return value
 
 
 # 내 정보: 조회·동의 변경·탈퇴·수정
@@ -151,6 +194,7 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: str
+    country: str
     language: str
     age_group: str
     skin_type: str | None = None
@@ -173,6 +217,7 @@ class DeleteAccountRequest(BaseModel):
 
 
 class UserUpdateRequest(BaseModel):
+    country: Country | None = None
     language: Language | None = None
     age_group: AgeGroup | None = None
     skin_type: SkinType | None = None
@@ -181,7 +226,7 @@ class UserUpdateRequest(BaseModel):
 
     @model_validator(mode="after")
     def required_fields_not_null(self):
-        for name in ("language", "age_group", "sensitivity", "avoided_ingredients"):
+        for name in ("country", "language", "age_group", "sensitivity", "avoided_ingredients"):
             if name in self.model_fields_set and getattr(self, name) is None:
                 raise ValueError(f"{name}은(는) 비울 수 없습니다")
         return self
@@ -195,6 +240,17 @@ class LoginRequest(BaseModel):
 
 
 class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+
+
+class SignupResponse(TokenResponse):
+    user: UserResponse
+
+
+# 이메일 변경 응답: 바뀐 내 정보 + 새 로그인 토큰 (다른 기기는 로그아웃됨)
+class EmailChangeResponse(UserResponse):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
@@ -224,3 +280,14 @@ class PasswordResetConfirmRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: PasswordInput
     new_password: NewPassword
+
+
+class EmailChangeSendCodeRequest(BaseModel):
+    new_email: Email
+    lang: Language = Language.KO
+
+
+class EmailChangeConfirmRequest(BaseModel):
+    new_email: Email
+    code: VerificationCode
+    password: PasswordInput

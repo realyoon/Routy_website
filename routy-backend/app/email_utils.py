@@ -60,6 +60,60 @@ TEMPLATES = {
             "If you didn't request this, you can ignore this email.",
         ),
     },
+    "email_change_code": {
+        "ko": (
+            "[Routy] 이메일 변경 인증 코드",
+            "이메일 변경 인증 코드: {code}\n\n이 코드는 {minutes}분 후 만료됩니다.\n"
+            "본인이 요청하지 않았다면 이 메일을 무시해주세요.",
+        ),
+        "ja": (
+            "[Routy] メールアドレス変更の認証コード",
+            "メールアドレス変更の認証コード: {code}\n\nこのコードは{minutes}分後に無効になります。\n"
+            "お心当たりがない場合は、このメールを無視してください。",
+        ),
+        "zh-CN": (
+            "[Routy] 更改邮箱验证码",
+            "更改邮箱验证码：{code}\n\n此验证码将在{minutes}分钟后失效。\n"
+            "如果这不是您本人的操作，请忽略此邮件。",
+        ),
+        "zh-TW": (
+            "[Routy] 變更電子郵件驗證碼",
+            "變更電子郵件驗證碼：{code}\n\n此驗證碼將在{minutes}分鐘後失效。\n"
+            "如果這不是您本人的操作，請忽略此郵件。",
+        ),
+        "en": (
+            "[Routy] Email change code",
+            "Your email change code: {code}\n\nThis code expires in {minutes} minutes.\n"
+            "If you didn't request this, you can ignore this email.",
+        ),
+    },
+    "email_changed_notice": {
+        "ko": (
+            "[Routy] 계정 이메일이 변경되었습니다",
+            "회원님의 Routy 계정 이메일이 {new_email}(으)로 변경되었습니다.\n\n"
+            "본인이 변경하지 않았다면 즉시 비밀번호를 바꾸고 Routy 팀에 알려주세요.",
+        ),
+        "ja": (
+            "[Routy] アカウントのメールアドレスが変更されました",
+            "Routyアカウントのメールアドレスが{new_email}に変更されました。\n\n"
+            "お心当たりがない場合は、すぐにパスワードを変更し、Routyチームにお知らせください。",
+        ),
+        "zh-CN": (
+            "[Routy] 账号邮箱已更改",
+            "您的Routy账号邮箱已更改为{new_email}。\n\n"
+            "如果这不是您本人的操作，请立即修改密码并联系Routy团队。",
+        ),
+        "zh-TW": (
+            "[Routy] 帳號電子郵件已變更",
+            "您的Routy帳號電子郵件已變更為{new_email}。\n\n"
+            "如果這不是您本人的操作，請立即變更密碼並聯絡Routy團隊。",
+        ),
+        "en": (
+            "[Routy] Your account email was changed",
+            "The email for your Routy account was changed to {new_email}.\n\n"
+            "If you didn't do this, change your password right away and contact the Routy team.",
+        ),
+    },
     "find_username": {
         "ko": ("[Routy] 아이디 안내", "회원님의 아이디: {username}"),
         "ja": ("[Routy] IDのご案内", "お客様のID: {username}"),
@@ -68,6 +122,13 @@ TEMPLATES = {
         "en": ("[Routy] Your username", "Your username: {username}"),
     },
 }
+
+
+# 알림 메일에 새 이메일을 그대로 보여주지 않게 가린다 (abcd@gmail.com → ab**@gmail.com)
+def mask_email(email: str) -> str:
+    local, _, domain = email.partition("@")
+    visible = local[:2] if len(local) > 2 else local[:1]
+    return f"{visible}{'*' * max(len(local) - len(visible), 1)}@{domain}"
 
 
 # 용도와 언어에 맞는 제목·본문 만들기 (없는 언어면 한국어)
@@ -104,5 +165,15 @@ def send_email(recipient_email: str, subject: str, body: str) -> bool:
             server.send_message(message)
         return True
     except Exception as error:
-        logger.exception("이메일 발송 실패 (%s): %s", recipient_email, error)
+        # 받는 사람 주소는 가리고, 오류 메시지(주소가 들어갈 수 있음) 대신 오류 종류만 남긴다
+        logger.error("이메일 발송 실패 (%s): %s", mask_email(recipient_email), type(error).__name__)
         return False
+
+
+# 서버가 켜질 때: console 방식이면 인증 코드가 서버 로그에 찍히므로 눈에 띄게 경고한다 (운영 .env 실수 방지)
+def log_startup() -> None:
+    if EMAIL_BACKEND == "console":
+        logger.warning(
+            "EMAIL_BACKEND=console: 메일을 보내지 않고 인증 코드를 서버 화면에 찍습니다. "
+            "운영 서버라면 반드시 smtp로 바꾸세요"
+        )

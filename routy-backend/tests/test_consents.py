@@ -10,6 +10,7 @@ def _verified_signup_body(client, outbox, email="user1@gmail.com", **fields):
         "username": "routy01",
         "email": email,
         "password": DEFAULT_PASSWORD,
+        "country": "JP",
         "language": "ja",
         "age_group": "20s",
         **fields,
@@ -51,7 +52,7 @@ def test_signup_without_sensitive_info_does_not_need_that_agreement(client, outb
     response = client.post("/signup", json=body)
 
     assert response.status_code == 200
-    assert response.json()["sensitive_info_agreed"] is False
+    assert response.json()["user"]["sensitive_info_agreed"] is False
 
 
 def test_signup_records_agreements(signup):

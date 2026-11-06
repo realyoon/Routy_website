@@ -13,12 +13,17 @@ from app.config import (
     CHECK_USERNAME_RATE_LIMIT,
     EMAIL_DAILY_RATE_LIMIT,
     EMAIL_RATE_LIMIT,
+    LINK_CLICK_RATE_LIMIT,
     LOGIN_FAILURE_WINDOW_MINUTES,
     LOGIN_RATE_LIMIT,
+    REVIEW_WRITE_RATE_LIMIT,
     MAX_LOGIN_FAILURES_PER_IP,
     MAX_PASSWORD_CHECK_FAILURES,
     PASSWORD_CHECK_WINDOW_MINUTES,
     VERIFY_RATE_LIMIT,
+    WALKING_IP_DAILY_RATE_LIMIT,
+    WALKING_IP_RATE_LIMIT,
+    WALKING_USER_DAILY_RATE_LIMIT,
 )
 from app.errors import AppError, ErrorCode
 
@@ -112,6 +117,25 @@ EMAIL_SEND_LIMITS = [
 ]
 VERIFY_LIMITS = [rate_limit("verify", *VERIFY_RATE_LIMIT)]
 LOGIN_LIMITS = [rate_limit("login", *LOGIN_RATE_LIMIT)]
+REVIEW_WRITE_LIMITS = [rate_limit("review-write", *REVIEW_WRITE_RATE_LIMIT)]
+LINK_CLICK_LIMITS = [rate_limit("link-click", *LINK_CLICK_RATE_LIMIT)]
+
+
+# 도보 계산 허용 여부 (매장 목록 자체는 막지 않는다). 비로그인은 IP당, 로그인은 계정당 횟수를 센다
+# 허용할 때만 1번으로 센다. 넘으면 False → 직선거리만 준다
+def allow_walking(request: Request, user_id: int | None) -> bool:
+    if user_id is not None:
+        rules = [(("walking-user", user_id), *WALKING_USER_DAILY_RATE_LIMIT)]
+    else:
+        ip = client_ip(request)
+        rules = [(("walking-ip", ip), *WALKING_IP_RATE_LIMIT), (("walking-ip-daily", ip), *WALKING_IP_DAILY_RATE_LIMIT)]
+    with limiter._lock:
+        if any(limiter.retry_after(key, limit, window) is not None for key, limit, window in rules):
+            return False
+        for key, _, window in rules:
+            limiter.add(key, window)
+    return True
+
 
 # 로그인 실패 제한 (아이디+IP 기준)
 LOGIN_FAILURE_WINDOW_SECONDS = LOGIN_FAILURE_WINDOW_MINUTES * 60
