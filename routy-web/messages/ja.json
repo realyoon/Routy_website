@@ -167,8 +167,18 @@
         "success": "認証成功！",
         "fail": "認証失敗・再送信してもう一度お試しください",
         "expired": "認証失敗（時間切れ）",
-        "required": "メール認証を完了してください"
-      }
+        "required": "メール認証を完了してください",
+        "sending": "送信中…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "このメールアドレスはすでに登録されています",
+          "RATE_LIMITED": "リクエストが多すぎます。しばらくしてから再度お試しください",
+          "EMAIL_SEND_FAILED": "メールを送信できませんでした。しばらくしてから再度お試しください",
+          "network": "サーバーに接続できませんでした。しばらくしてから再度お試しください"
+        }
+      },
+      "requiredNote": "上の項目は必須入力です",
+      "googleNeedOnboarding": "先に「肌タイプ・アレルギー成分を入力」または「スキップ」を選んでください",
+      "googleNotConfigured": "Googleログインはまだ設定されていません"
     },
     "errors": {
       "ageBandRequired": "年代を選択してください",

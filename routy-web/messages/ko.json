@@ -167,8 +167,18 @@
         "success": "인증성공!",
         "fail": "인증 실패 · 재발송 후 다시 시도해주세요",
         "expired": "인증 실패 (시간 초과)",
-        "required": "이메일 인증을 완료해주세요"
-      }
+        "required": "이메일 인증을 완료해주세요",
+        "sending": "발송 중…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "이미 가입된 이메일이에요",
+          "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해주세요",
+          "EMAIL_SEND_FAILED": "메일을 보내지 못했어요. 잠시 후 다시 시도해주세요",
+          "network": "서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요"
+        }
+      },
+      "requiredNote": "위 항목은 필수로 작성해야 하는 칸이에요",
+      "googleNeedOnboarding": "피부타입 및 알레르기 성분 작성하기 또는 건너뛰기를 먼저 선택해주세요",
+      "googleNotConfigured": "Google 로그인 설정이 아직 되어 있지 않아요"
     },
     "errors": {
       "ageBandRequired": "나이대를 선택해주세요",

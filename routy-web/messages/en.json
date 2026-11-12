@@ -167,8 +167,18 @@
         "success": "Verified!",
         "fail": "Verification failed · Resend to try again",
         "expired": "Verification failed (time expired)",
-        "required": "Verify your email first"
-      }
+        "required": "Verify your email first",
+        "sending": "Sending…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "This email is already registered",
+          "RATE_LIMITED": "Too many requests. Please try again later",
+          "EMAIL_SEND_FAILED": "We couldn't send the email. Please try again later",
+          "network": "Couldn't reach the server. Please try again later"
+        }
+      },
+      "requiredNote": "The fields above are required",
+      "googleNeedOnboarding": "Please choose \"Add skin type & allergens\" or \"Skip\" first",
+      "googleNotConfigured": "Google sign-in is not set up yet"
     },
     "errors": {
       "ageBandRequired": "Select your age range",

@@ -31,6 +31,8 @@ import {
 
 const ONBOARDING_ID = 'signup-onboarding';
 const DRAFT_KEY = 'routy.draftSignup';
+// OAuth 클라이언트 ID 는 브라우저에 보여도 되는 공개 값이다(비밀키 아님). .env.local 에 넣는다.
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2';
@@ -147,6 +149,30 @@ export default function SignupPage() {
 
     useEmailVerifyStore.getState().reset();
     router.push('/welcome');
+  };
+
+  /**
+   * Google로 계속하기. 피부타입 작성하기나 건너뛰기를 고르기 전에는 막는다.
+   * 고른 뒤에는 Google 계정 선택 화면으로 보낸다. 돌아올 주소(콜백)는 백엔드 연동 때 만든다.
+   */
+  const onGoogle = () => {
+    const chosen = onboardingMode !== 'IDLE' || skinType !== null;
+    if (!chosen) {
+      showToast(t('googleNeedOnboarding'));
+      return;
+    }
+    if (!GOOGLE_CLIENT_ID) {
+      showToast(t('googleNotConfigured'));
+      return;
+    }
+    const params = new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      redirect_uri: `${window.location.origin}/${locale}/auth/google/callback`,
+      response_type: 'code',
+      scope: 'openid email profile',
+      prompt: 'select_account',
+    });
+    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
   };
 
   return (
@@ -269,6 +295,12 @@ export default function SignupPage() {
             </div>
           </section>
 
+          {/* 필수 칸(아이디~나이대)과 선택 칸(피부타입·알레르기)을 옅은 선으로 나눈다. */}
+          <div className="flex flex-col gap-1.5">
+            <span className="h-px w-full bg-glow-outline/30" aria-hidden="true" />
+            <p className="text-[12.5px] font-medium leading-[18px] text-glow-inkMuted">{t('requiredNote')}</p>
+          </div>
+
           {/* 온보딩 진입. 기본 상태에서 아래 입력란은 보이지 않는다. */}
           <section className="flex flex-col">
             <div className="flex items-stretch gap-2">
@@ -337,7 +369,7 @@ export default function SignupPage() {
             <span className="h-px flex-1 bg-glow-outline" />
           </div>
 
-          <Button variant="outline" fullWidth onClick={() => showToast(tLogin('soonToast'))}>
+          <Button variant="outline" fullWidth onClick={onGoogle}>
             <IconBrandGoogle size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-glow-ink" />
             {tLogin('social.google')}
           </Button>

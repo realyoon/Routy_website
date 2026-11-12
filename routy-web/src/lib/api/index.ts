@@ -36,6 +36,47 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+/* --------------------------------------------------------- 백엔드(FastAPI) */
+
+/** routy-backend 주소. 비우면 개발 PC 기본값. 브라우저에 보여도 되는 공개 URL 이다. */
+const BACKEND_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+
+/** 백엔드 오류 응답 { code, message } 의 code 를 담는다. 네트워크 오류는 'network'. */
+export class BackendError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super(code);
+    this.name = 'BackendError';
+  }
+}
+
+async function backend<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${BACKEND_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new BackendError('network', 0);
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new BackendError(typeof data?.code === 'string' ? data.code : 'UNKNOWN', response.status);
+  }
+  return data as T;
+}
+
+export const authApi = {
+  /** 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN). */
+  sendVerificationEmail(email: string, lang: string): Promise<{ message: string }> {
+    return backend('/send-verification-email', { email, lang });
+  },
+};
+
 /* ------------------------------------------------------------------ 후기 */
 
 export interface ReviewDto {

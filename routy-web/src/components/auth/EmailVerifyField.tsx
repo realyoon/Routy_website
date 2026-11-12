@@ -1,7 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { authApi, BackendError } from '@/lib/api';
 import clsx from 'clsx';
 import Input from '@/components/ui/Input';
 import type { AuthErrorKey } from '@/i18n/types';
@@ -26,6 +27,9 @@ const SECONDARY_BUTTON = clsx(
 
 // 비활성 버튼은 흐리게 하고 클릭을 받지 않는다.
 const DISABLED_BUTTON = 'dimmed disabled:pointer-events-none disabled:cursor-not-allowed';
+
+// 화면에 따로 안내하는 발송 오류. 그 밖의 오류는 EMAIL_SEND_FAILED 문구로 보여 준다.
+const SEND_ERROR_CODES = ['EMAIL_TAKEN', 'RATE_LIMITED', 'EMAIL_SEND_FAILED', 'network'];
 
 interface EmailVerifyFieldProps {
   /** 부모가 가입을 시도했는데 아직 인증 전이면 true. 이메일 칸에 안내를 띄운다. */
@@ -57,6 +61,9 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
 
   const [formatError, setFormatError] = useState<AuthErrorKey | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const locale = useLocale();
 
   const isVerified = status === 'verified';
   // 발송한 적이 있고 인증 전이면 만료 카운트를 위해 시계를 돌린다.
@@ -77,23 +84,36 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
 
   const codeLeft = getRemainingSec(sentAt, now);
   // 재발송 대기 시간은 두지 않는다. 인증 전이면 언제든 다시 보낼 수 있다.
-  const sendDisabled = isVerified;
+  const sendDisabled = isVerified || sending;
 
   const sendLabel = isVerified
     ? t('emailVerify.verified')
-    : status === 'idle'
+    : sending
+      ? t('emailVerify.sending')
+      : status === 'idle'
       ? t('emailVerify.send')
       : t('emailVerify.resend');
 
-  const onSend = () => {
+  const onSend = async () => {
+    if (sending) return;
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
       setFormatError(parsed.error.issues[0].message as AuthErrorKey);
       return;
     }
     setFormatError(null);
-    // 실제 메일은 보내지 않는다. 발송 시각만 남긴다.
-    markSent(Date.now());
+    setSendError(null);
+    setSending(true);
+    try {
+      // 백엔드가 인증 코드를 만들어 메일로 보낸다. 성공하면 발송 시각부터 10분을 센다.
+      await authApi.sendVerificationEmail(email.trim(), locale);
+      markSent(Date.now());
+    } catch (error) {
+      const code = error instanceof BackendError ? error.code : 'network';
+      setSendError(SEND_ERROR_CODES.includes(code) ? code : 'EMAIL_SEND_FAILED');
+    } finally {
+      setSending(false);
+    }
   };
 
   const onConfirm = () => {
@@ -103,7 +123,9 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
 
   const emailError = formatError
     ? tError(formatError)
-    : required && !isVerified
+    : sendError
+      ? t(`emailVerify.sendErrors.${sendError}`)
+      : required && !isVerified
       ? t('emailVerify.required')
       : undefined;
 
@@ -128,6 +150,7 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
         dim={isVerified}
         onChange={(event) => {
           setFormatError(null);
+          setSendError(null);
           setEmail(event.target.value);
         }}
         error={emailError}
