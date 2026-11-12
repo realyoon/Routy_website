@@ -14,6 +14,7 @@ from app.config import (
     VERIFICATION_CODE_EXPIRE_MINUTES,
 )
 from app.consents import ensure_signup_agreements, signup_consent_fields
+from app import google_auth
 from app.database import get_db
 from app.email_utils import build_email, send_email
 from app.errors import AppError, ErrorCode
@@ -32,6 +33,9 @@ from app.schemas import (
     CheckUsernameRequest,
     CheckUsernameResponse,
     FindUsernameRequest,
+    GoogleAuthRequest,
+    GoogleAuthResponse,
+    GoogleSignupRequest,
     LoginRequest,
     MessageResponse,
     SendCodeRequest,
@@ -42,7 +46,15 @@ from app.schemas import (
     VerifyCodeRequest,
     VerifyEmailResponse,
 )
-from app.security import as_utc, create_access_token, hash_password, verify_password
+from app.security import (
+    as_utc,
+    create_access_token,
+    create_google_signup_token,
+    hash_password,
+    read_google_signup_token,
+    unusable_password_hash,
+    verify_password,
+)
 from app.verification import check_code, discard_code, find_verified, issue_code
 
 router = APIRouter(tags=["auth"])
@@ -172,6 +184,63 @@ def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
 
     token, expires_in = create_access_token(user, body.remember_me)
     return {"access_token": token, "token_type": "bearer", "expires_in": expires_in}
+
+
+# Google 로그인: 인가 코드로 Google 확인 이메일을 얻는다.
+# 그 이메일로 가입한 계정이 있으면 바로 로그인, 없으면 가입 마무리에 쓸 가입 토큰(15분)을 준다
+@router.post("/auth/google", response_model=GoogleAuthResponse, dependencies=LOGIN_LIMITS)
+def google_login(body: GoogleAuthRequest, db: Session = Depends(get_db)):
+    email = google_auth.verified_email_from_code(body.code, body.redirect_uri)
+
+    user = get_user_by_email(db, email)
+    if user:
+        now = datetime.now(timezone.utc)
+        if user.locked_until and as_utc(user.locked_until) > now:
+            retry_after = math.ceil((as_utc(user.locked_until) - now).total_seconds())
+            raise AppError(ErrorCode.ACCOUNT_LOCKED, extra={"retry_after": retry_after})
+        token, expires_in = create_access_token(user)
+        return {"status": "login", "access_token": token, "expires_in": expires_in}
+
+    signup_token, _ = create_google_signup_token(email)
+    return {"status": "signup", "email": email, "signup_token": signup_token}
+
+
+# Google 가입 마무리: 이메일은 가입 토큰에서 꺼낸다(Google이 확인함). 비밀번호는 만들지 않는다
+@router.post("/auth/google/signup", response_model=SignupResponse)
+def google_signup(body: GoogleSignupRequest, db: Session = Depends(get_db)):
+    email = read_google_signup_token(body.signup_token)
+
+    if get_user_by_username(db, body.username):
+        raise AppError(ErrorCode.USERNAME_TAKEN)
+    if get_user_by_email(db, email):
+        raise AppError(ErrorCode.EMAIL_TAKEN)
+
+    has_sensitive_info = bool(body.avoided_ingredients) or body.sensitivity != Sensitivity.NONE
+    ensure_signup_agreements(body.agreements, has_sensitive_info)
+
+    new_user = User(
+        username=body.username,
+        email=email,
+        password_hash=unusable_password_hash(),
+        country=body.country.value,
+        language=body.language.value,
+        age_group=body.age_group.value,
+        skin_type=body.skin_type.value if body.skin_type else None,
+        sensitivity=body.sensitivity.value,
+        avoided_ingredients=body.avoided_ingredients,
+        is_email_verified=True,
+        **signup_consent_fields(body.agreements, datetime.now(timezone.utc)),
+    )
+    db.add(new_user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError(ErrorCode.USERNAME_OR_EMAIL_TAKEN)
+
+    db.refresh(new_user)
+    token, expires_in = create_access_token(new_user)
+    return {"user": new_user, "access_token": token, "token_type": "bearer", "expires_in": expires_in}
 
 
 # 아이디 찾기: 가입한 이메일로 아이디를 보내준다

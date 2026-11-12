@@ -173,7 +173,8 @@
           "EMAIL_TAKEN": "이미 가입된 이메일이에요",
           "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해주세요",
           "EMAIL_SEND_FAILED": "메일을 보내지 못했어요. 잠시 후 다시 시도해주세요",
-          "network": "서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요"
+          "network": "서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요",
+          "CODE_RESEND_TOO_SOON": "60초 뒤에 다시 보낼 수 있어요"
         }
       },
       "requiredNote": "위 항목은 필수로 작성해야 하는 칸이에요",
@@ -194,7 +195,50 @@
       "passwordTooShort": "비밀번호는 8자 이상이어야 합니다",
       "userIdRequired": "아이디를 입력해주세요",
       "invalidCredentials": "아이디 또는 비밀번호가 올바르지 않습니다",
-      "passwordRule": "비밀번호 작성 규칙을 확인해주세요"
+      "passwordRule": "비밀번호 작성 규칙을 확인해주세요",
+      "userIdRule": "아이디는 영문 소문자와 숫자로 4~20자여야 해요"
+    },
+    "google": {
+      "loading": "Google 계정을 확인하고 있어요…",
+      "signupTitle": "Google로 가입 마무리",
+      "signupSubtitle": "몇 가지만 채우면 바로 시작할 수 있어요",
+      "emailLabel": "Google 계정 이메일",
+      "userIdPlaceholder": "영문 소문자·숫자 4~20자",
+      "userIdTaken": "이미 사용 중인 아이디예요",
+      "countryPlaceholder": "선택",
+      "agreements": {
+        "legend": "약관 동의",
+        "all": "전체 동의",
+        "terms": "이용약관 동의",
+        "privacy": "개인정보 수집·이용 동의",
+        "ageOver14": "만 14세 이상입니다",
+        "sensitiveInfo": "민감정보(피부 민감도·기피 성분) 수집 동의",
+        "marketing": "이벤트·혜택 알림 받기",
+        "required": "(필수)",
+        "optional": "(선택)"
+      },
+      "consentRequired": "필수 항목에 동의해주세요",
+      "cta": "가입하고 시작하기",
+      "submitting": "가입 중…",
+      "submitErrors": {
+        "network": "서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요",
+        "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해주세요",
+        "unknown": "가입하지 못했어요. 입력한 내용을 확인해주세요"
+      },
+      "errorTitle": "Google 로그인을 마치지 못했어요",
+      "errors": {
+        "denied": "Google 계정 선택을 취소했어요",
+        "state": "로그인 요청이 만료되었거나 올바르지 않아요. 다시 시도해주세요",
+        "GOOGLE_NOT_CONFIGURED": "Google 로그인 설정이 아직 되어 있지 않아요",
+        "GOOGLE_AUTH_FAILED": "Google 계정을 확인하지 못했어요. 다시 시도해주세요",
+        "ACCOUNT_LOCKED": "계정이 잠시 잠겨 있어요. 잠시 후 다시 시도해주세요",
+        "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해주세요",
+        "INVALID_SIGNUP_TOKEN": "가입 가능 시간이 지났어요. Google로 다시 시도해주세요",
+        "EMAIL_TAKEN": "이미 가입된 이메일이에요. Google로 다시 로그인해주세요",
+        "network": "서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요"
+      },
+      "retry": "Google로 다시 시도",
+      "backToLogin": "로그인 화면으로 돌아가기"
     }
   },
   "welcome": {

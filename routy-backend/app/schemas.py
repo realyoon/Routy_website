@@ -3,7 +3,7 @@
 
 import re
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import Path, Query
 from pydantic import (
@@ -185,6 +185,35 @@ class SignupRequest(BaseModel):
         if username and username in value.lower():
             raise ValueError("비밀번호에 아이디를 넣을 수 없습니다")
         return value
+
+
+# Google 로그인: 프론트가 받은 인가 코드와 그때 쓴 돌아올 주소
+class GoogleAuthRequest(BaseModel):
+    code: Annotated[str, StringConstraints(min_length=1, max_length=2048)]
+    redirect_uri: Annotated[str, StringConstraints(min_length=1, max_length=512)]
+
+
+# 이미 가입한 이메일이면 status=login + 로그인 토큰, 처음이면 status=signup + 가입 토큰
+class GoogleAuthResponse(BaseModel):
+    status: Literal["login", "signup"]
+    access_token: str | None = None
+    token_type: str = "bearer"
+    expires_in: int | None = None
+    email: str | None = None
+    signup_token: str | None = None
+
+
+# Google 가입 마무리: 이메일·비밀번호 대신 가입 토큰을 받는다
+class GoogleSignupRequest(BaseModel):
+    signup_token: TokenInput
+    username: Username
+    country: Country
+    language: Language
+    age_group: AgeGroup
+    skin_type: SkinType | None = None
+    sensitivity: Sensitivity = Sensitivity.NONE
+    avoided_ingredients: AvoidedIngredients = []
+    agreements: SignupAgreements
 
 
 # 내 정보: 조회·동의 변경·탈퇴·수정

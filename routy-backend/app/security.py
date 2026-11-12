@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.config import (
     ACCESS_TOKEN_EXPIRE_HOURS,
     BCRYPT_ROUNDS,
+    GOOGLE_SIGNUP_TOKEN_EXPIRE_MINUTES,
     JWT_ALGORITHM,
     PASSWORD_RESET_TOKEN_EXPIRE_MINUTES,
     REMEMBER_ME_EXPIRE_DAYS,
@@ -25,6 +26,7 @@ from app.models import User
 
 ACCESS_TOKEN_TYPE = "access"
 PASSWORD_RESET_TOKEN_TYPE = "password_reset"
+GOOGLE_SIGNUP_TOKEN_TYPE = "google_signup"
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -99,6 +101,25 @@ def read_password_reset_token(token: str) -> int:
     if user_id is None:
         raise AppError(ErrorCode.INVALID_RESET_TOKEN)
     return user_id
+
+
+# Google 가입 토큰: Google이 확인해 준 이메일을 가입 마무리 화면까지 안전하게 넘긴다 (15분)
+def create_google_signup_token(email: str) -> tuple[str, int]:
+    lifetime = timedelta(minutes=GOOGLE_SIGNUP_TOKEN_EXPIRE_MINUTES)
+    return _encode({"email": email, "type": GOOGLE_SIGNUP_TOKEN_TYPE}, lifetime), int(lifetime.total_seconds())
+
+
+def read_google_signup_token(token: str) -> str:
+    payload = _decode(token, GOOGLE_SIGNUP_TOKEN_TYPE)
+    email = payload.get("email") if payload else None
+    if not isinstance(email, str) or not email:
+        raise AppError(ErrorCode.INVALID_SIGNUP_TOKEN)
+    return email
+
+
+# 비밀번호 없이 가입한 계정(Google)에 넣는, 아무도 모르는 비밀번호. 나중에 비밀번호 찾기로 정할 수 있다
+def unusable_password_hash() -> str:
+    return hash_password(secrets.token_urlsafe(32))
 
 
 # 로그인 확인: 요청 헤더의 토큰으로 현재 사용자를 찾는다 (로그인이 필요한 API에서 사용)

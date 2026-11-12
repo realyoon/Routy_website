@@ -17,7 +17,8 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import Select from '@/components/ui/Select';
 import { useRouter } from '@/i18n/navigation';
 import { AGE_BAND_CODES, COUNTRY_CODES } from '@/i18n/types';
-import type { AuthErrorKey } from '@/i18n/types';
+import type { AgeBandCode, AuthErrorKey, CountryCode } from '@/i18n/types';
+import { startGoogleLogin } from '@/lib/auth/google';
 import { getPasswordConfirmState, signupSchema } from '@/lib/validation/auth';
 import type { SignupFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
@@ -31,8 +32,6 @@ import {
 
 const ONBOARDING_ID = 'signup-onboarding';
 const DRAFT_KEY = 'routy.draftSignup';
-// OAuth 클라이언트 ID 는 브라우저에 보여도 되는 공개 값이다(비밀키 아님). .env.local 에 넣는다.
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glow-primary focus-visible:ring-offset-2';
@@ -83,6 +82,7 @@ export default function SignupPage() {
     register,
     control,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -153,7 +153,8 @@ export default function SignupPage() {
 
   /**
    * Google로 계속하기. 피부타입 작성하기나 건너뛰기를 고르기 전에는 막는다.
-   * 고른 뒤에는 Google 계정 선택 화면으로 보낸다. 돌아올 주소(콜백)는 백엔드 연동 때 만든다.
+   * 고른 뒤에는 지금까지 쓴 값(비밀번호·이메일 제외)을 남기고 Google 계정 선택 화면으로 보낸다.
+   * 돌아오면 /auth/google/callback 이 그 값을 가입 마무리 화면에 채워 준다.
    */
   const onGoogle = () => {
     const chosen = onboardingMode !== 'IDLE' || skinType !== null;
@@ -161,18 +162,18 @@ export default function SignupPage() {
       showToast(t('googleNeedOnboarding'));
       return;
     }
-    if (!GOOGLE_CLIENT_ID) {
-      showToast(t('googleNotConfigured'));
-      return;
-    }
-    const params = new URLSearchParams({
-      client_id: GOOGLE_CLIENT_ID,
-      redirect_uri: `${window.location.origin}/${locale}/auth/google/callback`,
-      response_type: 'code',
-      scope: 'openid email profile',
-      prompt: 'select_account',
+    const values = getValues();
+    const started = startGoogleLogin(locale, {
+      userId: values.userId ?? '',
+      // 화면의 선택지에서만 고르므로 코드 값이다. 콜백 화면이 읽을 때 다시 걸러 낸다.
+      countryCode: (values.countryCode ?? '') as CountryCode | '',
+      ageBand: (values.ageBand ?? '') as AgeBandCode | '',
+      skinType,
+      isSensitive,
+      presetAvoided,
+      customAvoided,
     });
-    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    if (!started) showToast(t('googleNotConfigured'));
   };
 
   return (

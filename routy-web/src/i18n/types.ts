@@ -26,6 +26,7 @@ export type AuthErrorKey =
   | 'emailRequired'
   | 'emailInvalid'
   | 'userIdRequired'
+  | 'userIdRule'
   | 'invalidCredentials'
   | 'passwordRequired'
   | 'passwordTooShort'

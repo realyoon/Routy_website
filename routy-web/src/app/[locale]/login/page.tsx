@@ -13,6 +13,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { AuthErrorKey } from '@/i18n/types';
 import { isDemoAccount } from '@/lib/auth/demoAccount';
+import { startGoogleLogin } from '@/lib/auth/google';
 import { loginSchema } from '@/lib/validation/auth';
 import type { LoginFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
@@ -26,6 +27,7 @@ export default function LoginPage() {
   const t = useTranslations('auth.login');
   const tCommon = useTranslations('common');
   const tError = useTranslations('auth.errors');
+  const tSignup = useTranslations('auth.signup');
 
   // 언어를 바꾸면 이 페이지가 다시 마운트되므로 치던 값은 스토어에서 되살린다.
   const setLoginField = useAuthFormStore((s) => s.setLoginField);
@@ -158,7 +160,13 @@ export default function LoginPage() {
             <span className="h-px flex-1 bg-glow-outline" />
           </div>
 
-          <Button variant="outline" fullWidth onClick={() => showToast(t('soonToast'))}>
+          <Button
+            variant="outline"
+            fullWidth
+            onClick={() => {
+              if (!startGoogleLogin(locale)) showToast(tSignup('googleNotConfigured'));
+            }}
+          >
             <IconBrandGoogle size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-glow-ink" />
             {t('social.google')}
           </Button>

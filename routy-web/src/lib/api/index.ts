@@ -76,7 +76,48 @@ export const authApi = {
   sendVerificationEmail(email: string, lang: string): Promise<{ message: string }> {
     return backend('/send-verification-email', { email, lang });
   },
+  /** 메일로 받은 6자리 코드를 확인한다. 틀리면 CODE_MISMATCH, 만료면 CODE_EXPIRED. */
+  verifyEmail(email: string, code: string): Promise<{ verified: boolean; message: string }> {
+    return backend('/verify-email', { email, code });
+  },
+  /** Google 인가 코드로 로그인한다. 처음 쓰는 이메일이면 status 'signup' 과 가입 토큰을 준다. */
+  googleLogin(code: string, redirectUri: string): Promise<GoogleAuthResult> {
+    return backend('/auth/google', { code, redirect_uri: redirectUri });
+  },
+  /** Google 가입 마무리. 이메일은 가입 토큰 안에 있어서 따로 보내지 않는다. */
+  googleSignup(body: GoogleSignupBody): Promise<TokenResult> {
+    return backend('/auth/google/signup', body);
+  },
 };
+
+export interface TokenResult {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+}
+
+export type GoogleAuthResult =
+  | ({ status: 'login' } & TokenResult)
+  | { status: 'signup'; email: string; signup_token: string };
+
+export interface GoogleSignupBody {
+  signup_token: string;
+  username: string;
+  /** 백엔드 국가 코드(대문자): JP·KR·CN·TW·US·OTHER */
+  country: string;
+  language: string;
+  age_group: AgeBandCode;
+  skin_type: SkinTypeCode | null;
+  sensitivity: 'NONE' | 'SOMETIMES' | 'OFTEN';
+  avoided_ingredients: string[];
+  agreements: {
+    terms: boolean;
+    privacy: boolean;
+    age_over_14: boolean;
+    sensitive_info: boolean;
+    marketing: boolean;
+  };
+}
 
 /* ------------------------------------------------------------------ 후기 */
 

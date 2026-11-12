@@ -3,11 +3,9 @@
 import { useTranslations } from 'next-intl';
 import RoutyMark from '@/components/auth/RoutyMark';
 import { Link, useRouter } from '@/i18n/navigation';
+import { clearSession } from '@/lib/auth/session';
 import { useAuthFormStore } from '@/stores/authFormStore';
 import { GLOW_TAP } from './ui/appStyles';
-
-/** 로그인 화면이 로그인 기록을 남기는 sessionStorage 키. login/page.tsx 의 DRAFT_KEY 와 같은 값이다. */
-const LOGIN_DRAFT_KEY = 'routy.draftLogin';
 
 /**
  * 메인 화면(/app) 전용 상단 고정 바. 페이저 바깥에 있어서 화면이 전환돼도 움직이지 않는다.
@@ -21,15 +19,12 @@ export default function MainTopBar() {
   const resetLogin = useAuthFormStore((state) => state.resetLogin);
 
   /**
-   * 서버 세션이 없어서 로그인 상태는 sessionStorage 의 로그인 기록뿐이다. 그걸 지우고 로그인 화면으로 보낸다.
+   * 로그인 상태는 sessionStorage 의 로그인 기록과 토큰뿐이다. 그걸 지우고 로그인 화면으로 보낸다.
    * replace 라서 뒤로가기로 메인에 다시 들어오지 않는다.
    */
   const logout = () => {
-    try {
-      window.sessionStorage.removeItem(LOGIN_DRAFT_KEY);
-    } catch {
-      // 저장소 접근이 막혀도 화면 이동은 계속한다.
-    }
+    // 로그인 기록(routy.draftLogin)과 백엔드 토큰(Google 로그인)을 함께 지운다.
+    clearSession();
     resetLogin();
     router.replace('/login');
   };
@@ -44,7 +39,6 @@ export default function MainTopBar() {
       </Link>
 
       <div className="flex-1" />
-
 
       {/* 마이페이지 화면이 생기기 전까지는 로그아웃 버튼으로 쓴다. */}
       <button

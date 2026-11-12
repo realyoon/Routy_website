@@ -1,11 +1,9 @@
 /**
- * 서버가 없어 클라이언트에서 값만 비교하는 임시 구현. 진짜 인증 아님. 백엔드 연동 시 삭제.
- *
- * demoAccount.ts 와 같은 성격이다. 실제 메일은 보내지 않고, 고정 코드와 시간만 비교한다.
+ * 이메일 인증 칸의 화면용 도우미(남은 시간·코드 다듬기). 코드가 맞는지는 백엔드가 판단한다.
+ * 시간 값은 백엔드 규칙(코드 10분, 재발송 60초)과 맞춘다.
  * 시각(now, sentAt)은 전부 밀리초(Date.now())이고, 테스트에서 고정할 수 있게 항상 인자로 받는다.
  */
 
-export const DEMO_VERIFICATION_CODE = '123456';
 export const CODE_TTL_SEC = 600;
 export const RESEND_COOLDOWN_SEC = 60;
 
@@ -41,15 +39,3 @@ export function sanitizeCode(input: string): string {
   return input.replace(/\D/g, '').slice(0, CODE_LENGTH);
 }
 
-/**
- * 'success' | 'wrong' | 'expired' 를 돌려준다. 만료 판정이 먼저다. sentAt 이 null 이면 'expired'
- * 정확히 600초까지는 유효하고, 600초를 넘으면 expired.
- */
-export function checkDemoCode(
-  code: string,
-  sentAt: number | null,
-  now: number,
-): 'success' | 'wrong' | 'expired' {
-  if (sentAt === null || now - sentAt > CODE_TTL_SEC * 1000) return 'expired';
-  return code === DEMO_VERIFICATION_CODE ? 'success' : 'wrong';
-}

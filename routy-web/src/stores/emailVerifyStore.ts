@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { checkDemoCode, sanitizeCode } from '@/lib/auth/demoVerification';
+import { sanitizeCode } from '@/lib/auth/demoVerification';
 
 /**
- * 회원가입 이메일 인증 상태. 서버가 없어 demoVerification 의 고정 코드로 흉내만 낸다.
+ * 회원가입 이메일 인증 상태. 코드 확인은 백엔드가 하고, 여기에는 그 결과만 남긴다.
  * 언어를 바꾸면 회원가입 페이지가 다시 마운트되므로 인증 진행 상태는 컴포넌트가 아니라 여기에 둔다.
  */
 
@@ -19,7 +19,8 @@ interface EmailVerifyState {
   markSent: (now: number) => void;
   /** 발송한 뒤 입력 중일 때만 받는다. 숫자 6자로 다듬어 저장한다. */
   setCode: (value: string) => void;
-  submitCode: (now: number) => void;
+  /** 백엔드 확인 결과를 반영한다. 발송한 뒤 입력 중(sent)일 때만 받는다. */
+  finishCheck: (result: 'success' | 'wrong' | 'expired') => void;
   expire: () => void;
   reset: () => void;
 }
@@ -42,9 +43,8 @@ export const useEmailVerifyStore = create<EmailVerifyState>((set, get) => ({
     if (get().status !== 'sent') return;
     set({ code: sanitizeCode(value) });
   },
-  submitCode: (now) => {
-    const { code, sentAt } = get();
-    const result = checkDemoCode(code, sentAt, now);
+  finishCheck: (result) => {
+    if (get().status !== 'sent') return;
     // 한 번이라도 틀리면 failed 로 잠긴다. 다시 하려면 재발송(markSent)해야 한다.
     set({ status: result === 'success' ? 'verified' : result === 'wrong' ? 'failed' : 'expired' });
   },
