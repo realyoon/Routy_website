@@ -237,7 +237,14 @@
       "rank": "第{rank}名",
       "stores": "{count}家门店",
       "soldOut": "已售罄",
-      "viewAll": "查看完整排行"
+      "viewAll": "查看完整排行",
+      "title": "现在<mark>最多人买</mark>的韩妆",
+      "demoBadge": "演示排行 • 示例数据",
+      "categoryAll": "全部",
+      "loading": "正在加载排行…",
+      "loadFailed": "无法加载排行。",
+      "retry": "重试",
+      "noReviews": "暂无评价"
     },
     "chat": {
       "title": "Routy 助手",
@@ -309,6 +316,48 @@
     },
     "pager": {
       "viewRanking": "查看热门排行"
+    },
+    "product": {
+      "back": "返回排行",
+      "loading": "正在加载商品信息…",
+      "notFound": "找不到该商品。",
+      "loadFailed": "无法加载商品信息。",
+      "retry": "重试",
+      "info": {
+        "price": "价格",
+        "ranking": "排行",
+        "rankingValue": "{category}第{rank}名",
+        "stock": "库存",
+        "caution": "注意成分",
+        "cautionCount": "含{count}种",
+        "cautionNone": "无"
+      },
+      "tabsLabel": "商品信息标签",
+      "tabs": {
+        "reviews": "评价 {count}",
+        "ingredients": "成分"
+      },
+      "summary": {
+        "label": "评分概览",
+        "count": "{count}条评价",
+        "distribution": "各评分评价数",
+        "score": "{n}分",
+        "scoreCount": "{n}分 {count}条"
+      },
+      "ingredients": {
+        "keyTitle": "主要成分",
+        "cautionTitle": "过敏·需避开的成分",
+        "cautionCount": "含{count}种",
+        "free": "不含",
+        "contains": "含有",
+        "none": "无",
+        "note": "成分信息为根据包装标示整理的演示数据。含有某成分并不保证特定功效。"
+      },
+      "write": "写评价",
+      "written": "评价已发布",
+      "sheet": {
+        "close": "关闭"
+      }
     }
   },
   "start": {

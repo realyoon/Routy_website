@@ -11,8 +11,8 @@ const LOGIN_DRAFT_KEY = 'routy.draftLogin';
 
 /**
  * 메인 화면(/app) 전용 상단 고정 바. 페이저 바깥에 있어서 화면이 전환돼도 움직이지 않는다.
- * 좌측은 로고와 워드마크, 우측은 후기 · 내정보 버튼.
- * 후기 화면은 아직 AppHeader 를 쓴다. 두 헤더가 달라 보이는 건 의도된 것이다.
+ * 좌측은 로고와 워드마크, 우측은 내정보 버튼 하나.
+ * 후기는 상단 바가 아니라 인기 순위에서 제품을 눌러 들어간 제품 화면에서 보고 쓴다.
  */
 export default function MainTopBar() {
   const t = useTranslations('app');
@@ -45,12 +45,6 @@ export default function MainTopBar() {
 
       <div className="flex-1" />
 
-      <Link
-        href="/app/reviews"
-        className={`inline-flex h-[34px] items-center rounded-full border-[1.5px] border-glow-primary bg-glow-surface px-[14px] text-[13.5px] font-bold leading-none text-glow-primary ${GLOW_TAP}`}
-      >
-        {t('tabs.reviews')}
-      </Link>
 
       {/* 마이페이지 화면이 생기기 전까지는 로그아웃 버튼으로 쓴다. */}
       <button

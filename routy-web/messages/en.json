@@ -237,7 +237,14 @@
       "rank": "No. {rank}",
       "stores": "{count} stores",
       "soldOut": "Sold out",
-      "viewAll": "See full ranking"
+      "viewAll": "See full ranking",
+      "title": "K-beauty <mark>everyone's buying</mark> now",
+      "demoBadge": "Demo Ranking • Sample Data",
+      "categoryAll": "All",
+      "loading": "Loading ranking…",
+      "loadFailed": "Couldn't load the ranking.",
+      "retry": "Try again",
+      "noReviews": "No reviews"
     },
     "chat": {
       "title": "Routy assistant",
@@ -309,6 +316,48 @@
     },
     "pager": {
       "viewRanking": "See popular ranking"
+    },
+    "product": {
+      "back": "Back to ranking",
+      "loading": "Loading product…",
+      "notFound": "This product couldn't be found.",
+      "loadFailed": "Couldn't load the product.",
+      "retry": "Try again",
+      "info": {
+        "price": "Price",
+        "ranking": "Ranking",
+        "rankingValue": "#{rank} in {category}",
+        "stock": "Stock",
+        "caution": "Watch-outs",
+        "cautionCount": "{count} included",
+        "cautionNone": "None"
+      },
+      "tabsLabel": "Product info tabs",
+      "tabs": {
+        "reviews": "Reviews {count}",
+        "ingredients": "Ingredients"
+      },
+      "summary": {
+        "label": "Rating summary",
+        "count": "{count} reviews",
+        "distribution": "Reviews by rating",
+        "score": "{n}★",
+        "scoreCount": "{n} stars: {count}"
+      },
+      "ingredients": {
+        "keyTitle": "Key ingredients",
+        "cautionTitle": "Allergens & ingredients to avoid",
+        "cautionCount": "{count} included",
+        "free": "None included",
+        "contains": "Included",
+        "none": "None",
+        "note": "Ingredient info is demo data copied from package labels. Containing an ingredient doesn't guarantee any specific effect."
+      },
+      "write": "Write a review",
+      "written": "Your review was posted",
+      "sheet": {
+        "close": "Close"
+      }
     }
   },
   "start": {

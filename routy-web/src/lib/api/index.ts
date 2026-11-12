@@ -1,4 +1,5 @@
 import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
+import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
 
 /**
  * 서버와 이야기하는 유일한 통로.
@@ -138,6 +139,34 @@ export const reviewApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+  },
+};
+
+/* ------------------------------------------------------------------ 제품 */
+
+export interface ReviewSummaryDto {
+  count: number;
+  average: number;
+  /** 별점별 후기 수. [5점, 4점, 3점, 2점, 1점] */
+  distribution: [number, number, number, number, number];
+}
+
+export interface ProductDto extends RankedProduct {
+  /** 목록이면 목록 안 순위, 상세면 카테고리 안 순위 */
+  rank: number;
+  summary: ReviewSummaryDto;
+}
+
+export const productApi = {
+  /** 인기 순위. category 를 비우면 전체 */
+  list(category?: CategoryKey): Promise<{ items: ProductDto[] }> {
+    const query = category ? `?category=${encodeURIComponent(category)}` : '';
+    return request<{ items: ProductDto[] }>(`/api/products${query}`);
+  },
+
+  /** 없는 제품이면 ApiError(status 404) */
+  get(id: string): Promise<ProductDto> {
+    return request<ProductDto>(`/api/products/${encodeURIComponent(id)}`);
   },
 };
 
