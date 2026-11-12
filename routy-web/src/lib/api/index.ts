@@ -37,12 +37,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/* --------------------------------------------------------- 백엔드(FastAPI) */
+/* ------------------------------------------------------------- 인증 API */
 
-/** routy-backend 주소. 비우면 개발 PC 기본값. 브라우저에 보여도 되는 공개 URL 이다. */
-const BACKEND_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+/**
+ * 메일 인증과 Google 로그인은 지금 이 Next.js 앱의 /api/auth/* 가 처리한다(Vercel 에서 그대로 동작).
+ * FastAPI 백엔드(routy-backend)에도 같은 기능이 있으니, 백엔드를 배포하면 이 주소를 그쪽으로 바꾸면 된다.
+ */
+const AUTH_BASE = '/api/auth';
 
-/** 백엔드 오류 응답 { code, message } 의 code 를 담는다. 네트워크 오류는 'network'. */
+/** 오류 응답 { code } 의 code 를 담는다. 네트워크 오류는 'network'. */
 export class BackendError extends Error {
   constructor(
     readonly code: string,
@@ -56,7 +59,7 @@ export class BackendError extends Error {
 async function backend<T>(path: string, body: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${BACKEND_BASE}${path}`, {
+    response = await fetch(`${AUTH_BASE}${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -72,21 +75,27 @@ async function backend<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const authApi = {
-  /** 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN). */
-  sendVerificationEmail(email: string, lang: string): Promise<{ message: string }> {
-    return backend('/send-verification-email', { email, lang });
+  /**
+   * 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN).
+   * 받은 token 은 확인할 때 같이 보내야 한다(서버에 DB 가 없어서 코드 대신 토큰으로 맞춰 본다).
+   */
+  sendVerificationEmail(email: string, lang: string): Promise<{ token: string; expires_in: number }> {
+    return backend('/email/send', { email, lang });
   },
   /** 메일로 받은 6자리 코드를 확인한다. 틀리면 CODE_MISMATCH, 만료면 CODE_EXPIRED. */
-  verifyEmail(email: string, code: string): Promise<{ verified: boolean; message: string }> {
-    return backend('/verify-email', { email, code });
+  verifyEmail(email: string, code: string, token: string): Promise<{ verified: boolean }> {
+    return backend('/email/verify', { email, code, token });
   },
-  /** Google 인가 코드로 로그인한다. 처음 쓰는 이메일이면 status 'signup' 과 가입 토큰을 준다. */
-  googleLogin(code: string, redirectUri: string): Promise<GoogleAuthResult> {
-    return backend('/auth/google', { code, redirect_uri: redirectUri });
+  /**
+   * Google 인가 코드로 로그인한다.
+   * intent 'signup'(회원가입 화면에서 시작)이면 가입 마무리용 토큰, 'login' 이면 로그인 토큰을 준다.
+   */
+  googleLogin(code: string, redirectUri: string, intent: 'login' | 'signup'): Promise<GoogleAuthResult> {
+    return backend('/google', { code, redirect_uri: redirectUri, intent });
   },
   /** Google 가입 마무리. 이메일은 가입 토큰 안에 있어서 따로 보내지 않는다. */
   googleSignup(body: GoogleSignupBody): Promise<TokenResult> {
-    return backend('/auth/google/signup', body);
+    return backend('/google/signup', body);
   },
 };
 
@@ -97,7 +106,7 @@ export interface TokenResult {
 }
 
 export type GoogleAuthResult =
-  | ({ status: 'login' } & TokenResult)
+  | ({ status: 'login'; email: string } & TokenResult)
   | { status: 'signup'; email: string; signup_token: string };
 
 export interface GoogleSignupBody {

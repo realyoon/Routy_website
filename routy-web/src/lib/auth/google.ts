@@ -129,6 +129,15 @@ export function readGoogleDraft(): GoogleSignupDraft {
   }
 }
 
+/** 회원가입 화면에서 Google 로 넘어갔는지(그때만 초안을 남긴다). 콜백이 로그인/가입을 나누는 데 쓴다. */
+export function hasGoogleDraft(): boolean {
+  try {
+    return window.sessionStorage.getItem(DRAFT_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function clearGoogleDraft(): void {
   try {
     window.sessionStorage.removeItem(DRAFT_KEY);

@@ -18,6 +18,7 @@ import {
   clearGoogleDraft,
   consumeState,
   googleRedirectUri,
+  hasGoogleDraft,
   readGoogleDraft,
   startGoogleLogin,
 } from '@/lib/auth/google';
@@ -64,9 +65,9 @@ type AgreementKey = (typeof AGREEMENT_KEYS)[number];
 /**
  * Google 이 돌려보내는 주소(/{locale}/auth/google/callback).
  *
- * 1) state 를 맞춰 보고 code 를 백엔드(/auth/google)에 넘긴다.
- * 2) 이미 가입한 이메일이면 로그인 토큰을 받아 /app 으로 간다.
- * 3) 처음이면 가입 마무리 폼(아이디·국가·나이대·동의)을 보여 주고 /auth/google/signup 으로 가입한다.
+ * 1) state 를 맞춰 보고 code 를 서버(/api/auth/google)에 넘긴다.
+ * 2) 로그인 화면에서 시작했으면 로그인 토큰을 받아 /app 으로 간다.
+ * 3) 회원가입 화면에서 시작했으면 가입 마무리 폼(아이디·국가·나이대·동의)을 보여 주고 /api/auth/google/signup 으로 가입한다.
  *    회원가입 화면에서 넘어왔다면 그때 쓴 값을 미리 채운다.
  */
 export default function GoogleCallbackPage() {
@@ -98,11 +99,11 @@ export default function GoogleCallbackPage() {
     }
 
     authApi
-      .googleLogin(code, googleRedirectUri(window.location.origin, locale))
+      .googleLogin(code, googleRedirectUri(window.location.origin, locale), hasGoogleDraft() ? 'signup' : 'login')
       .then((result) => {
         if (result.status === 'login') {
           clearGoogleDraft();
-          saveSession(result.access_token, locale, '');
+          saveSession(result.access_token, locale, result.email);
           router.replace('/app');
           return;
         }

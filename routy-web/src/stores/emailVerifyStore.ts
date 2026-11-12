@@ -14,9 +14,11 @@ interface EmailVerifyState {
   /** 마지막 발송 시각(Date.now() 밀리초). 발송 전이면 null */
   sentAt: number | null;
   code: string;
+  /** 발송 때 서버가 준 확인용 토큰. 코드를 확인할 때 같이 보낸다. */
+  token: string;
   /** 인증에 성공했으면 무시한다(잠금). 그 외에는 이메일이 바뀌었으니 진행 상태를 전부 비운다. */
   setEmail: (value: string) => void;
-  markSent: (now: number) => void;
+  markSent: (now: number, token: string) => void;
   /** 발송한 뒤 입력 중일 때만 받는다. 숫자 6자로 다듬어 저장한다. */
   setCode: (value: string) => void;
   /** 백엔드 확인 결과를 반영한다. 발송한 뒤 입력 중(sent)일 때만 받는다. */
@@ -30,15 +32,16 @@ const initial = {
   status: 'idle' as VerifyStatus,
   sentAt: null as number | null,
   code: '',
+  token: '',
 };
 
 export const useEmailVerifyStore = create<EmailVerifyState>((set, get) => ({
   ...initial,
   setEmail: (value) => {
     if (get().status === 'verified') return;
-    set({ email: value, status: 'idle', sentAt: null, code: '' });
+    set({ email: value, status: 'idle', sentAt: null, code: '', token: '' });
   },
-  markSent: (now) => set({ status: 'sent', sentAt: now, code: '' }),
+  markSent: (now, token) => set({ status: 'sent', sentAt: now, code: '', token }),
   setCode: (value) => {
     if (get().status !== 'sent') return;
     set({ code: sanitizeCode(value) });

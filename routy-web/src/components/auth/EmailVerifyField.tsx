@@ -45,7 +45,7 @@ interface EmailVerifyFieldProps {
 }
 
 /**
- * 회원가입 이메일 인증 칸. 코드 발송과 확인은 백엔드(/send-verification-email, /verify-email)가 한다.
+ * 회원가입 이메일 인증 칸. 코드 발송과 확인은 서버(/api/auth/email/send, /api/auth/email/verify)가 한다.
  * 상태는 전부 emailVerifyStore 에 있어서 언어를 바꿔 다시 마운트돼도 이어진다.
  * ref 는 이메일 <input> 에 붙는다(부모가 포커스·스크롤에 쓴다).
  */
@@ -116,8 +116,8 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
     setSending(true);
     try {
       // 백엔드가 인증 코드를 만들어 메일로 보낸다. 성공하면 발송 시각부터 10분을 센다.
-      await authApi.sendVerificationEmail(email.trim(), locale);
-      markSent(Date.now());
+      const { token } = await authApi.sendVerificationEmail(email.trim(), locale);
+      markSent(Date.now(), token);
     } catch (error) {
       const code = error instanceof BackendError ? error.code : 'network';
       setSendError(SEND_ERROR_CODES.includes(code) ? code : 'EMAIL_SEND_FAILED');
@@ -135,7 +135,7 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
     setCheckError(null);
     setChecking(true);
     try {
-      await authApi.verifyEmail(email.trim(), code);
+      await authApi.verifyEmail(email.trim(), code, useEmailVerifyStore.getState().token);
       finishCheck('success');
     } catch (error) {
       const errorCode = error instanceof BackendError ? error.code : 'network';
