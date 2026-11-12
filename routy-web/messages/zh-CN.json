@@ -235,8 +235,6 @@
       "categoryLabel": "分类筛选",
       "listLabel": "热门排行",
       "rank": "第{rank}名",
-      "stores": "{count}家门店",
-      "soldOut": "已售罄",
       "viewAll": "查看完整排行",
       "title": "现在<mark>最多人买</mark>的韩妆",
       "demoBadge": "演示排行 • 示例数据",
@@ -327,7 +325,6 @@
         "price": "价格",
         "ranking": "排行",
         "rankingValue": "{category}第{rank}名",
-        "stock": "库存",
         "caution": "注意成分",
         "cautionCount": "含{count}种",
         "cautionNone": "无"

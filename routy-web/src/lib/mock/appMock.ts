@@ -27,8 +27,6 @@ export interface RankedProduct {
   price: string;
   /** 이름 아래 붙는 짧은 특징 한 줄. 효능을 단정하는 표현은 쓰지 않는다. */
   feature: string;
-  /** 재고가 있는 매장 수. 0 이면 품절로 표시한다. */
-  storeCount: number;
   /** 썸네일이 없어 파스텔 타일로 대신하는 자리. 제품 성격에 맞는 색을 고른다. */
   tone: PastelTone;
   /** 성분 탭에 보여 줄 대표 성분(전성분이 아니라 눈에 띄는 것만) */
@@ -47,7 +45,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '50ml',
     price: '¥1,980',
     feature: '무기자차 · 백탁 적음',
-    storeCount: 12,
     tone: 'blush',
     keyIngredients: ['징크옥사이드', '나이아신아마이드', '병풀추출물'],
     caution: ['fragrance'],
@@ -60,7 +57,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '300ml',
     price: '¥1,540',
     feature: '무향료 · 약산성',
-    storeCount: 8,
     tone: 'mint',
     keyIngredients: ['병풀추출물', '판테놀', '글리세린'],
     caution: [],
@@ -73,7 +69,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '80ml',
     price: '¥2,420',
     feature: '세라마이드 · 저자극 테스트 완료',
-    storeCount: 0,
     tone: 'lilac',
     keyIngredients: ['세라마이드NP', '스쿠알란', '콜레스테롤'],
     caution: ['silicone'],
@@ -86,7 +81,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '19g',
     price: '¥1,760',
     feature: '휴대용 · 끈적임 적음',
-    storeCount: 5,
     tone: 'sand',
     keyIngredients: ['에틸헥실트리아존', '호호바씨오일'],
     caution: ['ethanol'],
@@ -99,7 +93,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '500ml',
     price: '¥1,880',
     feature: '대용량 · 촉촉한 마무리',
-    storeCount: 15,
     tone: 'blush',
     keyIngredients: ['세라마이드NP', '히알루론산', '베타인'],
     caution: ['fragrance', 'paraben'],
@@ -112,7 +105,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '100ml',
     price: '¥2,090',
     feature: '가벼운 젤 · 산뜻한 사용감',
-    storeCount: 9,
     tone: 'mint',
     keyIngredients: ['녹차추출물', '알로에베라잎즙', '판테놀'],
     caution: ['essentialOil'],
@@ -125,7 +117,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '200ml',
     price: '¥1,650',
     feature: '은은한 광채 · 매끈한 결',
-    storeCount: 3,
     tone: 'sand',
     keyIngredients: ['쌀겨추출물', '나이아신아마이드'],
     caution: ['ethanol'],
@@ -138,7 +129,6 @@ export const RANKED_PRODUCTS: RankedProduct[] = [
     volume: '50ml',
     price: '¥2,980',
     feature: '쫀쫀한 텍스처 · 밤 루틴용',
-    storeCount: 6,
     tone: 'lilac',
     keyIngredients: ['펩타이드', '시어버터', '아데노신'],
     caution: ['fragrance'],

@@ -235,8 +235,6 @@
       "categoryLabel": "カテゴリー絞り込み",
       "listLabel": "人気ランキング",
       "rank": "{rank}位",
-      "stores": "{count}店舗",
-      "soldOut": "在庫なし",
       "viewAll": "ランキングをすべて見る",
       "title": "いま<mark>いちばん売れている</mark>Kビューティー",
       "demoBadge": "デモランキング • サンプルデータ",
@@ -327,7 +325,6 @@
         "price": "価格",
         "ranking": "ランキング",
         "rankingValue": "{category} {rank}位",
-        "stock": "在庫",
         "caution": "注意成分",
         "cautionCount": "{count}件含む",
         "cautionNone": "なし"

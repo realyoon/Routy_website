@@ -157,10 +157,6 @@ export default function ProductPage() {
                 <dd className="font-bold">
                   {t('info.rankingValue', { category: tRanking(`categories.${product.category}`), rank: product.rank })}
                 </dd>
-                <dt className="font-medium text-glow-inkMuted">{t('info.stock')}</dt>
-                <dd className={clsx('font-bold', product.storeCount > 0 ? 'text-glow-success' : 'text-glow-danger')}>
-                  {product.storeCount > 0 ? tRanking('stores', { count: product.storeCount }) : tRanking('soldOut')}
-                </dd>
                 <dt className="font-medium text-glow-inkMuted">{t('info.caution')}</dt>
                 <dd className="font-bold">
                   {product.caution.length > 0 ? t('info.cautionCount', { count: product.caution.length }) : t('info.cautionNone')}

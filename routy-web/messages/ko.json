@@ -235,8 +235,6 @@
       "categoryLabel": "카테고리 필터",
       "listLabel": "인기 순위",
       "rank": "{rank}위",
-      "stores": "{count}개 매장",
-      "soldOut": "품절",
       "viewAll": "순위 전체 보기",
       "title": "지금 <mark>가장 많이 사는</mark> K-뷰티",
       "demoBadge": "데모 순위 • 샘플 데이터",
@@ -327,7 +325,6 @@
         "price": "가격",
         "ranking": "랭킹",
         "rankingValue": "{category} {rank}위",
-        "stock": "재고",
         "caution": "주의 성분",
         "cautionCount": "{count}개 포함",
         "cautionNone": "없음"

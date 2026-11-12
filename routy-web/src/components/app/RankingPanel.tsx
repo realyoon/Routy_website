@@ -123,17 +123,6 @@ export default function RankingPanel() {
                     ) : (
                       <span className="text-glow-inkMuted">{t('noReviews')}</span>
                     )}
-                    <span aria-hidden="true" className="px-0.5 text-glow-outlineStrong">
-                      ·
-                    </span>
-                    <span
-                      className={clsx(
-                        'font-bold',
-                        product.storeCount > 0 ? 'text-glow-success' : 'text-glow-danger',
-                      )}
-                    >
-                      {product.storeCount > 0 ? t('stores', { count: product.storeCount }) : t('soldOut')}
-                    </span>
                   </span>
                 </span>
 
