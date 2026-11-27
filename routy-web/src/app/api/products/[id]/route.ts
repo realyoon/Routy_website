@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
-import { categoryRank, findProduct } from '@/lib/mock/appMock';
+import { findRanked } from '@/server/ranking';
 import { summarizeReviews } from '@/server/reviewStore';
 
-/** 제품 상세. 제품 정보(목업) + 카테고리 안 순위 + 별점 요약. */
+/** 제품 상세. 네이버 검색수 순위의 제품 정보 + 카테고리 안 순위 + 별점 요약. */
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = findProduct(id);
-  if (!product) return NextResponse.json({ error: 'not found' }, { status: 404 });
+  const hit = findRanked(id);
+  if (!hit) return NextResponse.json({ error: 'not found' }, { status: 404 });
 
   return NextResponse.json({
-    ...product,
-    rank: categoryRank(product),
-    summary: summarizeReviews(product.id),
+    ...hit.product,
+    rank: hit.rank,
+    summary: summarizeReviews(hit.product.id),
   });
 }

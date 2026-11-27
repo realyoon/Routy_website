@@ -1,0 +1,1421 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-27",
+  "note": "랭킹 계산용 제품·검색 키워드 목록. keywords[0]이 대표 키워드. 원본은 제품_키워드_목록.xlsx",
+  "categories": [
+    {
+      "code": "sunscreen",
+      "name": "선크림"
+    },
+    {
+      "code": "toner",
+      "name": "토너"
+    },
+    {
+      "code": "cream",
+      "name": "크림"
+    }
+  ],
+  "products": [
+    {
+      "id": "vt-pdrn-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "브이티",
+        "en": "VT COSMETICS"
+      },
+      "name": "피디알엔 에어 클라우드 선스크린 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "VT 에어 클라우드 선크림",
+        "브이티 피디알엔 에어 클라우드 선스크린",
+        "브이티 에어 클라우드 선크림",
+        "브이티 PDRN 에어 클라우드 선크림"
+      ],
+      "excludeWords": [
+        "피디알엔 앰플",
+        "선쿠션"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 랭킹명·용량 대조 / API 미검증"
+    },
+    {
+      "id": "goodal-heartleaf-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "구달",
+        "en": "goodal"
+      },
+      "name": "맑은 어성초 진정 수분 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "구달 맑은 어성초 진정 수분 선크림",
+        "구달 어성초 수분 선크림",
+        "구달 어성초 수분 썬크림"
+      ],
+      "excludeWords": [
+        "톤업",
+        "무기자차",
+        "토너",
+        "패드"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "roundlab-birch-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "라운드랩",
+        "en": "ROUND LAB"
+      },
+      "name": "자작나무 수분 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "라운드랩 자작나무 수분 선크림",
+        "라운드랩 자작나무 수분 썬크림"
+      ],
+      "excludeWords": [
+        "선스틱",
+        "톤업",
+        "무기자차"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "torriden-divein-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "토리든",
+        "en": "Torriden"
+      },
+      "name": "다이브인 워터리 모이스처 선크림 (SPF50+/PA++++)",
+      "volume": "60ml",
+      "keywords": [
+        "토리든 다이브인 모이스처 선크림",
+        "토리든 다이브인 워터리 모이스처 선크림",
+        "토리든 워터리 모이스처 선크림"
+      ],
+      "excludeWords": [
+        "무기자차",
+        "세럼",
+        "토너"
+      ],
+      "source": "https://www.ssg.com/item/itemView.ssg?itemId=2097001891902",
+      "memo": "판매처 워터리 모이스처 / 공식몰 모이스처 표기 차이 / 동일 여부 재확인 / API 미검증"
+    },
+    {
+      "id": "aestura-dermauv-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "에스트라",
+        "en": "AESTURA"
+      },
+      "name": "더마UV365 장벽수분 무기자차 선크림 (SPF50+/PA++++)",
+      "volume": "40ml",
+      "keywords": [
+        "에스트라 더마UV365 장벽수분 무기자차 선크림",
+        "에스트라 장벽수분 무기자차 선크림",
+        "에스트라 더마UV365 무기자차 선크림"
+      ],
+      "excludeWords": [
+        "톤업",
+        "유기자차"
+      ],
+      "source": "https://www.aestura.com/web/product/view.do?prdSeq=1107",
+      "memo": "개별 출처 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "shingmul-wp-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "식물나라",
+        "en": "SHINGMULNARA"
+      },
+      "name": "워터프루프 선크림 (SPF50+/PA++++)",
+      "volume": "100ml",
+      "keywords": [
+        "식물나라 워터프루프 선크림",
+        "식물나라 워터프루프 썬크림"
+      ],
+      "excludeWords": [
+        "선스틱",
+        "선젤"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "shingmul-rice-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "식물나라",
+        "en": "SHINGMULNARA"
+      },
+      "name": "뽀얀쌀 생기 톤업 수분 선크림 (SPF50+/PA++++)",
+      "volume": "100ml",
+      "keywords": [
+        "식물나라 뽀얀쌀 생기 톤업 수분 선크림",
+        "식물나라 뽀얀쌀 톤업 선크림"
+      ],
+      "excludeWords": [
+        "선쿠션",
+        "워터프루프"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "athe-mineral-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "아떼",
+        "en": "athe"
+      },
+      "name": "비건 릴리프 무기자차 선크림 (SPF50+/PA++++)",
+      "volume": "70ml",
+      "keywords": [
+        "아떼 무기자차 선크림",
+        "아떼 비건 릴리프 무기자차 선크림",
+        "아떼 비건 릴리프 무기자차"
+      ],
+      "excludeWords": [
+        "선 에센스",
+        "선스틱"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "cellfusionc-laser-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "셀퓨전씨",
+        "en": "Cell Fusion C"
+      },
+      "name": "레이저 UV 썬스크린 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "셀퓨전씨 레이저 UV 썬스크린",
+        "셀퓨전씨 레이저 선크림",
+        "셀퓨전씨 레이저 썬크림"
+      ],
+      "excludeWords": [
+        "토닝",
+        "아쿠아",
+        "선쿠션"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "drg-green-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "닥터지",
+        "en": "Dr.G"
+      },
+      "name": "그린 마일드 업 선 플러스 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "닥터지 그린 마일드 업 선 플러스",
+        "닥터지 그린 마일드 업 선크림",
+        "닥터지 그린 마일드 선크림"
+      ],
+      "excludeWords": [
+        "브라이트닝",
+        "수딩 업",
+        "선스틱"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "hera-peach-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "헤라",
+        "en": "HERA"
+      },
+      "name": "UV 프로텍터 톤업 피치 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "헤라 UV 프로텍터 톤업 피치",
+        "헤라 톤업 피치 선크림",
+        "헤라 피치 톤업 선크림"
+      ],
+      "excludeWords": [
+        "멀티디펜스",
+        "선쿠션"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "dewytree-cool-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "듀이트리",
+        "en": "DEWYTREE"
+      },
+      "name": "어반 쉐이드 쿨 카밍 수분 선 (SPF50+/PA++++)",
+      "volume": "150ml",
+      "keywords": [
+        "듀이트리 어반 쉐이드 쿨 카밍 수분 선",
+        "듀이트리 쿨 카밍 선크림",
+        "듀이트리 쿨 카밍 수분 선",
+        "듀이트리 쿨 카밍 수분 선크림"
+      ],
+      "excludeWords": [
+        "선스틱",
+        "안티폴루션",
+        "판테놀"
+      ],
+      "source": "https://web.glowpick.com/products/172507",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 개별 출처 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "boj-aquafresh-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "조선미녀",
+        "en": "Beauty of Joseon"
+      },
+      "name": "맑은쌀 선크림 아쿠아프레쉬 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "조선미녀 맑은쌀 선크림 아쿠아프레쉬",
+        "조선미녀 아쿠아프레쉬 선크림",
+        "조선미녀 아쿠아프레시 선크림"
+      ],
+      "excludeWords": [
+        "선스틱",
+        "톤업"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "goodal-toneup-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "구달",
+        "en": "goodal"
+      },
+      "name": "맑은 어성초 진정 수분 톤업 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "구달 맑은 어성초 진정 수분 톤업 선크림",
+        "구달 어성초 수분 톤업 선크림",
+        "구달 어성초 핑크 톤업 선크림"
+      ],
+      "excludeWords": [
+        "그린 톤업",
+        "선쿠션"
+      ],
+      "source": "https://www.hwahae.co.kr/goods/61098?goods_tab=goods_info",
+      "memo": "개별 출처 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "drg-brightening-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "닥터지",
+        "en": "Dr.G"
+      },
+      "name": "브라이트닝 업 선 플러스 (SPF50+/PA+++)",
+      "volume": "50ml",
+      "keywords": [
+        "닥터지 브라이트닝 업 선 플러스",
+        "닥터지 브라이트닝 선크림",
+        "닥터지 브라이트닝 업 선크림"
+      ],
+      "excludeWords": [
+        "그린 마일드",
+        "수딩 업"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=9&cate2Id=41",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "dewytree-antipollution-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "듀이트리",
+        "en": "DEWYTREE"
+      },
+      "name": "어반 쉐이드 안티폴루션 선 (SPF50+/PA++++)",
+      "volume": "40ml",
+      "keywords": [
+        "듀이트리 어반 쉐이드 안티폴루션 선",
+        "듀이트리 안티폴루션 선크림",
+        "듀이트리 안티폴루션 썬크림"
+      ],
+      "excludeWords": [
+        "쿨 카밍",
+        "판테놀"
+      ],
+      "source": "https://www.glowpick.com/brands/710?cate1Id=9&monthTerm=24",
+      "memo": "브랜드 랭킹 대조 / API 미검증"
+    },
+    {
+      "id": "beplain-mungbean-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "비플레인",
+        "en": "beplain"
+      },
+      "name": "녹두 쿨링 수분 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "비플레인 녹두 선크림",
+        "비플레인 녹두 쿨링 수분 선크림",
+        "비플레인 녹두 쿨링 선크림"
+      ],
+      "excludeWords": [
+        "클렌징폼",
+        "토너"
+      ],
+      "source": "https://www.glowpick.com/categories/41",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 랭킹명·용량 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "dalba-toneup-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "달바",
+        "en": "d'Alba"
+      },
+      "name": "워터풀 톤업 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "달바 핑크 톤업 선크림",
+        "달바 워터풀 핑크 톤업 선크림"
+      ],
+      "excludeWords": [
+        "퍼플",
+        "그린",
+        "선쿠션"
+      ],
+      "source": "https://www.dalba.co.kr/goods/goods_view.php?goodsNo=1000000094",
+      "memo": "개별 출처 대조 / 키워드 후보 / API 미검증"
+    },
+    {
+      "id": "innisfree-nosebum-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "이니스프리",
+        "en": "innisfree"
+      },
+      "name": "데일리 유브이 톤업 노세범 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "이니스프리 노세범 톤업 선크림",
+        "이니스프리 톤업 노세범 선크림",
+        "이니스프리 데일리 유브이 톤업 노세범 선크림"
+      ],
+      "excludeWords": [
+        "파우더",
+        "팩트",
+        "선스틱"
+      ],
+      "source": "https://www.glowpick.com/categories/41",
+      "memo": "기존 랭킹 출처 유지 / 개별 제품 재확인 필요 / API 미검증"
+    },
+    {
+      "id": "boj-rice-sunscreen",
+      "category": "sunscreen",
+      "brand": {
+        "ko": "조선미녀",
+        "en": "Beauty of Joseon"
+      },
+      "name": "맑은 쌀 선크림 (SPF50+/PA++++)",
+      "volume": "50ml",
+      "keywords": [
+        "조선미녀 맑은 쌀 선크림",
+        "조선미녀 맑은쌀 썬크림"
+      ],
+      "excludeWords": [
+        "아쿠아프레쉬",
+        "아쿠아프레시",
+        "톤업",
+        "선스틱"
+      ],
+      "source": "https://www.glowpick.com/categories/41",
+      "memo": "랭킹 대조 / 아쿠아프레쉬와 검색 중첩 위험 / API 우선 검증"
+    },
+    {
+      "id": "anua-heartleaf-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "아누아",
+        "en": "Anua"
+      },
+      "name": "어성초 77 수딩 토너",
+      "volume": "250ml",
+      "keywords": [
+        "아누아 어성초 토너",
+        "아누아 어성초 77",
+        "아누아 토너",
+        "어성초 77 토너"
+      ],
+      "excludeWords": [
+        "패드"
+      ],
+      "source": "올리브영 토너 랭킹",
+      "memo": "토너 목록 유지 / API 미검증"
+    },
+    {
+      "id": "tonymoly-ceramide-mochi-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "토니모리",
+        "en": "TONYMOLY"
+      },
+      "name": "원더 세라마이드 모찌 토너",
+      "volume": "500ml",
+      "keywords": [
+        "토니모리 모찌 토너",
+        "토니모리 세라마이드 모찌 토너",
+        "토니모리 원더 세라마이드 모찌 토너",
+        "원더 세라마이드 모찌 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "앰플",
+        "마스크",
+        "에멀전",
+        "로션",
+        "수딩",
+        "비건"
+      ],
+      "source": "https://tonymoly.com/products/ceramide-mochi-toner-500ml.do?i_sProductcd=TM20260320000152821",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 500ml 기준(300ml도 판매) / 수딩 토너(비건 라벨)와 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "snature-aqua-oasis-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "에스네이처",
+        "en": "S.NATURE"
+      },
+      "name": "아쿠아 오아시스 토너",
+      "volume": "300ml",
+      "keywords": [
+        "에스네이처 아쿠아 오아시스 토너",
+        "아쿠아 오아시스 토너",
+        "에스네이처 오아시스 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "젤크림",
+        "에센스",
+        "앰플",
+        "마스크",
+        "세럼",
+        "로션"
+      ],
+      "source": "https://www.snature.kr/product/%ED%99%94%EC%9E%A5%EC%86%9C%EC%A6%9D%EC%A0%95%EC%88%98%EB%B6%84%EA%B4%91-%EB%A7%8C%EB%8A%A5%ED%86%A0%EB%84%88%EC%97%90%EC%8A%A4%EB%84%A4%EC%9D%B4%EC%B2%98-%EC%95%84%EC%BF%A0%EC%95%84-%EC%98%A4%EC%95%84%EC%8B%9C%EC%8A%A4-%ED%86%A0%EB%84%88-300ml/79/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준(160ml도 판매) / API 미검증"
+    },
+    {
+      "id": "roundlab-1025-dokdo-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "라운드랩",
+        "en": "Round Lab"
+      },
+      "name": "1025 독도 토너",
+      "volume": "200ml",
+      "keywords": [
+        "독도 토너",
+        "라운드랩 독도 토너",
+        "라운드랩 1025 독도 토너",
+        "1025 독도 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "선크림",
+        "클렌저",
+        "로션",
+        "크림",
+        "앰플",
+        "자작나무",
+        "소나무"
+      ],
+      "source": "https://roundlab.co.kr/product/1025-%EB%8F%85%EB%8F%84-%ED%86%A0%EB%84%88-200ml/22",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 200ml 기준 / 자작나무·소나무 등 다른 라인 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "isntree-ultra-low-molecular-hyaluronic-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "이즈앤트리",
+        "en": "Isntree"
+      },
+      "name": "초저분자 히아루론산 토너",
+      "volume": "300ml",
+      "keywords": [
+        "이즈앤트리 초저분자 히아루론산 토너",
+        "이즈앤트리 초저분자 토너",
+        "이즈앤트리 초저분자 히알루론산 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "앰플",
+        "세럼",
+        "크림",
+        "선크림",
+        "마스크",
+        "플러스"
+      ],
+      "source": "https://isntree.com/product/%ED%99%94%ED%95%B4-1%EB%93%B1-%EC%B4%88%EC%A0%80%EB%B6%84%EC%9E%90-%ED%9E%88%EC%95%84%EB%A3%A8%EB%A1%A0%EC%82%B0-%ED%86%A0%EB%84%88-300ml/56/category/83/display/1/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준 / 별개 제품인 히알루론산 토너(200ml)와 혼입 주의 / 히알루론산·히아루론산 표기 둘 다 검색 / API 미검증"
+    },
+    {
+      "id": "torriden-dive-in-hyaluronic-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "토리든",
+        "en": "Torriden"
+      },
+      "name": "다이브인 저분자 히알루론산 토너",
+      "volume": "300ml",
+      "keywords": [
+        "토리든 다이브인 토너",
+        "토리든 다이브인 저분자 히알루론산 토너",
+        "토리든 다이브인 저분자 토너",
+        "다이브인 저분자 히알루론산 토너"
+      ],
+      "excludeWords": [
+        "인텐시브",
+        "세럼",
+        "패드",
+        "크림",
+        "마스크",
+        "앰플",
+        "선크림",
+        "포맨",
+        "스킨부스터"
+      ],
+      "source": "https://m.torriden.com/goods/goods_view.php?goodsNo=90",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준(500ml도 판매) / 남성용(포 맨)·스킨부스터 라인 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "thelab-oligo-hyaluronic-deep-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "더랩바이블랑두",
+        "en": "The Lab by Blanc Doux"
+      },
+      "name": "올리고 히알루론산 딥 토너",
+      "volume": "500ml",
+      "keywords": [
+        "더랩바이블랑두 올리고 히알루론산 딥 토너",
+        "올리고 히알루론산 딥 토너",
+        "더랩바이블랑두 올리고 토너",
+        "더랩바이블랑두 올리고 히알루론산 토너"
+      ],
+      "excludeWords": [
+        "저분자",
+        "세럼",
+        "패드",
+        "앰플",
+        "크림",
+        "마스크"
+      ],
+      "source": "https://blancdoux.com/product/detail.html?cate_no=91&display_group=1&product_no=171",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 500ml 기준(200·300·400ml도 판매) / 해외몰에 5000 토너 표기의 500ml가 있어 동일 제품 여부 확인 필요 / API 미검증"
+    },
+    {
+      "id": "vgreen-alcohol-free-mucin-essence-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "비그린",
+        "en": "Vegreen"
+      },
+      "name": "무알콜 뮤신 에센스 토너",
+      "volume": "150ml",
+      "keywords": [
+        "비그린 뮤신 토너",
+        "비그린 무알콜 뮤신 에센스 토너",
+        "비그린 무알콜 뮤신 토너",
+        "비그린 뮤신 에센스 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "앰플",
+        "세럼",
+        "클렌징"
+      ],
+      "source": "https://m.vegreen.co.kr/product/%EB%AC%B4%EC%95%8C%EC%BD%9C-%EB%AE%A4%EC%8B%A0-%EC%97%90%EC%84%BC%EC%8A%A4-%ED%86%A0%EB%84%88-150ml/11/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 150ml 기준 / API 미검증"
+    },
+    {
+      "id": "laboreve-peach-microbiome-pdrn-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "라보레브",
+        "en": "Laboreve"
+      },
+      "name": "피치마이크로바이옴 78 피디알엔 토너",
+      "volume": "125ml",
+      "keywords": [
+        "라보레브 토너",
+        "라보레브 PDRN 토너",
+        "라보레브 피치마이크로바이옴 토너",
+        "라보레브 피디알엔 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크",
+        "에센스"
+      ],
+      "source": "https://www.hwahae.co.kr/goods/73624",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 용량 125ml 확인 필요 / API 미검증"
+    },
+    {
+      "id": "bylento-day-balance-plus-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "바이렌토",
+        "en": "Bylento"
+      },
+      "name": "데이 발란스 플러스 토너",
+      "volume": "300ml",
+      "keywords": [
+        "바이렌토 데이 발란스 토너",
+        "바이렌토 데이 발란스 플러스 토너",
+        "데이 발란스 플러스 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "클렌저"
+      ],
+      "source": "https://www.bylento.co.kr/product/%EB%8D%B0%EC%9D%B4-%EB%B0%9C%EB%9E%80%EC%8A%A4-%ED%94%8C%EB%9F%AC%EC%8A%A4-%ED%86%A0%EB%84%88/33/category/53/display/1/",
+      "memo": "[수정] 제품ID 변경(virento-day-balance-plus-toner → bylento-day-balance-plus-toner) / 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준 / API 미검증"
+    },
+    {
+      "id": "eplme-hydra-cell-boosting-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "이플미",
+        "en": "eple:me"
+      },
+      "name": "하이드라 셀 부스팅 토너",
+      "volume": "400ml",
+      "keywords": [
+        "이플미 하이드라 셀 부스팅 토너",
+        "이플미 토너",
+        "이플미 하이드라 셀 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크"
+      ],
+      "source": "https://www.hwahae.co.kr/goods/73440",
+      "memo": "[수정] 제품ID 변경(iplmi-hydra-cell-boosting-toner → eplme-hydra-cell-boosting-toner) / 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 400ml 기준 / 한글 공식 표기는 이플:미 / 토너는 브랜드 내 1종 / API 미검증"
+    },
+    {
+      "id": "freemay-heartleaf-calming-water-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "프리메이",
+        "en": "Freemay"
+      },
+      "name": "어성초 진정해 수분 토너",
+      "volume": "350ml",
+      "keywords": [
+        "프리메이 어성초 토너",
+        "프리메이 어성초 진정해 수분 토너",
+        "프리메이 어성초 진정해 토너",
+        "어성초 진정해 수분 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크",
+        "선크림",
+        "클렌징"
+      ],
+      "source": "https://www.hwahae.co.kr/goods/59874",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 350ml 기준(100ml도 판매) / API 미검증"
+    },
+    {
+      "id": "drtwentyproject-nine-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "닥터트웬티프로젝트",
+        "en": "Dr.TwentyProject"
+      },
+      "name": "나인 토너",
+      "volume": "300ml",
+      "keywords": [
+        "닥터트웬티프로젝트 나인 토너",
+        "닥터트웬티프로젝트 9 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크",
+        "클렌징",
+        "에센스",
+        "위시즈"
+      ],
+      "source": "https://dr20project.com/product/%EB%82%98%EC%9D%B8-%ED%86%A0%EB%84%88-300ml/175/",
+      "memo": "300ml 기준 / 나인위시즈(타 브랜드) 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "wellage-real-hyaluronic-100-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "웰라쥬",
+        "en": "Wellage"
+      },
+      "name": "리얼 히알루로닉 100 토너",
+      "volume": "300ml",
+      "keywords": [
+        "웰라쥬 히알루로닉 토너",
+        "웰라쥬 리얼 히알루로닉 100 토너",
+        "웰라쥬 리얼 히알루로닉 토너",
+        "웰라쥬 히알루로닉 100 토너"
+      ],
+      "excludeWords": [
+        "블루",
+        "앰플",
+        "세럼",
+        "패드",
+        "크림",
+        "마스크",
+        "선크림"
+      ],
+      "source": "https://wellage.co.kr/product/%EB%A6%AC%EC%96%BC-%ED%9E%88%EC%95%8C%EB%A3%A8%EB%A1%9C%EB%8B%89-%ED%86%A0%EB%84%88-300ml-%ED%99%94%EC%9E%A5%EC%86%9C-60%EB%A7%A4-%ED%8F%AC%ED%95%A8/1789/category/276/display/1/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준(200ml도 판매) / 공식몰 링크는 화장솜 60매 포함 구성 / API 미검증"
+    },
+    {
+      "id": "cosnori-panthenol-barrier-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "코스노리",
+        "en": "COSNORI"
+      },
+      "name": "판테놀 베리어 토너",
+      "volume": "205ml",
+      "keywords": [
+        "코스노리 판테놀 토너",
+        "코스노리 판테놀 베리어 토너",
+        "코스노리 베리어 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "앰플",
+        "세럼",
+        "마스크"
+      ],
+      "source": "https://m.graceclub.com/product/detail.html?cate_no=141&display_group=1&product_no=339",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 205ml 기준 / API 미검증"
+    },
+    {
+      "id": "drg-red-blemish-cica-capsule-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "닥터지",
+        "en": "Dr.G"
+      },
+      "name": "레드 블레미쉬 10-시카 캡슐 수딩 토너",
+      "volume": "300ml",
+      "keywords": [
+        "닥터지 레드 블레미쉬 10 시카 캡슐 수딩 토너",
+        "닥터지 시카 캡슐 토너",
+        "닥터지 레드 블레미쉬 시카 캡슐 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "클렌징",
+        "선크림",
+        "앰플",
+        "세럼",
+        "클리어"
+      ],
+      "source": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?dispCatNo=1000001000100130001&goodsNo=A000000252322",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 300ml 기준 / 구버전 클리어 수딩 토너, 시카 수딩 토너 200ml와 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "inyoe-ceramide-rice-grimy-milk-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "인요에",
+        "en": "Inyoe"
+      },
+      "name": "세라마이드 쌀 그리미 밀크 토너",
+      "volume": "200ml",
+      "keywords": [
+        "인요에 밀크 토너",
+        "인요에 세라마이드 쌀 그리미 밀크 토너",
+        "인요에 쌀 그리미 밀크 토너",
+        "인요에 그리미 밀크 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크"
+      ],
+      "source": "https://inyoe.co.kr/product/%EC%9D%B8%EC%9A%94%EC%97%90-%EC%84%B8%EB%9D%BC%EB%A7%88%EC%9D%B4%EB%93%9C-%EC%8C%80-%EA%B7%B8%EB%A6%AC%EB%AF%B8-%EB%B0%80%ED%81%AC-%ED%86%A0%EB%84%88-200ml/11/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 200ml 기준 / API 미검증"
+    },
+    {
+      "id": "beplain-cicaterol-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "비플레인",
+        "en": "beplain"
+      },
+      "name": "시카테롤 토너",
+      "volume": "200ml",
+      "keywords": [
+        "비플레인 시카테롤 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크",
+        "올인원"
+      ],
+      "source": "https://beplain.co.kr/shop/shopdetail.html?GfDT=bmp6W14%3D&branduid=139&mcode=006&scode=&search=&special=3&xcode=012",
+      "memo": "[수정] 넓은 키워드 '시카테롤 토너' 삭제(올인원·앰플 혼입) | 200ml 기준 / 시카테롤 올인원·앰플과 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "beplain-mungbean-pore-clearing-lha-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "비플레인",
+        "en": "beplain"
+      },
+      "name": "녹두 모공 클리어링 라하 토너",
+      "volume": "265ml",
+      "keywords": [
+        "비플레인 녹두 모공 클리어링 라하 토너",
+        "비플레인 녹두 모공 토너",
+        "비플레인 녹두 모공 클리어링 LHA 토너",
+        "비플레인 녹두 라하 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "세럼",
+        "앰플",
+        "크림",
+        "마스크",
+        "시카테롤",
+        "약산성"
+      ],
+      "source": "https://www.beplain.co.kr/shop/shopdetail.html?GfDT=bmp6W10%3D&branduid=10739052&mcode=001&scode=&search=&special=3&xcode=012",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 265ml 기준 / 별개 제품인 녹두 약산성 토너와 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "larocheposay-cicaplast-b5-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "라로슈포제",
+        "en": "La Roche-Posay"
+      },
+      "name": "시카플라스트 로션 B5 판테놀 시카에센스 토너",
+      "volume": "200ml",
+      "keywords": [
+        "라로슈포제 시카플라스트 토너",
+        "라로슈포제 시카플라스트 로션 B5",
+        "라로슈포제 시카플라스트 B5 토너"
+      ],
+      "excludeWords": [
+        "밤",
+        "크림",
+        "패드",
+        "클렌저",
+        "선크림",
+        "세럼",
+        "젤"
+      ],
+      "source": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?dispCatNo=100000100010013&goodsNo=A000000159921",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 / 넓은 키워드 '라로슈포제 시카 토너' 삭제 | 200ml 기준(100ml도 판매) / 로션형 토너, 시카플라스트 밤 B5와 혼입 주의 / API 미검증"
+    },
+    {
+      "id": "fation-noscarnaine-trouble-clear-toner",
+      "category": "toner",
+      "brand": {
+        "ko": "파티온",
+        "en": "FATION"
+      },
+      "name": "노스카나인 트러블 클리어 토너",
+      "volume": "200ml",
+      "keywords": [
+        "파티온 노스카나인 토너",
+        "파티온 노스카나인 트러블 클리어 토너",
+        "노스카나인 토너",
+        "파티온 트러블 클리어 토너"
+      ],
+      "excludeWords": [
+        "패드",
+        "크림",
+        "앰플",
+        "세럼",
+        "클렌징",
+        "포도당"
+      ],
+      "source": "https://www.fation.co.kr/product/%EB%85%B8%EC%8A%A4%EC%B9%B4%EB%82%98%EC%9D%B8-%ED%8A%B8%EB%9F%AC%EB%B8%94-%ED%81%B4%EB%A6%AC%EC%96%B4-%ED%86%A0%EB%84%88-200ml/662/category/104/display/1/",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 200ml 기준(100ml도 판매) / API 미검증"
+    },
+    {
+      "id": "wellage-hyaluronic-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "웰라쥬",
+        "en": "WELLAGE"
+      },
+      "name": "리얼 히알루로닉 수딩 크림",
+      "volume": "80ml",
+      "keywords": [
+        "웰라쥬 히알루로닉 크림",
+        "웰라쥬 리얼 히알루로닉 수딩 크림",
+        "웰라쥬 히알루로닉 수딩크림"
+      ],
+      "excludeWords": [
+        "앰플",
+        "세럼",
+        "선크림"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "anua-pdrn-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "아누아",
+        "en": "Anua"
+      },
+      "name": "PDRN 히알루론산 100 수분 크림",
+      "volume": "60ml",
+      "keywords": [
+        "아누아 PDRN 크림",
+        "아누아 PDRN 히알루론산 100 수분 크림",
+        "아누아 피디알엔 수분크림"
+      ],
+      "excludeWords": [
+        "세럼",
+        "앰플",
+        "토너"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "isoi-moisture-doctor-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "아이소이",
+        "en": "ISOI"
+      },
+      "name": "모이스춰 닥터 크림",
+      "volume": "70ml",
+      "keywords": [
+        "아이소이 장수진수분크림",
+        "아이소이 모이스춰 닥터 크림",
+        "아이소이 장수진 크림"
+      ],
+      "excludeWords": [
+        "토너",
+        "세럼"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "vt-pdrn-capsule-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "브이티",
+        "en": "VT COSMETICS"
+      },
+      "name": "피디알엔 캡슐 크림 100",
+      "volume": "50ml",
+      "keywords": [
+        "VT PDRN 캡슐 크림 100",
+        "브이티 PDRN 캡슐 크림",
+        "브이티 피디알엔 캡슐 크림 100"
+      ],
+      "excludeWords": [
+        "리들샷",
+        "앰플",
+        "선크림"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "torriden-dive-in-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "토리든",
+        "en": "Torriden"
+      },
+      "name": "다이브인 저분자 히알루론산 크림",
+      "volume": "80ml",
+      "keywords": [
+        "토리든 다이브인 크림",
+        "토리든 다이브인 저분자 히알루론산 크림",
+        "토리든 다이브인 히알루론산 크림"
+      ],
+      "excludeWords": [
+        "인텐시브",
+        "수딩",
+        "세럼",
+        "선크림"
+      ],
+      "source": "https://m.oliveyoung.co.kr/m/mtn/search/result?query=%EC%88%98%EB%B6%84+%EB%B3%B4%EC%8A%B5+%ED%81%AC%EB%A6%BC",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "illiyoon-hyaluron-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "일리윤",
+        "en": "ILLIYOON"
+      },
+      "name": "히알루론 모이스춰 수분크림",
+      "volume": "100ml",
+      "keywords": [
+        "일리윤 히알루론 수분크림",
+        "일리윤 히알루론 모이스춰 수분크림"
+      ],
+      "excludeWords": [
+        "로션",
+        "아토",
+        "바디워시"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "snature-squalane-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "에스네이처",
+        "en": "S.NATURE"
+      },
+      "name": "아쿠아 스쿠알란 수분크림",
+      "volume": "60ml",
+      "keywords": [
+        "에스네이처 아쿠아 스쿠알란 수분크림",
+        "에스네이처 스쿠알란 수분크림"
+      ],
+      "excludeWords": [
+        "세럼",
+        "토너",
+        "선크림"
+      ],
+      "source": "https://beauticslab.com/marketing/weekly-rankings/2026/43/cream",
+      "memo": "[수정] 대표 키워드를 기존 키워드 중 짧은 이름으로 변경 | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "skinfood-chamomile-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "스킨푸드",
+        "en": "SKINFOOD"
+      },
+      "name": "블루 캐모마일 히알루로닉 크림",
+      "volume": "70ml",
+      "keywords": [
+        "스킨푸드 블루 캐모마일 크림",
+        "스킨푸드 블루 캐모마일 히알루로닉 크림",
+        "스킨푸드 캐모마일 크림"
+      ],
+      "excludeWords": [
+        "토너",
+        "패드"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18&monthTerm=24",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 수분 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "benton-guava-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "벤튼",
+        "en": "BENTON"
+      },
+      "name": "구아바 수분 진정 크림",
+      "volume": "80ml",
+      "keywords": [
+        "벤튼 구아바 크림",
+        "벤튼 구아바 수분 진정 크림",
+        "벤튼 구아바 진정크림"
+      ],
+      "excludeWords": [
+        "패드",
+        "토너"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=18",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 진정 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "drg-red-blemish-ex-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "닥터지",
+        "en": "Dr.G"
+      },
+      "name": "레드 블레미쉬 클리어 수딩 크림 EX",
+      "volume": "70ml",
+      "keywords": [
+        "닥터지 레드 블레미쉬 크림",
+        "닥터지 레드 블레미쉬 클리어 수딩 크림 EX",
+        "닥터지 클리어 수딩크림 EX"
+      ],
+      "excludeWords": [
+        "시카 수딩",
+        "선크림",
+        "세럼"
+      ],
+      "source": "https://beauticslab.com/marketing/weekly-rankings/2026/43/cream",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 진정 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "torriden-balanceful-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "토리든",
+        "en": "Torriden"
+      },
+      "name": "밸런스풀 시카 진정 크림",
+      "volume": "80ml",
+      "keywords": [
+        "토리든 밸런스풀 시카 크림",
+        "토리든 밸런스풀 크림",
+        "토리든 밸런스풀 시카 진정 크림"
+      ],
+      "excludeWords": [
+        "세럼",
+        "패드",
+        "클렌징"
+      ],
+      "source": "https://m.oliveyoung.co.kr/m/mtn/search/result?query=%EC%88%98%EB%B6%84+%EB%B3%B4%EC%8A%B5+%ED%81%AC%EB%A6%BC",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 진정 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "hanyul-mugwort-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "한율",
+        "en": "HANYUL"
+      },
+      "name": "쑥판텐 인텐시브 리페어 진정 캡슐 크림",
+      "volume": "60ml",
+      "keywords": [
+        "한율 쑥 크림",
+        "한율 쑥판텐 인텐시브 리페어 진정 캡슐 크림",
+        "한율 쑥판텐 캡슐 크림"
+      ],
+      "excludeWords": [
+        "토너",
+        "패드",
+        "세럼"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 진정 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "aestura-atobarrier365-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "에스트라",
+        "en": "AESTURA"
+      },
+      "name": "아토베리어365 크림",
+      "volume": "80ml",
+      "keywords": [
+        "에스트라 아토베리어365 크림",
+        "에스트라 아토베리어 크림"
+      ],
+      "excludeWords": [
+        "로션",
+        "수딩",
+        "선크림",
+        "미스트"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4",
+      "memo": "[수정] 키워드 추가(추정) | 장벽 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "physiogel-dmt-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "피지오겔",
+        "en": "Physiogel"
+      },
+      "name": "데일리 모이스쳐 테라피 페이셜 크림",
+      "volume": "75ml",
+      "keywords": [
+        "피지오겔 DMT 페이셜 크림",
+        "피지오겔 DMT 크림",
+        "피지오겔 데일리 모이스쳐 테라피 페이셜 크림"
+      ],
+      "excludeWords": [
+        "로션",
+        "포맨",
+        "시카",
+        "바디"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=19",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 보습 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "realbarrier-extreme-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "리얼베리어",
+        "en": "Real Barrier"
+      },
+      "name": "익스트림 크림",
+      "volume": "50ml",
+      "keywords": [
+        "리얼베리어 익스트림",
+        "리얼베리어 익스트림 크림"
+      ],
+      "excludeWords": [
+        "로션",
+        "마스크",
+        "선크림"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=19",
+      "memo": "[수정] 키워드 추가(추정) | 장벽 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "cnp-barrier-reset-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "차앤박",
+        "en": "CNP"
+      },
+      "name": "더마앤서 배리어 리셋 크림",
+      "volume": "80ml",
+      "keywords": [
+        "차앤박 더마앤서 배리어 리셋 크림",
+        "CNP 더마앤서 배리어 리셋 크림",
+        "차앤박 배리어 리셋 크림"
+      ],
+      "excludeWords": [
+        "앰플",
+        "세럼"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=19",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 장벽 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "zeroid-intensive-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "제로이드",
+        "en": "ZEROID"
+      },
+      "name": "인텐시브 크림",
+      "volume": "80ml",
+      "keywords": [
+        "제로이드 인텐시브 크림",
+        "제로이드 인텐시브"
+      ],
+      "excludeWords": [
+        "로션",
+        "리치",
+        "MD"
+      ],
+      "source": "https://beauticslab.com/marketing/weekly-rankings/2026/44/cream",
+      "memo": "[수정] 키워드 추가(추정) | 보습 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "abib-resurrection-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "아비브",
+        "en": "Abib"
+      },
+      "name": "부활초 크림 뉴트리션 튜브",
+      "volume": "75ml",
+      "keywords": [
+        "아비브 부활초 크림",
+        "아비브 부활초 크림 뉴트리션 튜브",
+        "아비브 부활초 뉴트리션 크림"
+      ],
+      "excludeWords": [
+        "세럼",
+        "마스크"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=19",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 영양 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "drg-black-snail-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "닥터지",
+        "en": "Dr.G"
+      },
+      "name": "로얄 블랙 스네일 크림",
+      "volume": "50ml",
+      "keywords": [
+        "닥터지 블랙 스네일 크림",
+        "닥터지 로얄 블랙 스네일 크림"
+      ],
+      "excludeWords": [
+        "달팽이 마스크",
+        "아이크림"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4&cate3Ids=19",
+      "memo": "[수정] 키워드 추가(추정) | 영양 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    },
+    {
+      "id": "bioderma-cicabio-cream",
+      "category": "cream",
+      "brand": {
+        "ko": "바이오더마",
+        "en": "BIODERMA"
+      },
+      "name": "시카비오 크림+",
+      "volume": "100ml",
+      "keywords": [
+        "바이오더마 시카비오 크림",
+        "바이오더마 시카비오 크림+",
+        "바이오더마 시카비오 크림 플러스"
+      ],
+      "excludeWords": [
+        "포마드",
+        "로션",
+        "선크림"
+      ],
+      "source": "https://www.glowpick.com/stores/21?cate1Id=1&cate2Id=4",
+      "memo": "[수정] 대표 키워드를 짧은 이름으로 변경(추정, 새 표기) | 장벽 / 랭킹·판매 표기 확인; 공식몰·API 미검증"
+    }
+  ]
+}
