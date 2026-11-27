@@ -30,7 +30,7 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(20), unique=True, index=True)
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(60))
-    country: Mapped[str] = mapped_column(String(10), default="OTHER")
+    country: Mapped[str] = mapped_column(String(10), default="other")
     language: Mapped[str] = mapped_column(String(10))
     age_group: Mapped[str] = mapped_column(String(10))
     # 피부 정보 (선택 입력): 피부 타입, 민감도(추천 순위 조정), 피하고 싶은 성분(추천에서 제외)
@@ -177,6 +177,23 @@ class Review(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
+
+
+# 후기 사진. 먼저 올리고(review_id 없음) 후기를 쓸 때 붙인다. 파일은 UPLOAD_DIR/review-photos/{id}.{ext}
+# 저장할 때 다시 그려서 위치 정보(EXIF)를 지운다. 후기·계정을 지우면 같이 지운다
+class ReviewPhoto(Base):
+    __tablename__ = "review_photos"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    review_id: Mapped[int | None] = mapped_column(ForeignKey("reviews.id"), index=True)
+    position: Mapped[int] = mapped_column(default=0)
+    content_type: Mapped[str] = mapped_column(String(20))
+    file_name: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column()
+    width: Mapped[int] = mapped_column()
+    height: Mapped[int] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 # 매장 (엑셀 '매장' 시트 1줄 = 1개). 영업시간은 요일별 {"mon": "10:00-22:00", ..., "sun": null(휴무)}
 class Store(Base):

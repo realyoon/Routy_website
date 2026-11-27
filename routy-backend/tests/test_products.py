@@ -169,31 +169,60 @@ def test_note_needs_login_and_real_product(client, catalog, signup, login):
 
 
 # 후기
-REVIEW = {"rating": 5, "content": "순하고 촉촉해서 매일 쓰고 있어요"}
+REVIEW = {"rating": 5, "content": "순하고 촉촉해서 아침저녁으로 매일 쓰고 있어요"}
 
 
 def _purchase(client, headers, product_id="P0001", status="PURCHASED"):
     client.put(f"/users/me/notes/{product_id}", headers=headers, json={"status": status})
 
 
-def test_review_requires_purchased_note(client, catalog, signup, login):
+def test_anyone_logged_in_can_review_and_verified_follows_note(client, catalog, signup, login):
+    assert client.post("/products/P0001/reviews", json=REVIEW).json()["code"] == "UNAUTHORIZED"
     headers = bearer(_user_token(signup, login))
 
-    response = client.post("/products/P0001/reviews", headers=headers, json=REVIEW)
-    assert response.status_code == 403
-    assert response.json()["code"] == "PURCHASE_REQUIRED"
-
-    _purchase(client, headers, status="INTERESTED")
-    assert client.post("/products/P0001/reviews", headers=headers, json=REVIEW).json()["code"] == "PURCHASE_REQUIRED"
-
-    _purchase(client, headers, status="USING")
+    # 노트 없이도 쓸 수 있다 (구매 조건 없음). 이때는 verified 배지가 없다
     response = client.post("/products/P0001/reviews", headers=headers, json=REVIEW)
     assert response.status_code == 201
     body = response.json()
-    assert body["author"] == "ro***01"
-    assert body["purchase_status"] == "SELF_REPORTED"
-    assert body["country"] == "JP" and body["language"] == "ja"
+    assert body["author"] == "rou***"
+    assert body["verified"] is False
+    assert body["photos"] == []
+    assert body["country"] == "jp" and body["language"] == "ja"
     assert body["is_mine"] is True
+
+    # 노트를 '관심'으로 두면 그대로 false, '구매함' 이상이면 true (지금 노트 상태 기준)
+    _purchase(client, headers, status="INTERESTED")
+    assert client.get("/products/P0001/reviews").json()["items"][0]["verified"] is False
+    for status in ("PURCHASED", "USING", "FINISHED"):
+        _purchase(client, headers, status=status)
+        assert client.get("/products/P0001/reviews").json()["items"][0]["verified"] is True
+    assert client.get("/users/me/reviews", headers=headers).json()[0]["verified"] is True
+
+    _purchase(client, headers, status="INTERESTED")
+    assert client.get("/products/P0001/reviews").json()["items"][0]["verified"] is False
+
+
+@pytest.mark.parametrize("username, masked", [
+    ("qwer", "qw***"), ("abcde", "ab***"), ("routy01", "rou***"), ("taiwan01", "taiw***"),
+    ("rankcheck01", "rank***"), ("abcdefghijklmnopqrst", "abcd***"),
+])
+def test_mask_username(username, masked):
+    from app.catalog import mask_username
+    assert mask_username(username) == masked
+
+
+def test_old_review_authors_are_refreshed(client, catalog, signup, login):
+    from app.catalog import refresh_review_authors
+    from app.models import Review
+
+    headers = bearer(_user_token(signup, login))
+    client.post("/products/P0001/reviews", headers=headers, json=REVIEW)
+    with SessionLocal() as db:
+        db.query(Review).update({"author_name": "ro***01"})   # 예전 규칙으로 저장된 이름
+        db.commit()
+        assert refresh_review_authors(db) == 1
+        db.commit()
+    assert client.get("/products/P0001/reviews").json()["items"][0]["author"] == "rou***"
 
 
 def test_one_review_per_product(client, catalog, signup, login):
@@ -205,9 +234,11 @@ def test_one_review_per_product(client, catalog, signup, login):
     assert response.json()["code"] == "REVIEW_ALREADY_EXISTS"
 
 
-@pytest.mark.parametrize("body", [{"rating": 0, "content": "열 글자 이상인 후기 내용"},
-                                  {"rating": 6, "content": "열 글자 이상인 후기 내용"},
-                                  {"rating": 3, "content": "짧음"}])
+@pytest.mark.parametrize("body", [{"rating": 0, "content": "스무 글자 이상이 되도록 길게 쓴 후기 내용"},
+                                  {"rating": 6, "content": "스무 글자 이상이 되도록 길게 쓴 후기 내용"},
+                                  {"rating": 3, "content": "짧음"},
+                                  {"rating": 3, "content": "열아홉 글자짜리 후기 내용이에요!"[:19]},
+                                  {"rating": 3, "content": "가" * 1001}])
 def test_review_input_rules(client, catalog, signup, login, body):
     headers = bearer(_user_token(signup, login))
     _purchase(client, headers)
@@ -216,13 +247,13 @@ def test_review_input_rules(client, catalog, signup, login, body):
 
 
 def test_review_list_filters_and_summary(client, catalog, signup, login):
-    signup(username="japan01", email="jp@gmail.com", country="JP", language="ja", skin_type="DRY")
-    signup(username="taiwan01", email="tw@gmail.com", country="TW", language="zh-TW", skin_type="OILY")
+    signup(username="japan01", email="jp@gmail.com", country="jp", language="ja", skin_type="DRY")
+    signup(username="taiwan01", email="tw@gmail.com", country="tw", language="zh-CN", skin_type="OILY")
     for username, rating in (("japan01", 5), ("taiwan01", 2)):
         headers = bearer(login(username=username).json()["access_token"])
         _purchase(client, headers)
         response = client.post("/products/P0001/reviews", headers=headers,
-                               json={"rating": rating, "content": "열 글자 이상인 후기 내용입니다"})
+                               json={"rating": rating, "content": "스무 글자 이상이 되도록 길게 쓴 후기 내용입니다"})
         assert response.status_code == 201
 
     body = client.get("/products/P0001/reviews").json()
@@ -231,10 +262,10 @@ def test_review_list_filters_and_summary(client, catalog, signup, login):
     assert body["summary"]["distribution"]["5"] == 1
     assert body["items"][0]["is_mine"] is False
 
-    tw = client.get("/products/P0001/reviews", params={"country": "TW"}).json()
-    assert [item["author"] for item in tw["items"]] == ["ta***01"]
+    tw = client.get("/products/P0001/reviews", params={"country": "tw"}).json()
+    assert [item["author"] for item in tw["items"]] == ["taiw***"]
     assert client.get("/products/P0001/reviews", params={"skin_type": "DRY"}).json()["summary"]["average"] == 5.0
-    assert client.get("/products/P0001/reviews", params={"language": "zh-TW"}).json()["total"] == 1
+    assert client.get("/products/P0001/reviews", params={"language": "zh-CN"}).json()["total"] == 1
 
     low = client.get("/products/P0001/reviews", params={"sort": "rating_low"}).json()
     assert low["items"][0]["rating"] == 2

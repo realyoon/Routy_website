@@ -1,5 +1,6 @@
 # 제품·후기 API: 조회는 비로그인도 가능, 로그인하면 피하고 싶은 성분·민감도 반영
-# 후기 작성은 노트에서 '구매함' 이상만, 수정·삭제는 본인만
+# 후기 작성은 로그인한 사람 누구나(제품당 1개, 사진 5장까지), 수정·삭제는 본인만.
+# 노트에서 '구매함' 이상으로 표시한 사람의 후기에는 verified 배지가 붙는다
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
@@ -15,6 +16,7 @@ from app.catalog import (
     rating_summary,
     request_lang,
     review_response,
+    review_responses,
 )
 from app.database import get_db
 from app.errors import AppError, ErrorCode
@@ -25,7 +27,7 @@ from app.ingredients import (
     matched_avoided,
     split_ingredients,
 )
-from app.models import PURCHASED_STATUSES, Note, Product, Review, User
+from app.models import Note, Product, Review, ReviewPhoto, Store, StoreProduct, User
 from app.product_schemas import (
     Category,
     ProductDetail,
@@ -38,6 +40,7 @@ from app.product_schemas import (
     ReviewUpdateRequest,
 )
 from app.rate_limit import REVIEW_WRITE_LIMITS
+from app.review_photos import attach_photos, delete_photo_rows, remove_files
 from app.schemas import AgeGroup, Country, DbId, Language, MessageResponse, SkinType, page_query
 from app.security import get_current_user, get_optional_user
 
@@ -57,7 +60,24 @@ def _avoid_context(db: Session, user: User | None, extra: list[str], use_profile
     return index, codes, keys, labels
 
 
-def _summary(product: Product, lang: str, stats: dict, avoided: list[str]) -> dict:
+# 제품별 취급 매장 수 (운영 중인 매장 + 취급 중인 정보만). 재고가 아니라 '취급'이다
+def store_counts(db: Session, product_ids: list[str]) -> dict[str, int]:
+    if not product_ids:
+        return {}
+    rows = db.execute(
+        select(StoreProduct.product_id, func.count(StoreProduct.id))
+        .join(Store, Store.id == StoreProduct.store_id)
+        .where(
+            StoreProduct.product_id.in_(product_ids),
+            StoreProduct.active.is_(True),
+            Store.active.is_(True),
+        )
+        .group_by(StoreProduct.product_id)
+    )
+    return {product_id: count for product_id, count in rows}
+
+
+def _summary(product: Product, lang: str, stats: dict, avoided: list[str], stores: dict[str, int]) -> dict:
     average, count = stats.get(product.id, (None, 0))
     return {
         "id": product.id,
@@ -71,6 +91,7 @@ def _summary(product: Product, lang: str, stats: dict, avoided: list[str]) -> di
         "claims": product.claims or [],
         "rating_average": average,
         "review_count": count,
+        "store_count": stores.get(product.id, 0),
         "ingredients_verified": product.ingredients_verified,
         "contains_avoided": avoided,
     }
@@ -147,7 +168,9 @@ def list_products(
     rows.sort(key=sort_key)
     lang_code = request_lang(lang, user)
     start = (page - 1) * size
-    items = [_summary(product, lang_code, stats, avoided) for product, avoided in rows[start:start + size]]
+    page_rows = rows[start:start + size]
+    stores = store_counts(db, [product.id for product, _ in page_rows])
+    items = [_summary(product, lang_code, stats, avoided, stores) for product, avoided in page_rows]
     return {"items": items, "total": len(rows), "page": page, "size": size}
 
 
@@ -187,7 +210,7 @@ def get_product(
         review_id = db.scalar(select(Review.id).where(Review.user_id == user.id, Review.product_id == product.id))
 
     return {
-        **_summary(product, lang_code, stats, avoided),
+        **_summary(product, lang_code, stats, avoided, store_counts(db, [product.id])),
         "name_en": product.name_en,
         "name_ja": product.name_ja,
         "name_zh_cn": product.name_zh_cn,
@@ -236,11 +259,11 @@ def list_reviews(
 
     total = db.scalar(select(func.count(Review.id)).where(*conditions))
     ratings = list(db.scalars(select(Review.rating).where(*conditions)))
-    reviews = db.scalars(
+    reviews = list(db.scalars(
         select(Review).where(*conditions).order_by(*order).offset((page - 1) * size).limit(size)
-    )
+    ))
     return {
-        "items": [review_response(review, user) for review in reviews],
+        "items": review_responses(db, reviews, user),
         "total": total,
         "page": page,
         "size": size,
@@ -248,7 +271,7 @@ def list_reviews(
     }
 
 
-# 후기 작성: 노트에서 '구매함·사용 중·사용 종료'로 표시한 제품만, 제품당 1개
+# 후기 작성: 로그인한 사람 누구나, 제품당 1개. 사진은 먼저 POST /review-photos로 올리고 id를 보낸다
 @router.post(
     "/products/{product_id}/reviews",
     response_model=ReviewResponse,
@@ -262,9 +285,6 @@ def create_review(
     db: Session = Depends(get_db),
 ):
     get_product_or_404(db, product_id)
-    note = db.scalar(select(Note).where(Note.user_id == user.id, Note.product_id == product_id))
-    if note is None or note.status not in PURCHASED_STATUSES:
-        raise AppError(ErrorCode.PURCHASE_REQUIRED)
     if db.scalar(select(Review.id).where(Review.user_id == user.id, Review.product_id == product_id)):
         raise AppError(ErrorCode.REVIEW_ALREADY_EXISTS)
 
@@ -281,12 +301,18 @@ def create_review(
     )
     db.add(review)
     try:
-        db.commit()
+        db.flush()
     except IntegrityError:
         db.rollback()
         raise AppError(ErrorCode.REVIEW_ALREADY_EXISTS)
+    try:
+        attach_photos(db, review, user, body.photo_ids)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(review)
-    return review_response(review, user)
+    return review_response(db, review, user)
 
 
 def _my_review_or_404(db: Session, review_id: int, user: User) -> Review:
@@ -305,16 +331,29 @@ def update_review(
     db: Session = Depends(get_db),
 ):
     review = _my_review_or_404(db, review_id, user)
-    for field, value in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    photo_ids = changes.pop("photo_ids", None)
+    for field, value in changes.items():
         setattr(review, field, value)
-    db.commit()
+    removed = []
+    try:
+        if photo_ids is not None:
+            removed = attach_photos(db, review, user, photo_ids)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    remove_files(removed)
     db.refresh(review)
-    return review_response(review, user)
+    return review_response(db, review, user)
 
 
 @router.delete("/reviews/{review_id}", response_model=MessageResponse)
 def delete_review(review_id: DbId, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     review = _my_review_or_404(db, review_id, user)
+    photos = delete_photo_rows(db, list(db.scalars(select(ReviewPhoto).where(ReviewPhoto.review_id == review.id))))
+    db.flush()
     db.delete(review)
     db.commit()
+    remove_files(photos)
     return {"message": "후기가 삭제되었습니다"}

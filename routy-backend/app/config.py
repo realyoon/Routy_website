@@ -131,3 +131,13 @@ ROUTE_FREE_DAILY_REFRESHES = 20   # 하루 무료: 출발 전 새로고침
 WALKING_IP_RATE_LIMIT = (30, 10 * 60)              # 비로그인: IP당
 WALKING_IP_DAILY_RATE_LIMIT = (200, 24 * 60 * 60)  # 비로그인: IP당
 WALKING_USER_DAILY_RATE_LIMIT = (100, 24 * 60 * 60)   # 로그인: 계정당 (같은 호텔 Wi-Fi 등 IP를 나눠 쓰는 경우를 위해 IP 제한 대신)
+
+# 후기 사진: 저장 폴더와 제한 (.env의 UPLOAD_DIR로 바꿀 수 있음, 비우면 routy-backend/uploads)
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads")
+REVIEW_PHOTO_MAX_COUNT = 5                     # 후기 1개당 최대 장 수
+REVIEW_PHOTO_MAX_BYTES = 10 * 1024 * 1024      # 1장 최대 10MB (올리는 원본 기준)
+REVIEW_PHOTO_MAX_PIXELS = 40_000_000           # 이보다 큰 그림은 받지 않는다 (압축 폭탄 방지)
+REVIEW_PHOTO_MAX_SIDE = 2048                   # 저장할 때 긴 변을 이 크기로 줄인다
+REVIEW_PHOTO_PENDING_HOURS = 24                # 올렸지만 후기에 붙이지 않은 사진은 하루 뒤 삭제
+REVIEW_PHOTO_MAX_PENDING = 10                  # 사용자당 후기에 아직 안 붙인 사진 최대 수
+REVIEW_PHOTO_UPLOAD_RATE_LIMIT = (30, 10 * 60) # 사진 올리기: IP당 10분에 30장

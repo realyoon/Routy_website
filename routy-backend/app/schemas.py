@@ -37,19 +37,17 @@ class Language(str, Enum):
     KO = "ko"
     JA = "ja"
     ZH_CN = "zh-CN"
-    ZH_TW = "zh-TW"
     EN = "en"
 
 
-# 국가/지역 (ISO 국가코드). 화면 라벨은 "국가/지역"으로 쓴다
+# 국가/지역 (프론트엔드와 같은 소문자 코드). 화면 라벨은 "국가/지역"으로 쓴다
 class Country(str, Enum):
-    JP = "JP"
-    CN = "CN"
-    TW = "TW"
-    HK = "HK"
-    KR = "KR"
-    US = "US"
-    OTHER = "OTHER"
+    JP = "jp"
+    KR = "kr"
+    CN = "cn"
+    TW = "tw"
+    US = "us"
+    OTHER = "other"
 
 
 class AgeGroup(str, Enum):
@@ -145,7 +143,7 @@ class CheckUsernameResponse(BaseModel):
 
 class SendCodeRequest(BaseModel):
     email: Email
-    lang: Language = Language.KO
+    lang: Language = Language.EN
 
 
 class VerifyCodeRequest(BaseModel):
@@ -171,7 +169,7 @@ class SignupRequest(BaseModel):
     email: Email
     password: NewPassword
     country: Country
-    language: Language
+    language: Language = Language.EN   # 안 보내면 영어
     age_group: AgeGroup
     skin_type: SkinType | None = None
     sensitivity: Sensitivity = Sensitivity.NONE
@@ -258,13 +256,13 @@ class EmailChangeResponse(UserResponse):
 
 class FindUsernameRequest(BaseModel):
     email: Email
-    lang: Language = Language.KO
+    lang: Language = Language.EN
 
 
 class PasswordResetSendCodeRequest(BaseModel):
     username: UsernameInput
     email: Email
-    lang: Language = Language.KO
+    lang: Language = Language.EN
 
 
 class PasswordResetVerifyResponse(BaseModel):
@@ -284,7 +282,7 @@ class ChangePasswordRequest(BaseModel):
 
 class EmailChangeSendCodeRequest(BaseModel):
     new_email: Email
-    lang: Language = Language.KO
+    lang: Language = Language.EN
 
 
 class EmailChangeConfirmRequest(BaseModel):

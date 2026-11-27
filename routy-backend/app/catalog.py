@@ -4,17 +4,18 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError, ErrorCode
-from app.models import Ingredient, Product, Review, User
+from app.models import PURCHASED_STATUSES, Ingredient, Note, Product, Review, User
+from app.review_photos import photo_response, photos_of_reviews
 
 # 언어 코드 → 제품·성분 이름 칸
-NAME_FIELDS = {"ko": "name_ko", "en": "name_en", "ja": "name_ja", "zh-CN": "name_zh_cn", "zh-TW": "name_zh_tw"}
+NAME_FIELDS = {"ko": "name_ko", "en": "name_en", "ja": "name_ja", "zh-CN": "name_zh_cn"}
 
 
-# 화면 언어: 요청의 lang → 로그인 사용자의 언어 → 한국어
+# 화면 언어: 요청의 lang → 로그인 사용자의 언어 → 영어
 def request_lang(lang, user: User | None) -> str:
     if lang is not None:
         return lang.value
-    return user.language if user else "ko"
+    return user.language if user else "en"
 
 
 # 요청 언어 이름 → 없으면 영어 → 한국어 (간체·번체끼리는 섞지 않음). 제품·매장 공통
@@ -64,26 +65,69 @@ def rating_summary(ratings: list[int]) -> dict:
     return {"average": average, "count": len(ratings), "distribution": distribution}
 
 
-# 후기 작성자 표시 이름: 아이디 앞 2글자 + *** + 끝 2글자 (짧으면 앞 1글자만)
+# 후기 작성자 표시 이름: 아이디 앞쪽 절반(내림, 최소 1자·최대 4자) + ***
+# 예: qwer → qw***, routy01 → rou***, rankcheck01 → rank***
+MASK_MAX_VISIBLE = 4
+
+
 def mask_username(username: str) -> str:
-    if len(username) <= 4:
-        return username[:1] + "***"
-    return f"{username[:2]}***{username[-2:]}"
+    visible = min(max(len(username) // 2, 1), MASK_MAX_VISIBLE)
+    return username[:visible] + "***"
 
 
-def review_response(review: Review, viewer: User | None) -> dict:
-    return {
-        "id": review.id,
-        "product_id": review.product_id,
-        "author": review.author_name,
-        "rating": review.rating,
-        "content": review.content,
-        "language": review.language,
-        "country": review.country,
-        "age_group": review.age_group,
-        "skin_type": review.skin_type,
-        "purchase_status": "SELF_REPORTED",
-        "is_mine": viewer is not None and review.user_id == viewer.id,
-        "created_at": review.created_at,
-        "updated_at": review.updated_at,
-    }
+# 이미 저장된 후기의 작성자 이름을 지금 규칙으로 맞춘다 (규칙이 바뀐 뒤 서버가 켜질 때)
+def refresh_review_authors(db: Session) -> int:
+    changed = 0
+    rows = db.execute(select(Review, User.username).join(User, User.id == Review.user_id))
+    for review, username in rows:
+        masked = mask_username(username)
+        if review.author_name != masked:
+            review.author_name = masked
+            changed += 1
+    return changed
+
+
+# 노트에서 '구매함·사용 중·다 씀'으로 표시한 (사용자, 제품) 쌍 → 후기 verified 배지
+def purchased_pairs(db: Session, reviews: list[Review]) -> set[tuple[int, str]]:
+    user_ids = {review.user_id for review in reviews}
+    product_ids = {review.product_id for review in reviews}
+    if not reviews:
+        return set()
+    rows = db.execute(
+        select(Note.user_id, Note.product_id).where(
+            Note.user_id.in_(user_ids),
+            Note.product_id.in_(product_ids),
+            Note.status.in_(PURCHASED_STATUSES),
+        )
+    )
+    return {(user_id, product_id) for user_id, product_id in rows}
+
+
+# 후기 여러 개를 응답 모양으로 (사진과 verified 배지를 한 번에 모아서 붙인다)
+def review_responses(db: Session, reviews: list[Review], viewer: User | None) -> list[dict]:
+    reviews = list(reviews)
+    photos = photos_of_reviews(db, [review.id for review in reviews])
+    purchased = purchased_pairs(db, reviews)
+    return [
+        {
+            "id": review.id,
+            "product_id": review.product_id,
+            "author": review.author_name,
+            "rating": review.rating,
+            "content": review.content,
+            "language": review.language,
+            "country": review.country,
+            "age_group": review.age_group,
+            "skin_type": review.skin_type,
+            "verified": (review.user_id, review.product_id) in purchased,
+            "photos": [photo_response(photo) for photo in photos.get(review.id, [])],
+            "is_mine": viewer is not None and review.user_id == viewer.id,
+            "created_at": review.created_at,
+            "updated_at": review.updated_at,
+        }
+        for review in reviews
+    ]
+
+
+def review_response(db: Session, review: Review, viewer: User | None) -> dict:
+    return review_responses(db, [review], viewer)[0]

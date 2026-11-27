@@ -763,7 +763,7 @@ def test_link_click_is_saved_without_personal_info(client, stores, signup, login
     response = client.post("/links/click", json={"link_type": "map", "target_id": "S0001", "product_id": "P0001"})
     assert response.status_code == 204
 
-    signup(country="TW", language="zh-TW")
+    signup(country="tw", language="zh-CN")
     headers = bearer(login().json()["access_token"])
     link_id = client.get("/products/P0001/links").json()[0]["id"]
     response = client.post("/links/click", headers=headers, json={"link_type": "product_link", "target_id": str(link_id)})
@@ -772,7 +772,7 @@ def test_link_click_is_saved_without_personal_info(client, stores, signup, login
     anonymous, logged_in = _clicks()
     assert (anonymous.link_type, anonymous.target_id, anonymous.product_id) == ("map", "S0001", "P0001")
     assert anonymous.language is None and anonymous.country is None
-    assert (logged_in.product_id, logged_in.language, logged_in.country) == ("P0001", "zh-TW", "TW")
+    assert (logged_in.product_id, logged_in.language, logged_in.country) == ("P0001", "zh-CN", "tw")
 
     columns = {column["name"] for column in inspect(engine).get_columns("link_clicks")}
     assert columns == {"id", "link_type", "target_id", "product_id", "language", "country", "clicked_at"}
