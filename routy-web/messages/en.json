@@ -318,7 +318,10 @@
       "retry": "Try again",
       "more": "Load more",
       "loadingMore": "Loading…",
-      "back": "Back to home"
+      "back": "Back to home",
+      "delete": "Delete review",
+      "deleteConfirm": "Delete this review? This can't be undone.",
+      "deleteFailed": "Couldn't delete the review. Please try again."
     },
     "reviewForm": {
       "back": "Back to reviews",
@@ -342,8 +345,8 @@
       "ratingNone": "No rating selected",
       "ratingChosen": "{n} out of 5 selected",
       "ratingRequired": "Please choose a rating.",
-      "bodyTooShort": "Please write at least {min} characters.",
-      "bodyCount": "{count} / {min} characters",
+      "bodyTooLong": "You can write up to {max} characters.",
+      "bodyCount": "{count} / {max} characters",
       "submitting": "Submitting…",
       "submitFailed": "We could not post your review. Please try again.",
       "waitForUpload": "Please wait until the photos finish uploading.",

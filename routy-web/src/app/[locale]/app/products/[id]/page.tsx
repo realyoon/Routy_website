@@ -195,7 +195,7 @@ export default function ProductPage() {
                 {tab === 'reviews' ? (
                   <div role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews" className="flex flex-col gap-5">
                     <ReviewSummaryCard summary={product.summary} />
-                    <ProductReviews productId={product.id} refreshKey={refreshKey} />
+                    <ProductReviews productId={product.id} refreshKey={refreshKey} onChanged={() => void load()} />
                   </div>
                 ) : (
                   <IngredientsPanel product={product} />

@@ -3,8 +3,8 @@
  * 문구가 아니라 번역 키를 돌려주는 것은 zod 스키마(lib/validation/auth.ts)와 같은 방식이다.
  */
 
-/** 후기 본문 최소 길이 */
-export const MIN_REVIEW_BODY = 20;
+/** 후기 본문 최대 길이. 최소 길이는 두지 않는다(별점만 남겨도 된다). */
+export const MAX_REVIEW_BODY = 100;
 
 /** 사진 최대 장 수 */
 export const MAX_PHOTOS = 5;
@@ -12,7 +12,7 @@ export const MAX_PHOTOS = 5;
 /** 사진 한 장의 최대 용량 (MB) */
 export const MAX_PHOTO_MB = 10;
 
-export type ReviewProblem = 'ratingRequired' | 'bodyTooShort';
+export type ReviewProblem = 'ratingRequired' | 'bodyTooLong';
 
 export interface ReviewDraft {
   score: number;
@@ -23,7 +23,7 @@ export interface ReviewDraft {
 export function validateReviewDraft({ score, body }: ReviewDraft): ReviewProblem[] {
   const problems: ReviewProblem[] = [];
   if (score < 1 || score > 5) problems.push('ratingRequired');
-  if (body.trim().length < MIN_REVIEW_BODY) problems.push('bodyTooShort');
+  if (body.trim().length > MAX_REVIEW_BODY) problems.push('bodyTooLong');
   return problems;
 }
 

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { COUNTRY_CODES } from '@/i18n/types';
 import type { CountryCode } from '@/i18n/types';
-import { MIN_REVIEW_BODY, validateReviewDraft } from '@/lib/app/reviewRules';
-import { createReview, listReviews } from '@/server/reviewStore';
+import { MAX_REVIEW_BODY, validateReviewDraft } from '@/lib/app/reviewRules';
+import { currentUserEmail } from '@/server/auth/currentUser';
+import { createReview, listReviews, toPublicReview } from '@/server/reviewStore';
 
 /**
  * 후기 목록 조회와 등록.
@@ -42,7 +43,9 @@ export async function GET(request: Request) {
     limit,
   });
 
-  return NextResponse.json(result);
+  // 작성자 이메일은 내려보내지 않고, 보는 사람이 쓴 후기인지만 표시한다.
+  const viewer = currentUserEmail(request);
+  return NextResponse.json({ ...result, items: result.items.map((r) => toPublicReview(r, viewer)) });
 }
 
 export async function POST(request: Request) {
@@ -70,13 +73,14 @@ export async function POST(request: Request) {
   // 화면에서 먼저 막지만 서버도 같은 규칙으로 한 번 더 본다.
   const problems = validateReviewDraft({ score, body });
   if (problems.length > 0) {
-    return NextResponse.json({ error: problems[0], minBody: MIN_REVIEW_BODY }, { status: 422 });
+    return NextResponse.json({ error: problems[0], maxBody: MAX_REVIEW_BODY }, { status: 422 });
   }
 
   const photoUrls = Array.isArray(draft.photoUrls)
     ? draft.photoUrls.filter((url): url is string => typeof url === 'string' && url.length > 0)
     : [];
 
-  const review = createReview({ productId: draft.productId, score, body: body.trim(), photoUrls });
-  return NextResponse.json(review, { status: 201 });
+  const author = currentUserEmail(request);
+  const review = createReview({ productId: draft.productId, score, body: body.trim(), photoUrls, authorEmail: author });
+  return NextResponse.json(toPublicReview(review, author), { status: 201 });
 }

@@ -1,4 +1,5 @@
 import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
+import { readAccessToken } from '@/lib/auth/session';
 import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
 
 /**
@@ -22,9 +23,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // 로그인했으면 토큰을 붙인다. 서버는 이걸로 '내가 쓴 후기'를 구분한다.
+  const token = typeof window === 'undefined' ? null : readAccessToken();
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`);
+
   let response: Response;
   try {
-    response = await fetch(`${BASE}${path}`, init);
+    response = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
     // 네트워크가 끊겼거나 서버가 죽은 경우. 화면에서는 둘을 구분하지 않는다.
     throw new ApiError('network', 0);
@@ -34,6 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(`http ${response.status}`, response.status);
   }
 
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -145,6 +152,8 @@ export interface ReviewDto {
   body: string;
   tags: AllergenCode[];
   photoUrls: string[];
+  /** 로그인한 내가 쓴 후기면 true (삭제 버튼을 보여 준다) */
+  mine: boolean;
 }
 
 export interface ReviewListDto {
@@ -181,6 +190,11 @@ export const reviewApi = {
     if (country) params.set('country', country);
 
     return request<ReviewListDto>(`/api/reviews?${params.toString()}`);
+  },
+
+  /** 내가 쓴 후기 삭제. 남의 후기면 ApiError(403), 로그인 안 했으면 401 */
+  remove(id: string): Promise<void> {
+    return request<void>(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 
   create(payload: CreateReviewParams): Promise<ReviewDto> {

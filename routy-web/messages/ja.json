@@ -318,7 +318,10 @@
       "retry": "再試行",
       "more": "もっと見る",
       "loadingMore": "読み込み中…",
-      "back": "メインに戻る"
+      "back": "メインに戻る",
+      "delete": "レビューを削除",
+      "deleteConfirm": "このレビューを削除しますか？元に戻せません。",
+      "deleteFailed": "レビューを削除できませんでした。もう一度お試しください。"
     },
     "reviewForm": {
       "back": "レビュー一覧へ",
@@ -342,8 +345,8 @@
       "ratingNone": "評価が選ばれていません",
       "ratingChosen": "5点中{n}点を選択",
       "ratingRequired": "評価を選んでください。",
-      "bodyTooShort": "{min}文字以上で書いてください。",
-      "bodyCount": "{count} / {min}文字",
+      "bodyTooLong": "{max}文字まで書けます。",
+      "bodyCount": "{count} / {max}文字",
       "submitting": "送信中…",
       "submitFailed": "レビューを登録できませんでした。もう一度お試しください。",
       "waitForUpload": "写真のアップロードが終わるまでお待ちください。",

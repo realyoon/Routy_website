@@ -318,7 +318,10 @@
       "retry": "다시 시도",
       "more": "더 보기",
       "loadingMore": "불러오는 중…",
-      "back": "메인으로 돌아가기"
+      "back": "메인으로 돌아가기",
+      "delete": "후기 삭제",
+      "deleteConfirm": "이 후기를 삭제할까요? 삭제하면 되돌릴 수 없어요.",
+      "deleteFailed": "후기를 삭제하지 못했어요. 다시 시도해 주세요."
     },
     "reviewForm": {
       "back": "후기 목록으로",
@@ -342,8 +345,8 @@
       "ratingNone": "별점을 선택하지 않았습니다",
       "ratingChosen": "5점 만점에 {n}점 선택됨",
       "ratingRequired": "별점을 선택해주세요.",
-      "bodyTooShort": "{min}자 이상 작성해주세요.",
-      "bodyCount": "{count} / {min}자",
+      "bodyTooLong": "{max}자까지 작성할 수 있어요.",
+      "bodyCount": "{count} / {max}자",
       "submitting": "등록 중…",
       "submitFailed": "후기 등록에 실패했어요, 다시 시도해주세요.",
       "waitForUpload": "사진 업로드가 끝날 때까지 기다려주세요.",
