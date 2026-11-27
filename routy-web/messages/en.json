@@ -167,8 +167,19 @@
         "success": "Verified!",
         "fail": "Verification failed · Resend to try again",
         "expired": "Verification failed (time expired)",
-        "required": "Verify your email first"
-      }
+        "required": "Verify your email first",
+        "sending": "Sending…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "This email is already registered",
+          "RATE_LIMITED": "Too many requests. Please try again later",
+          "EMAIL_SEND_FAILED": "We couldn't send the email. Please try again later",
+          "network": "Couldn't reach the server. Please try again later",
+          "CODE_RESEND_TOO_SOON": "You can resend in 60 seconds"
+        }
+      },
+      "requiredNote": "The fields above are required",
+      "googleNeedOnboarding": "Please choose \"Add skin type & allergens\" or \"Skip\" first",
+      "googleNotConfigured": "Google sign-in is not set up yet"
     },
     "errors": {
       "ageBandRequired": "Select your age range",
@@ -184,7 +195,50 @@
       "passwordTooShort": "Password must be at least 8 characters",
       "userIdRequired": "Please enter your ID",
       "invalidCredentials": "The ID or password is incorrect",
-      "passwordRule": "Check the password rules"
+      "passwordRule": "Check the password rules",
+      "userIdRule": "Use 4–20 lowercase letters or numbers"
+    },
+    "google": {
+      "loading": "Checking your Google account…",
+      "signupTitle": "Finish signing up with Google",
+      "signupSubtitle": "Just a few details and you're ready to go",
+      "emailLabel": "Google account email",
+      "userIdPlaceholder": "4–20 lowercase letters or numbers",
+      "userIdTaken": "This ID is already taken",
+      "countryPlaceholder": "Select",
+      "agreements": {
+        "legend": "Agreements",
+        "all": "Agree to all",
+        "terms": "Terms of Service",
+        "privacy": "Collection and use of personal information",
+        "ageOver14": "I am 14 or older",
+        "sensitiveInfo": "Collection of sensitive info (skin sensitivity, ingredients to avoid)",
+        "marketing": "Event and offer notifications",
+        "required": "(Required)",
+        "optional": "(Optional)"
+      },
+      "consentRequired": "Please agree to the required items",
+      "cta": "Sign up and start",
+      "submitting": "Signing up…",
+      "submitErrors": {
+        "network": "Couldn't reach the server. Please try again shortly",
+        "RATE_LIMITED": "Too many requests. Please try again shortly",
+        "unknown": "Couldn't sign up. Please check your details"
+      },
+      "errorTitle": "Couldn't finish Google sign-in",
+      "errors": {
+        "denied": "Google account selection was cancelled",
+        "state": "The sign-in request expired or is invalid. Please try again",
+        "GOOGLE_NOT_CONFIGURED": "Google sign-in isn't set up yet",
+        "GOOGLE_AUTH_FAILED": "Couldn't verify your Google account. Please try again",
+        "ACCOUNT_LOCKED": "Your account is temporarily locked. Please try again later",
+        "RATE_LIMITED": "Too many requests. Please try again shortly",
+        "INVALID_SIGNUP_TOKEN": "Your sign-up time ran out. Please try Google again",
+        "EMAIL_TAKEN": "This email is already registered. Please sign in with Google again",
+        "network": "Couldn't reach the server. Please try again shortly"
+      },
+      "retry": "Try Google again",
+      "backToLogin": "Back to sign in"
     }
   },
   "welcome": {
@@ -225,9 +279,14 @@
       "categoryLabel": "Category filter",
       "listLabel": "Popularity ranking",
       "rank": "No. {rank}",
-      "stores": "{count} stores",
-      "soldOut": "Sold out",
-      "viewAll": "See full ranking"
+      "viewAll": "See full ranking",
+      "title": "K-beauty <mark>everyone's buying</mark> now",
+      "demoBadge": "Demo Ranking • Sample Data",
+      "categoryAll": "All",
+      "loading": "Loading ranking…",
+      "loadFailed": "Couldn't load the ranking.",
+      "retry": "Try again",
+      "noReviews": "No reviews"
     },
     "chat": {
       "title": "Routy assistant",
@@ -299,6 +358,47 @@
     },
     "pager": {
       "viewRanking": "See popular ranking"
+    },
+    "product": {
+      "back": "Back to ranking",
+      "loading": "Loading product…",
+      "notFound": "This product couldn't be found.",
+      "loadFailed": "Couldn't load the product.",
+      "retry": "Try again",
+      "info": {
+        "price": "Price",
+        "ranking": "Ranking",
+        "rankingValue": "#{rank} in {category}",
+        "caution": "Watch-outs",
+        "cautionCount": "{count} included",
+        "cautionNone": "None"
+      },
+      "tabsLabel": "Product info tabs",
+      "tabs": {
+        "reviews": "Reviews {count}",
+        "ingredients": "Ingredients"
+      },
+      "summary": {
+        "label": "Rating summary",
+        "count": "{count} reviews",
+        "distribution": "Reviews by rating",
+        "score": "{n}★",
+        "scoreCount": "{n} stars: {count}"
+      },
+      "ingredients": {
+        "keyTitle": "Key ingredients",
+        "cautionTitle": "Allergens & ingredients to avoid",
+        "cautionCount": "{count} included",
+        "free": "None included",
+        "contains": "Included",
+        "none": "None",
+        "note": "Ingredient info is demo data copied from package labels. Containing an ingredient doesn't guarantee any specific effect."
+      },
+      "write": "Write a review",
+      "written": "Your review was posted",
+      "sheet": {
+        "close": "Close"
+      }
     }
   },
   "start": {

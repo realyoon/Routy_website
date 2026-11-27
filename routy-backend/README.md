@@ -56,6 +56,15 @@ API 문서: http://localhost:8000/docs
 - `EMAIL_BACKEND=console`이면 서버가 켜질 때 경고가 찍힌다 (이 방식은 인증 코드를 서버 화면에 찍기 때문에 운영에서 쓰면 안 됨)
 - 예상 못 한 오류(버그)는 `INTERNAL_ERROR`(500)로 응답하고 `[routy.errors] 처리 중 오류: GET /경로`와 상세 내용을 로그에 남긴다. 이 응답에도 CORS 헤더가 붙어서 브라우저에 "CORS 에러"가 아닌 실제 500으로 보인다
 
+## Google 로그인 설정
+
+1. Google Cloud 콘솔 > API 및 서비스 > 사용자 인증 정보에서 **OAuth 클라이언트 ID**(웹 애플리케이션)를 만든다
+2. 승인된 리디렉션 URI에 언어별 주소 4개를 넣는다: `http://localhost:3000/ko/auth/google/callback`, `/en/…`, `/ja/…`, `/zh-CN/…` (운영 도메인도 같은 모양으로)
+3. 백엔드 `.env`에 `GOOGLE_CLIENT_ID`·`GOOGLE_CLIENT_SECRET`, 프론트 `.env.local`에 같은 ID를 `NEXT_PUBLIC_GOOGLE_CLIENT_ID`로 넣는다. 시크릿은 백엔드에만 둔다
+4. 돌아올 주소는 `CORS_ORIGINS`에 있는 주소 + `/{언어}/auth/google/callback`만 받는다
+
+Google로 처음 가입한 계정은 비밀번호가 없다(아무도 모르는 값). 아이디·비밀번호 로그인이 필요하면 비밀번호 찾기로 정한다.
+
 ## 테스트
 
 ```bash
@@ -92,6 +101,8 @@ pip freeze > requirements.lock
 | `/signup` | POST | 회원가입 | |
 | `/login` | POST | 로그인 (아이디 + 비밀번호) | |
 | `/find-username` | POST | 아이디를 이메일로 발송 | |
+| `/auth/google` | POST | Google 로그인 (인가 코드) → 가입한 이메일이면 `access_token`, 처음이면 `signup_token` | |
+| `/auth/google/signup` | POST | Google 가입 마무리 (`signup_token` + 아이디·국가·나이대·동의) | |
 | `/password-reset/send-code` | POST | 비밀번호 재설정 인증 코드 발송 | |
 | `/password-reset/verify-code` | POST | 인증 코드 확인 → `reset_token` 발급 | |
 | `/password-reset/confirm` | POST | 새 비밀번호 저장 | |

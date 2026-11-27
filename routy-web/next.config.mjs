@@ -10,11 +10,11 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
  * 예: DEV_LAN_ORIGIN=192.168.0.10   (.env.local 은 git 에 올라가지 않는다)
  * 휴대폰으로 볼 일이 없으면 설정하지 않아도 된다.
  */
-const devLanOrigin = process.env.DEV_LAN_ORIGIN?.trim();
+const devLanOrigins = (process.env.DEV_LAN_ORIGIN ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  ...(devLanOrigin ? { allowedDevOrigins: [devLanOrigin] } : {}),
+  ...(devLanOrigins.length ? { allowedDevOrigins: devLanOrigins } : {}),
 };
 
 export default withNextIntl(nextConfig);

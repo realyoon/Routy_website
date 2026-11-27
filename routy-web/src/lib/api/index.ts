@@ -1,4 +1,5 @@
 import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
+import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
 
 /**
  * 서버와 이야기하는 유일한 통로.
@@ -34,6 +35,97 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return (await response.json()) as T;
+}
+
+/* ------------------------------------------------------------- 인증 API */
+
+/**
+ * 메일 인증과 Google 로그인은 지금 이 Next.js 앱의 /api/auth/* 가 처리한다(Vercel 에서 그대로 동작).
+ * FastAPI 백엔드(routy-backend)에도 같은 기능이 있으니, 백엔드를 배포하면 이 주소를 그쪽으로 바꾸면 된다.
+ */
+const AUTH_BASE = '/api/auth';
+
+/** 오류 응답 { code } 의 code 를 담는다. 네트워크 오류는 'network'. */
+export class BackendError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super(code);
+    this.name = 'BackendError';
+  }
+}
+
+async function backend<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${AUTH_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new BackendError('network', 0);
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new BackendError(typeof data?.code === 'string' ? data.code : 'UNKNOWN', response.status);
+  }
+  return data as T;
+}
+
+export const authApi = {
+  /**
+   * 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN).
+   * 받은 token 은 확인할 때 같이 보내야 한다(서버에 DB 가 없어서 코드 대신 토큰으로 맞춰 본다).
+   */
+  sendVerificationEmail(email: string, lang: string): Promise<{ token: string; expires_in: number }> {
+    return backend('/email/send', { email, lang });
+  },
+  /** 메일로 받은 6자리 코드를 확인한다. 틀리면 CODE_MISMATCH, 만료면 CODE_EXPIRED. */
+  verifyEmail(email: string, code: string, token: string): Promise<{ verified: boolean }> {
+    return backend('/email/verify', { email, code, token });
+  },
+  /**
+   * Google 인가 코드로 로그인한다.
+   * intent 'signup'(회원가입 화면에서 시작)이면 가입 마무리용 토큰, 'login' 이면 로그인 토큰을 준다.
+   */
+  googleLogin(code: string, redirectUri: string, intent: 'login' | 'signup'): Promise<GoogleAuthResult> {
+    return backend('/google', { code, redirect_uri: redirectUri, intent });
+  },
+  /** Google 가입 마무리. 이메일은 가입 토큰 안에 있어서 따로 보내지 않는다. */
+  googleSignup(body: GoogleSignupBody): Promise<TokenResult> {
+    return backend('/google/signup', body);
+  },
+};
+
+export interface TokenResult {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+}
+
+export type GoogleAuthResult =
+  | ({ status: 'login'; email: string } & TokenResult)
+  | { status: 'signup'; email: string; signup_token: string };
+
+export interface GoogleSignupBody {
+  signup_token: string;
+  username: string;
+  /** 백엔드 국가 코드(대문자): JP·KR·CN·TW·US·OTHER */
+  country: string;
+  language: string;
+  age_group: AgeBandCode;
+  skin_type: SkinTypeCode | null;
+  sensitivity: 'NONE' | 'SOMETIMES' | 'OFTEN';
+  avoided_ingredients: string[];
+  agreements: {
+    terms: boolean;
+    privacy: boolean;
+    age_over_14: boolean;
+    sensitive_info: boolean;
+    marketing: boolean;
+  };
 }
 
 /* ------------------------------------------------------------------ 후기 */
@@ -97,6 +189,34 @@ export const reviewApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+  },
+};
+
+/* ------------------------------------------------------------------ 제품 */
+
+export interface ReviewSummaryDto {
+  count: number;
+  average: number;
+  /** 별점별 후기 수. [5점, 4점, 3점, 2점, 1점] */
+  distribution: [number, number, number, number, number];
+}
+
+export interface ProductDto extends RankedProduct {
+  /** 목록이면 목록 안 순위, 상세면 카테고리 안 순위 */
+  rank: number;
+  summary: ReviewSummaryDto;
+}
+
+export const productApi = {
+  /** 인기 순위. category 를 비우면 전체 */
+  list(category?: CategoryKey): Promise<{ items: ProductDto[] }> {
+    const query = category ? `?category=${encodeURIComponent(category)}` : '';
+    return request<{ items: ProductDto[] }>(`/api/products${query}`);
+  },
+
+  /** 없는 제품이면 ApiError(status 404) */
+  get(id: string): Promise<ProductDto> {
+    return request<ProductDto>(`/api/products/${encodeURIComponent(id)}`);
   },
 };
 

@@ -167,8 +167,19 @@
         "success": "验证成功！",
         "fail": "验证失败 · 请重新发送后再试",
         "expired": "验证失败（已超时）",
-        "required": "请先完成邮箱验证"
-      }
+        "required": "请先完成邮箱验证",
+        "sending": "发送中…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "该邮箱已注册",
+          "RATE_LIMITED": "请求过于频繁，请稍后再试",
+          "EMAIL_SEND_FAILED": "邮件发送失败，请稍后再试",
+          "network": "无法连接服务器，请稍后再试",
+          "CODE_RESEND_TOO_SOON": "60秒后可重新发送"
+        }
+      },
+      "requiredNote": "以上为必填项",
+      "googleNeedOnboarding": "请先选择“填写肤质及过敏成分”或“跳过”",
+      "googleNotConfigured": "尚未设置 Google 登录"
     },
     "errors": {
       "ageBandRequired": "请选择年龄段",
@@ -184,7 +195,50 @@
       "passwordTooShort": "密码至少需要 8 位",
       "userIdRequired": "请输入ID",
       "invalidCredentials": "ID或密码不正确",
-      "passwordRule": "请检查密码规则"
+      "passwordRule": "请检查密码规则",
+      "userIdRule": "ID 须为 4~20 位小写英文字母或数字"
+    },
+    "google": {
+      "loading": "正在确认 Google 账号…",
+      "signupTitle": "使用 Google 完成注册",
+      "signupSubtitle": "只需填写几项即可开始使用",
+      "emailLabel": "Google 账号邮箱",
+      "userIdPlaceholder": "4~20 位小写字母或数字",
+      "userIdTaken": "该 ID 已被使用",
+      "countryPlaceholder": "请选择",
+      "agreements": {
+        "legend": "条款同意",
+        "all": "全部同意",
+        "terms": "同意使用条款",
+        "privacy": "同意收集和使用个人信息",
+        "ageOver14": "我已年满 14 周岁",
+        "sensitiveInfo": "同意收集敏感信息（皮肤敏感度、需避开的成分）",
+        "marketing": "接收活动与优惠通知",
+        "required": "（必选）",
+        "optional": "（可选）"
+      },
+      "consentRequired": "请同意必选项目",
+      "cta": "注册并开始",
+      "submitting": "注册中…",
+      "submitErrors": {
+        "network": "无法连接服务器，请稍后再试",
+        "RATE_LIMITED": "请求过多，请稍后再试",
+        "unknown": "注册失败，请检查填写内容"
+      },
+      "errorTitle": "未能完成 Google 登录",
+      "errors": {
+        "denied": "已取消选择 Google 账号",
+        "state": "登录请求已过期或无效，请重试",
+        "GOOGLE_NOT_CONFIGURED": "尚未设置 Google 登录",
+        "GOOGLE_AUTH_FAILED": "无法确认 Google 账号，请重试",
+        "ACCOUNT_LOCKED": "账号暂时被锁定，请稍后再试",
+        "RATE_LIMITED": "请求过多，请稍后再试",
+        "INVALID_SIGNUP_TOKEN": "注册有效时间已过，请重新使用 Google 登录",
+        "EMAIL_TAKEN": "该邮箱已注册，请重新使用 Google 登录",
+        "network": "无法连接服务器，请稍后再试"
+      },
+      "retry": "重新使用 Google 登录",
+      "backToLogin": "返回登录页面"
     }
   },
   "welcome": {
@@ -225,9 +279,14 @@
       "categoryLabel": "分类筛选",
       "listLabel": "热门排行",
       "rank": "第{rank}名",
-      "stores": "{count}家门店",
-      "soldOut": "已售罄",
-      "viewAll": "查看完整排行"
+      "viewAll": "查看完整排行",
+      "title": "现在<mark>最多人买</mark>的韩妆",
+      "demoBadge": "演示排行 • 示例数据",
+      "categoryAll": "全部",
+      "loading": "正在加载排行…",
+      "loadFailed": "无法加载排行。",
+      "retry": "重试",
+      "noReviews": "暂无评价"
     },
     "chat": {
       "title": "Routy 助手",
@@ -299,6 +358,47 @@
     },
     "pager": {
       "viewRanking": "查看热门排行"
+    },
+    "product": {
+      "back": "返回排行",
+      "loading": "正在加载商品信息…",
+      "notFound": "找不到该商品。",
+      "loadFailed": "无法加载商品信息。",
+      "retry": "重试",
+      "info": {
+        "price": "价格",
+        "ranking": "排行",
+        "rankingValue": "{category}第{rank}名",
+        "caution": "注意成分",
+        "cautionCount": "含{count}种",
+        "cautionNone": "无"
+      },
+      "tabsLabel": "商品信息标签",
+      "tabs": {
+        "reviews": "评价 {count}",
+        "ingredients": "成分"
+      },
+      "summary": {
+        "label": "评分概览",
+        "count": "{count}条评价",
+        "distribution": "各评分评价数",
+        "score": "{n}分",
+        "scoreCount": "{n}分 {count}条"
+      },
+      "ingredients": {
+        "keyTitle": "主要成分",
+        "cautionTitle": "过敏·需避开的成分",
+        "cautionCount": "含{count}种",
+        "free": "不含",
+        "contains": "含有",
+        "none": "无",
+        "note": "成分信息为根据包装标示整理的演示数据。含有某成分并不保证特定功效。"
+      },
+      "write": "写评价",
+      "written": "评价已发布",
+      "sheet": {
+        "close": "关闭"
+      }
     }
   },
   "start": {

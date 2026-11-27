@@ -57,6 +57,9 @@ class ErrorCode(str, Enum):
     ROUTE_TOO_MANY_STORES = "ROUTE_TOO_MANY_STORES"
     ROUTE_NO_OPEN_ORDER = "ROUTE_NO_OPEN_ORDER"
     ROUTE_DAILY_LIMIT_REACHED = "ROUTE_DAILY_LIMIT_REACHED"
+    GOOGLE_NOT_CONFIGURED = "GOOGLE_NOT_CONFIGURED"
+    GOOGLE_AUTH_FAILED = "GOOGLE_AUTH_FAILED"
+    INVALID_SIGNUP_TOKEN = "INVALID_SIGNUP_TOKEN"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
@@ -107,6 +110,9 @@ ERRORS: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.ROUTE_TOO_MANY_STORES: (422, "매장 5곳 안에서 꼭 사기 제품을 모두 살 수 없습니다"),
     ErrorCode.ROUTE_NO_OPEN_ORDER: (422, "영업시간 안에 모든 매장을 돌 수 있는 순서가 없습니다"),
     ErrorCode.ROUTE_DAILY_LIMIT_REACHED: (429, "오늘 쓸 수 있는 루트 횟수를 모두 썼습니다"),
+    ErrorCode.GOOGLE_NOT_CONFIGURED: (503, "Google 로그인 설정이 아직 되어 있지 않습니다"),
+    ErrorCode.GOOGLE_AUTH_FAILED: (400, "Google 계정 확인에 실패했습니다. 다시 시도해주세요"),
+    ErrorCode.INVALID_SIGNUP_TOKEN: (400, "가입 가능 시간이 지났습니다. Google 로그인을 다시 해주세요"),
     ErrorCode.INTERNAL_ERROR: (500, "서버에 문제가 생겼습니다. 잠시 후 다시 시도해주세요"),
 }
 

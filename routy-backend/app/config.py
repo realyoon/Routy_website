@@ -21,7 +21,8 @@ if EMAIL_BACKEND not in ("smtp", "console"):
     raise RuntimeError("EMAIL_BACKEND는 smtp 또는 console 이어야 합니다")
 
 GMAIL_ADDRESS = os.getenv("GMAIL_ADDRESS")
-GMAIL_PASSWORD = os.getenv("GMAIL_PASSWORD")
+# 앱 비밀번호는 Google 화면에 4자씩 띄어서 보이므로, 그대로 붙여 넣어도 되게 공백을 뺀다
+GMAIL_PASSWORD = (os.getenv("GMAIL_PASSWORD") or "").replace(" ", "") or None
 
 # 로그: 수준(DEBUG/INFO/WARNING/ERROR)과 파일 위치(비우면 화면에만)
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").strip().upper()
@@ -40,6 +41,13 @@ CORS_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+
+# Google 로그인 (OAuth). 클라이언트 ID는 공개 값이라 프론트에도 같은 값을 넣고, 시크릿은 이 서버 .env에만 둔다
+# 둘 중 하나라도 비어 있으면 Google 로그인 API는 GOOGLE_NOT_CONFIGURED를 돌려준다
+GOOGLE_CLIENT_ID = (os.getenv("GOOGLE_CLIENT_ID") or "").strip() or None
+GOOGLE_CLIENT_SECRET = (os.getenv("GOOGLE_CLIENT_SECRET") or "").strip() or None
+GOOGLE_TIMEOUT_SECONDS = 5
+GOOGLE_SIGNUP_TOKEN_EXPIRE_MINUTES = 15   # Google 확인 후 가입 마무리 화면에서 쓸 수 있는 시간
 
 # 약관 버전: 약관 내용을 바꾸면 날짜를 올린다
 TERMS_VERSION = "2026-10-06"

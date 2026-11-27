@@ -1,7 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { authApi, BackendError } from '@/lib/api';
 import clsx from 'clsx';
 import Input from '@/components/ui/Input';
 import type { AuthErrorKey } from '@/i18n/types';
@@ -27,13 +28,24 @@ const SECONDARY_BUTTON = clsx(
 // 비활성 버튼은 흐리게 하고 클릭을 받지 않는다.
 const DISABLED_BUTTON = 'dimmed disabled:pointer-events-none disabled:cursor-not-allowed';
 
+// 화면에 따로 안내하는 발송 오류. 그 밖의 오류는 EMAIL_SEND_FAILED 문구로 보여 준다.
+const SEND_ERROR_CODES = ['EMAIL_TAKEN', 'RATE_LIMITED', 'CODE_RESEND_TOO_SOON', 'EMAIL_SEND_FAILED', 'network'];
+
+// 확인 오류 코드 → 화면 상태. 틀렸거나(횟수 초과·발송 기록 없음 포함) 만료면 재발송해야 다시 할 수 있다.
+const CHECK_RESULT: Record<string, 'wrong' | 'expired'> = {
+  CODE_MISMATCH: 'wrong',
+  TOO_MANY_ATTEMPTS: 'wrong',
+  VERIFICATION_NOT_FOUND: 'wrong',
+  CODE_EXPIRED: 'expired',
+};
+
 interface EmailVerifyFieldProps {
   /** 부모가 가입을 시도했는데 아직 인증 전이면 true. 이메일 칸에 안내를 띄운다. */
   required?: boolean;
 }
 
 /**
- * 회원가입 이메일 인증 칸. 서버가 없어 demoVerification 의 고정 코드로 흉내만 낸다.
+ * 회원가입 이메일 인증 칸. 코드 발송과 확인은 서버(/api/auth/email/send, /api/auth/email/verify)가 한다.
  * 상태는 전부 emailVerifyStore 에 있어서 언어를 바꿔 다시 마운트돼도 이어진다.
  * ref 는 이메일 <input> 에 붙는다(부모가 포커스·스크롤에 쓴다).
  */
@@ -51,12 +63,17 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
   const setEmail = useEmailVerifyStore((s) => s.setEmail);
   const markSent = useEmailVerifyStore((s) => s.markSent);
   const setCode = useEmailVerifyStore((s) => s.setCode);
-  const submitCode = useEmailVerifyStore((s) => s.submitCode);
+  const finishCheck = useEmailVerifyStore((s) => s.finishCheck);
   const expire = useEmailVerifyStore((s) => s.expire);
   const codeLocked = useEmailVerifyStore(selectIsCodeLocked);
 
   const [formatError, setFormatError] = useState<AuthErrorKey | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const locale = useLocale();
 
   const isVerified = status === 'verified';
   // 발송한 적이 있고 인증 전이면 만료 카운트를 위해 시계를 돌린다.
@@ -77,38 +94,71 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
 
   const codeLeft = getRemainingSec(sentAt, now);
   // 재발송 대기 시간은 두지 않는다. 인증 전이면 언제든 다시 보낼 수 있다.
-  const sendDisabled = isVerified;
+  const sendDisabled = isVerified || sending;
 
   const sendLabel = isVerified
     ? t('emailVerify.verified')
-    : status === 'idle'
+    : sending
+      ? t('emailVerify.sending')
+      : status === 'idle'
       ? t('emailVerify.send')
       : t('emailVerify.resend');
 
-  const onSend = () => {
+  const onSend = async () => {
+    if (sending) return;
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
       setFormatError(parsed.error.issues[0].message as AuthErrorKey);
       return;
     }
     setFormatError(null);
-    // 실제 메일은 보내지 않는다. 발송 시각만 남긴다.
-    markSent(Date.now());
+    setSendError(null);
+    setSending(true);
+    try {
+      // 백엔드가 인증 코드를 만들어 메일로 보낸다. 성공하면 발송 시각부터 10분을 센다.
+      const { token } = await authApi.sendVerificationEmail(email.trim(), locale);
+      markSent(Date.now(), token);
+    } catch (error) {
+      const code = error instanceof BackendError ? error.code : 'network';
+      setSendError(SEND_ERROR_CODES.includes(code) ? code : 'EMAIL_SEND_FAILED');
+    } finally {
+      setSending(false);
+    }
   };
 
-  const onConfirm = () => {
-    if (codeLocked) return;
-    submitCode(Date.now());
+  const onConfirm = async () => {
+    if (codeLocked || checking) return;
+    if (getRemainingSec(sentAt, Date.now()) === 0) {
+      expire();
+      return;
+    }
+    setCheckError(null);
+    setChecking(true);
+    try {
+      await authApi.verifyEmail(email.trim(), code, useEmailVerifyStore.getState().token);
+      finishCheck('success');
+    } catch (error) {
+      const errorCode = error instanceof BackendError ? error.code : 'network';
+      const result = CHECK_RESULT[errorCode];
+      if (result) finishCheck(result);
+      // 서버에 닿지 못했거나 요청이 너무 많으면 잠그지 않고 안내만 띄운다. 같은 코드로 다시 누를 수 있다.
+      else setCheckError(errorCode === 'RATE_LIMITED' ? 'RATE_LIMITED' : 'network');
+    } finally {
+      setChecking(false);
+    }
   };
 
   const emailError = formatError
     ? tError(formatError)
-    : required && !isVerified
+    : sendError
+      ? t(`emailVerify.sendErrors.${sendError}`)
+      : required && !isVerified
       ? t('emailVerify.required')
       : undefined;
 
-  const codeError =
-    status === 'failed'
+  const codeError = checkError
+    ? t(`emailVerify.sendErrors.${checkError}`)
+    : status === 'failed'
       ? t('emailVerify.fail')
       : status === 'expired'
         ? t('emailVerify.expired')
@@ -128,6 +178,7 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
         dim={isVerified}
         onChange={(event) => {
           setFormatError(null);
+          setSendError(null);
           setEmail(event.target.value);
         }}
         error={emailError}
@@ -155,7 +206,10 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
             disabled={codeLocked}
             // 인증 성공만 줄 전체를 흐린다. 실패·시간 초과는 빨간 안내가 약해지지 않게 흐리지 않는다.
             dim={isVerified}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              setCheckError(null);
+              setCode(event.target.value);
+            }}
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
               // 회원가입 폼 전체가 제출되지 않게 막고 확인만 누른다.
@@ -168,8 +222,8 @@ const EmailVerifyField = forwardRef<HTMLInputElement, EmailVerifyFieldProps>(fun
               <button
                 type="button"
                 onClick={onConfirm}
-                disabled={codeLocked}
-                className={clsx(SECONDARY_BUTTON, codeLocked && DISABLED_BUTTON)}
+                disabled={codeLocked || checking}
+                className={clsx(SECONDARY_BUTTON, (codeLocked || checking) && DISABLED_BUTTON)}
               >
                 {t('emailVerify.confirm')}
               </button>

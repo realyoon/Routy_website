@@ -1,29 +1,10 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
-import ReviewFab from '@/components/app/ReviewFab';
-import ReviewsPanel from '@/components/app/ReviewsPanel';
-import ReviewsTopBar from '@/components/app/ReviewsTopBar';
+import { redirect } from '@/i18n/navigation';
 
 /**
- * 화면 2 — 후기 목록. 메인 화면과 같은 웹앱 프레임이다.
- * 데스크톱(441px 이상)에서는 440px 폭으로 가운데 고정하고 양옆은 배경색과 1px 선으로 비운다.
- * 모바일에서는 꽉 채운다. 상단 바는 스크롤 영역 바깥, 작성 버튼은 프레임 안쪽 우측 하단에 떠 있다.
+ * 예전 후기 화면 주소. 후기는 이제 인기 순위에서 제품을 눌러 들어간 제품 화면
+ * (/app/products/[id])에서 보고 쓴다. 북마크나 예전 링크로 들어오면 인기 순위로 보낸다.
  */
-export default function AppReviewsPage() {
-  const t = useTranslations('app');
-
-  return (
-    <main className="h-[100dvh] bg-white min-[441px]:bg-frame-canvas">
-      <div className="relative mx-auto flex h-full w-full max-w-[440px] flex-col overflow-hidden bg-white font-glow text-glow-ink min-[441px]:border-x min-[441px]:border-glow-outline">
-        <ReviewsTopBar title={t('tabs.reviews')} backHref="/app" backLabel={t('reviews.back')} />
-
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <ReviewsPanel />
-        </div>
-
-        <ReviewFab />
-      </div>
-    </main>
-  );
+export default async function LegacyReviewsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  redirect({ href: '/app', locale });
 }

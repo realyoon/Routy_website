@@ -17,7 +17,8 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import Select from '@/components/ui/Select';
 import { useRouter } from '@/i18n/navigation';
 import { AGE_BAND_CODES, COUNTRY_CODES } from '@/i18n/types';
-import type { AuthErrorKey } from '@/i18n/types';
+import type { AgeBandCode, AuthErrorKey, CountryCode } from '@/i18n/types';
+import { startGoogleLogin } from '@/lib/auth/google';
 import { getPasswordConfirmState, signupSchema } from '@/lib/validation/auth';
 import type { SignupFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
@@ -81,6 +82,7 @@ export default function SignupPage() {
     register,
     control,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -147,6 +149,31 @@ export default function SignupPage() {
 
     useEmailVerifyStore.getState().reset();
     router.push('/welcome');
+  };
+
+  /**
+   * Google로 계속하기. 피부타입 작성하기나 건너뛰기를 고르기 전에는 막는다.
+   * 고른 뒤에는 지금까지 쓴 값(비밀번호·이메일 제외)을 남기고 Google 계정 선택 화면으로 보낸다.
+   * 돌아오면 /auth/google/callback 이 그 값을 가입 마무리 화면에 채워 준다.
+   */
+  const onGoogle = () => {
+    const chosen = onboardingMode !== 'IDLE' || skinType !== null;
+    if (!chosen) {
+      showToast(t('googleNeedOnboarding'));
+      return;
+    }
+    const values = getValues();
+    const started = startGoogleLogin(locale, {
+      userId: values.userId ?? '',
+      // 화면의 선택지에서만 고르므로 코드 값이다. 콜백 화면이 읽을 때 다시 걸러 낸다.
+      countryCode: (values.countryCode ?? '') as CountryCode | '',
+      ageBand: (values.ageBand ?? '') as AgeBandCode | '',
+      skinType,
+      isSensitive,
+      presetAvoided,
+      customAvoided,
+    });
+    if (!started) showToast(t('googleNotConfigured'));
   };
 
   return (
@@ -269,6 +296,12 @@ export default function SignupPage() {
             </div>
           </section>
 
+          {/* 필수 칸(아이디~나이대)과 선택 칸(피부타입·알레르기)을 옅은 선으로 나눈다. */}
+          <div className="flex flex-col gap-1.5">
+            <span className="h-px w-full bg-glow-outline/30" aria-hidden="true" />
+            <p className="text-[12.5px] font-medium leading-[18px] text-glow-inkMuted">{t('requiredNote')}</p>
+          </div>
+
           {/* 온보딩 진입. 기본 상태에서 아래 입력란은 보이지 않는다. */}
           <section className="flex flex-col">
             <div className="flex items-stretch gap-2">
@@ -337,7 +370,7 @@ export default function SignupPage() {
             <span className="h-px flex-1 bg-glow-outline" />
           </div>
 
-          <Button variant="outline" fullWidth onClick={() => showToast(tLogin('soonToast'))}>
+          <Button variant="outline" fullWidth onClick={onGoogle}>
             <IconBrandGoogle size={20} stroke={1.8} aria-hidden="true" className="shrink-0 text-glow-ink" />
             {tLogin('social.google')}
           </Button>

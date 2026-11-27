@@ -167,8 +167,19 @@
         "success": "認証成功！",
         "fail": "認証失敗・再送信してもう一度お試しください",
         "expired": "認証失敗（時間切れ）",
-        "required": "メール認証を完了してください"
-      }
+        "required": "メール認証を完了してください",
+        "sending": "送信中…",
+        "sendErrors": {
+          "EMAIL_TAKEN": "このメールアドレスはすでに登録されています",
+          "RATE_LIMITED": "リクエストが多すぎます。しばらくしてから再度お試しください",
+          "EMAIL_SEND_FAILED": "メールを送信できませんでした。しばらくしてから再度お試しください",
+          "network": "サーバーに接続できませんでした。しばらくしてから再度お試しください",
+          "CODE_RESEND_TOO_SOON": "60秒後に再送できます"
+        }
+      },
+      "requiredNote": "上の項目は必須入力です",
+      "googleNeedOnboarding": "先に「肌タイプ・アレルギー成分を入力」または「スキップ」を選んでください",
+      "googleNotConfigured": "Googleログインはまだ設定されていません"
     },
     "errors": {
       "ageBandRequired": "年代を選択してください",
@@ -184,7 +195,50 @@
       "passwordTooShort": "パスワードは8文字以上で入力してください",
       "userIdRequired": "ID を入力してください",
       "invalidCredentials": "ID またはパスワードが正しくありません",
-      "passwordRule": "パスワードのルールを確認してください"
+      "passwordRule": "パスワードのルールを確認してください",
+      "userIdRule": "IDは英小文字と数字で4〜20文字にしてください"
+    },
+    "google": {
+      "loading": "Googleアカウントを確認しています…",
+      "signupTitle": "Googleで登録を完了",
+      "signupSubtitle": "いくつか入力するだけですぐに始められます",
+      "emailLabel": "Googleアカウントのメール",
+      "userIdPlaceholder": "英小文字・数字 4〜20文字",
+      "userIdTaken": "このIDはすでに使われています",
+      "countryPlaceholder": "選択",
+      "agreements": {
+        "legend": "規約への同意",
+        "all": "すべてに同意",
+        "terms": "利用規約に同意",
+        "privacy": "個人情報の収集・利用に同意",
+        "ageOver14": "14歳以上です",
+        "sensitiveInfo": "センシティブ情報（肌の敏感さ・避けたい成分）の収集に同意",
+        "marketing": "イベント・特典のお知らせを受け取る",
+        "required": "（必須）",
+        "optional": "（任意）"
+      },
+      "consentRequired": "必須項目に同意してください",
+      "cta": "登録してはじめる",
+      "submitting": "登録中…",
+      "submitErrors": {
+        "network": "サーバーに接続できませんでした。しばらくしてからもう一度お試しください",
+        "RATE_LIMITED": "リクエストが多すぎます。しばらくしてからもう一度お試しください",
+        "unknown": "登録できませんでした。入力内容をご確認ください"
+      },
+      "errorTitle": "Googleログインを完了できませんでした",
+      "errors": {
+        "denied": "Googleアカウントの選択がキャンセルされました",
+        "state": "ログインリクエストの期限が切れたか、正しくありません。もう一度お試しください",
+        "GOOGLE_NOT_CONFIGURED": "Googleログインはまだ設定されていません",
+        "GOOGLE_AUTH_FAILED": "Googleアカウントを確認できませんでした。もう一度お試しください",
+        "ACCOUNT_LOCKED": "アカウントが一時的にロックされています。しばらくしてからお試しください",
+        "RATE_LIMITED": "リクエストが多すぎます。しばらくしてからもう一度お試しください",
+        "INVALID_SIGNUP_TOKEN": "登録の有効時間が過ぎました。Googleでもう一度お試しください",
+        "EMAIL_TAKEN": "このメールはすでに登録されています。Googleでもう一度ログインしてください",
+        "network": "サーバーに接続できませんでした。しばらくしてからもう一度お試しください"
+      },
+      "retry": "Googleでもう一度試す",
+      "backToLogin": "ログイン画面に戻る"
     }
   },
   "welcome": {
@@ -225,9 +279,14 @@
       "categoryLabel": "カテゴリー絞り込み",
       "listLabel": "人気ランキング",
       "rank": "{rank}位",
-      "stores": "{count}店舗",
-      "soldOut": "在庫なし",
-      "viewAll": "ランキングをすべて見る"
+      "viewAll": "ランキングをすべて見る",
+      "title": "いま<mark>いちばん売れている</mark>Kビューティー",
+      "demoBadge": "デモランキング • サンプルデータ",
+      "categoryAll": "すべて",
+      "loading": "ランキングを読み込み中…",
+      "loadFailed": "ランキングを読み込めませんでした。",
+      "retry": "もう一度",
+      "noReviews": "レビューなし"
     },
     "chat": {
       "title": "Routy アシスタント",
@@ -299,6 +358,47 @@
     },
     "pager": {
       "viewRanking": "人気ランキングを見る"
+    },
+    "product": {
+      "back": "ランキングに戻る",
+      "loading": "商品情報を読み込み中…",
+      "notFound": "商品が見つかりません。",
+      "loadFailed": "商品情報を読み込めませんでした。",
+      "retry": "もう一度",
+      "info": {
+        "price": "価格",
+        "ranking": "ランキング",
+        "rankingValue": "{category} {rank}位",
+        "caution": "注意成分",
+        "cautionCount": "{count}件含む",
+        "cautionNone": "なし"
+      },
+      "tabsLabel": "商品情報タブ",
+      "tabs": {
+        "reviews": "レビュー {count}",
+        "ingredients": "成分"
+      },
+      "summary": {
+        "label": "評価のまとめ",
+        "count": "レビュー{count}件",
+        "distribution": "評価別レビュー数",
+        "score": "{n}点",
+        "scoreCount": "{n}点 {count}件"
+      },
+      "ingredients": {
+        "keyTitle": "代表成分",
+        "cautionTitle": "アレルギー・避けたい成分",
+        "cautionCount": "{count}件含む",
+        "free": "含まれていません",
+        "contains": "含む",
+        "none": "なし",
+        "note": "成分情報はパッケージ表示を写したデモデータです。成分が含まれていても特定の効果を保証するものではありません。"
+      },
+      "write": "レビューを書く",
+      "written": "レビューを投稿しました",
+      "sheet": {
+        "close": "閉じる"
+      }
     }
   },
   "start": {

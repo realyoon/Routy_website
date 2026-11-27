@@ -57,6 +57,24 @@ export const signupSchema = z.object({
 });
 
 /**
+ * Google 가입 마무리 폼. 이메일·비밀번호는 받지 않는다(Google 이 확인한 이메일을 쓴다).
+ * 이 아이디는 바로 백엔드에 저장되므로 백엔드 규칙(영문 소문자·숫자 4~20자)을 미리 맞춘다.
+ * 대문자는 백엔드가 소문자로 바꿔 저장하므로 여기서도 소문자로 바꿔서 본다.
+ */
+export const googleSignupSchema = z.object({
+  userId: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, { message: key('userIdRequired') })
+    .regex(/^[a-z0-9]{4,20}$/, { message: key('userIdRule') }),
+  countryCode: z.string().min(1, { message: key('countryRequired') }),
+  ageBand: z.string().min(1, { message: key('ageBandRequired') }),
+});
+
+export type GoogleSignupFormValues = z.infer<typeof googleSignupSchema>;
+
+/**
  * 로그인 폼. 아이디와 비밀번호가 있는지만 본다.
  *
  * 아이디는 형식을 따지지 않는다. 형식 검사를 걸면 데모 계정(qwer)처럼 짧은 아이디가 막힌다.
