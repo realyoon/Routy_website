@@ -268,6 +268,8 @@ class StoreWalk(Base):
     to_longitude: Mapped[float] = mapped_column()
     distance_m: Mapped[int] = mapped_column()
     minutes: Mapped[int] = mapped_column()
+    # 지도용 경로 [[위도, 경도], ...] (from→to 방향). []: TMAP이 선을 안 줌 / NULL: 이 칸이 생기기 전 줄 → 다시 부른다
+    path: Mapped[list | None] = mapped_column(JSON, nullable=True)
     computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
 

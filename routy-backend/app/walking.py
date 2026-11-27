@@ -1,6 +1,7 @@
 # 도보 거리·시간 조회 (TMAP 보행자 API, 바꾸려면 request_route만 수정)
 # 현재 위치는 약 50m로 반올림해 보내고 메모리에 20분만 둔다. 실패·한도 초과면 None → 직선거리
 # TMAP 약관: 얻은 데이터는 24시간 넘게 쓰지 않는다
+# 같은 응답에서 지도용 경로 좌표(path)도 꺼낸다 (호출 수는 그대로). 쇼핑 루트만 쓰고 매장 목록에는 넣지 않는다
 
 import json
 import logging
@@ -20,6 +21,8 @@ from sqlalchemy.exc import IntegrityError
 
 from app import database
 from app.config import (
+    ROUTE_PATH_DECIMALS,
+    ROUTE_PATH_MAX_POINTS,
     WALKING_API_KEY,
     WALKING_CACHE_GRID_M,
     WALKING_CACHE_MAX_ITEMS,
@@ -43,10 +46,18 @@ TMAP_URL = "https://apis.openapi.sk.com/tmap/routes/pedestrian?version=1&format=
 DAILY_QUOTA_MARKERS = ("QUOTA",)
 
 
+Point = tuple[float, float]
+
+
+# path: 실제 도보 경로 [(위도, 경도), ...]. TMAP이 선(LineString)을 안 주면 None (거리·시간은 그대로 씀)
 @dataclass(frozen=True)
 class WalkingRoute:
     distance_m: int
     minutes: int
+    path: tuple[Point, ...] | None = None
+
+    def without_path(self) -> "WalkingRoute":
+        return WalkingRoute(self.distance_m, self.minutes) if self.path is not None else self
 
 
 class WalkingUnavailable(Exception):
@@ -79,9 +90,7 @@ def request_route(start: tuple[float, float], end: tuple[float, float]) -> Walki
     )
     try:
         with urllib.request.urlopen(request, timeout=WALKING_TIMEOUT_SECONDS) as response:
-            properties = json.load(response)["features"][0]["properties"]
-        seconds = int(properties["totalTime"])
-        return WalkingRoute(int(properties["totalDistance"]), max(1, math.ceil(seconds / 60)))
+            return parse_route(json.load(response))
     except urllib.error.HTTPError as error:
         # 응답에 하루 사용량 초과라고 적힌 경우만 하루 차단. 그 밖의 429(초당 호출 제한 등)는 잠시 멈춤
         if error.code == 429 and _is_daily_quota(error):
@@ -89,6 +98,44 @@ def request_route(start: tuple[float, float], end: tuple[float, float]) -> Walki
         raise WalkingUnavailable(f"HTTP {error.code}") from None
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         raise WalkingUnavailable(type(error).__name__) from None
+
+
+# TMAP 응답(JSON) → 도보 결과. 거리·시간은 첫 feature의 properties, 경로는 LineString들을 이어 붙인 것
+def parse_route(data: dict) -> WalkingRoute:
+    features = data["features"]
+    properties = features[0]["properties"]
+    seconds = int(properties["totalTime"])
+    return WalkingRoute(int(properties["totalDistance"]), max(1, math.ceil(seconds / 60)), extract_path(features))
+
+
+# LineString 좌표를 응답 순서대로 잇는다. TMAP은 [경도, 위도] → 우리는 (위도, 경도)
+# 소수점 5자리로 반올림, 바로 앞과 같은 점(구간 경계) 제거, 점이 많으면 솎음. 선이 없거나 형식이 이상하면 None
+def extract_path(features) -> tuple[Point, ...] | None:
+    points: list[Point] = []
+    try:
+        for feature in features:
+            geometry = feature.get("geometry") or {}
+            if geometry.get("type") != "LineString":
+                continue
+            for lng, lat in geometry["coordinates"]:
+                point = (round(float(lat), ROUTE_PATH_DECIMALS), round(float(lng), ROUTE_PATH_DECIMALS))
+                if not (-90 <= point[0] <= 90 and -180 <= point[1] <= 180) or not all(map(math.isfinite, point)):
+                    return None
+                if not points or points[-1] != point:
+                    points.append(point)
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    if len(points) < 2:
+        return None
+    return tuple(thin_path(points, ROUTE_PATH_MAX_POINTS))
+
+
+# 처음·끝 점은 두고 고르게 골라 max_points개로 줄인다
+def thin_path(points: list[Point], max_points: int) -> list[Point]:
+    if len(points) <= max_points:
+        return points
+    last = len(points) - 1
+    return [points[round(index * last / (max_points - 1))] for index in range(max_points)]
 
 
 # 하루 호출 수는 DB에 센다 (900이면 루트 300, 목록 600 중 비로그인 420)
@@ -283,9 +330,12 @@ def walking_routes(
 
     routes = call_many([(start, targets[index]) for index in misses], lambda: usage.take_list(member))
     for index, route in zip(misses, routes):
-        results[index] = route
         if route is not None:
+            # 목록은 경로(좌표 수백 개)가 필요 없어서 빼고 둔다 (캐시 최대 2만 개 → 메모리 절약)
+            # 그래서 목록에서 먼저 구한 "현재 위치 → 매장" 구간을 쇼핑 루트가 꺼내 쓰면 그 구간 경로는 null
+            route = route.without_path()
             cache.put((start, targets[index]), route)
+        results[index] = route
     return results
 
 

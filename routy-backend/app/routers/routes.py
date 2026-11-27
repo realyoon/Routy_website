@@ -55,7 +55,7 @@ DEPARTURE_PAST_GRACE = timedelta(minutes=10)     # 기기 시계 차이: 10분 �
 PLAN_ERRORS = {"TOO_MANY_STORES": ErrorCode.ROUTE_TOO_MANY_STORES, "NO_OPEN_ORDER": ErrorCode.ROUTE_NO_OPEN_ORDER}
 
 
-# TMAP 값 기간 제한: confirmed_at부터 23시간이 지난 walk_m·walk_minutes·confirmed_at은 쓰지 않고 지운다
+# TMAP 값 기간 제한: confirmed_at부터 23시간이 지난 walk_m·walk_minutes·walk_path·confirmed_at은 쓰지 않고 지운다
 def _walk_cutoff() -> datetime:
     return datetime.now(timezone.utc) - timedelta(hours=STORE_WALK_CACHE_HOURS)
 
@@ -76,7 +76,8 @@ def purge_expired_route_walks(db: Session, user_id: int | None = None) -> int:
         expired = [leg for leg in route.legs if leg.get("confirmed_at") is not None and not _walk_alive(leg, cutoff)]
         if expired:
             route.legs = [
-                {**leg, "walk_m": None, "walk_minutes": None, "confirmed_at": None} if leg in expired else leg
+                {**leg, "walk_m": None, "walk_minutes": None, "walk_path": None, "confirmed_at": None}
+                if leg in expired else leg
                 for leg in route.legs
             ]
             changed += 1
@@ -167,31 +168,43 @@ def _left_out(product_id: str, plan, picks: dict, departure: datetime, pending: 
     return item
 
 
-# 실제 경로 확인 → 저장할 구간 목록
+def _path_json(path) -> list[list[float]] | None:
+    return [list(point) for point in path] if path else None
+
+
+# 실제 경로 확인 → (저장할 구간 목록, 현재 위치 → 첫 매장 경로)
 # confirmed_at은 그 값을 받은 시각 (캐시에서 꺼냈으면 캐시에 넣은 시각, 새로 불렀으면 지금). 23시간 기간 제한을 여기부터 센다
-def _confirmed_legs(db: Session, origin: tuple[float, float], stores: list[Store]) -> list[dict]:
+# 첫 구간 경로는 첫 점이 사실상 사용자 위치라 저장하지 않고(walk_path는 항상 None) 이번 응답에만 넣는다
+def _confirmed_legs(
+    db: Session, origin: tuple[float, float], stores: list[Store]
+) -> tuple[list[dict], list[list[float]] | None]:
     if not 1 <= len(stores) <= ROUTE_MAX_STORES or len({store.id for store in stores}) != len(stores):
         raise AppError(ErrorCode.ROUTE_NO_OPEN_ORDER)     # 계산 결과로는 나올 수 없지만 500이 되지 않게
     routes = confirm_route_timed(db, origin, stores)
     points = [origin] + [(store.latitude, store.longitude) for store in stores]
-    legs = []
+    legs, origin_path = [], None
     for index, (store, route) in enumerate(zip(stores, routes)):
         estimate = estimate_between(points[index], points[index + 1])
         leg = {
             "from": "origin" if index == 0 else stores[index - 1].id, "to": store.id,
             "est_m": estimate.distance_m, "est_minutes": estimate.minutes,
-            "walk_m": None, "walk_minutes": None, "confirmed_at": None,
+            "walk_m": None, "walk_minutes": None, "walk_path": None, "confirmed_at": None,
         }
         if route is not None:
             walk, fetched_at = route
             leg.update(walk_m=walk.distance_m, walk_minutes=walk.minutes, confirmed_at=fetched_at.isoformat())
+            if index == 0:
+                origin_path = _path_json(walk.path)
+            else:
+                leg["walk_path"] = _path_json(walk.path)
         legs.append(leg)
-    return legs
+    return legs, origin_path
 
 
 # 응답 만들기 (POST·GET 상세·refresh 공통)
 # 도착 = 앞 매장 출발 + 도보 / 입장 = 도착 또는 30분 안의 오픈 시각 / 출발 = 입장 + 20분. 23시간 지난 TMAP 값은 추정값으로 보여준다
-def _route_response(db: Session, route: Route, lang: str) -> dict:
+# origin_path: 방금 확인한 현재 위치 → 첫 매장 경로 (만들기·새로고침 응답에서만. 저장하지 않으므로 다시 열면 null)
+def _route_response(db: Session, route: Route, lang: str, origin_path: list[list[float]] | None = None) -> dict:
     now = now_seoul()
     cutoff = _walk_cutoff()
     store_ids = route.stop_store_ids
@@ -212,10 +225,12 @@ def _route_response(db: Session, route: Route, lang: str) -> dict:
         alive = _walk_alive(leg, cutoff)
         walk_m = leg["walk_m"] if alive else leg["est_m"]
         walk_minutes = leg["walk_minutes"] if alive else leg["est_minutes"]
+        path = (origin_path if order == 1 else leg.get("walk_path")) if alive else None
         legs.append({
             "from": leg["from"], "to": leg["to"], "walk_m": walk_m, "walk_minutes": walk_minutes,
             "source": LegSource.WALKING if alive else LegSource.ESTIMATE,
             "confirmed_at": leg["confirmed_at"] if alive else None,
+            "path": path or None,
         })
         total_walk_m += walk_m
         total_walk_minutes += walk_minutes
@@ -274,6 +289,7 @@ def _route_response(db: Session, route: Route, lang: str) -> dict:
         "total_walk_m": total_walk_m,
         "stops": stops,
         "legs": legs,
+        "path_provider": "TMAP" if any(leg["path"] for leg in legs) else None,
         "skipped_products": [
             {**item, "name": product_name(products[item["product_id"]], lang)} for item in route.skipped
         ],
@@ -355,7 +371,7 @@ def _plan_and_save(
 
     # 6) 실제 경로 확인 (요청 세션에 쓰기 전에 부른다: SQLite 잠금)
     route_stores = [store_rows[candidate.id] for candidate in plan.stores]
-    legs = _confirmed_legs(db, origin, route_stores)
+    legs, origin_path = _confirmed_legs(db, origin, route_stores)
 
     # 7) 저장 + 오래된 TMAP 값 지우기 + 최근 10개만 남기기. 현재 위치 좌표는 저장하지 않는다
     purge_expired_route_walks(db, user.id)
@@ -379,7 +395,7 @@ def _plan_and_save(
     db.execute(delete(Route).where(Route.user_id == user.id, Route.id.not_in(keep)))
     db.commit()
     db.refresh(route)
-    return _route_response(db, route, lang_code)
+    return _route_response(db, route, lang_code, origin_path)
 
 
 # 내 루트 목록 (최신순, 최대 10개)
@@ -435,14 +451,16 @@ def refresh_route(
     with spend_route_quota(db, user, QuotaKind.REFRESH):
         route = _route_or_404(db, user, route_id)
         stores = {store.id: store for store in db.scalars(select(Store).where(Store.id.in_(route.stop_store_ids)))}
-        legs = _confirmed_legs(db, (body.lat, body.lng), [stores[store_id] for store_id in route.stop_store_ids])
+        legs, origin_path = _confirmed_legs(
+            db, (body.lat, body.lng), [stores[store_id] for store_id in route.stop_store_ids]
+        )
 
         purge_expired_route_walks(db, user.id)
         route.departure_at = _minute(now_seoul()).astimezone(timezone.utc)
         route.legs = legs
         db.commit()
         db.refresh(route)
-        return _route_response(db, route, request_lang(lang, user))
+        return _route_response(db, route, request_lang(lang, user), origin_path)
 
 
 @router.delete("/{route_id}", response_model=MessageResponse)

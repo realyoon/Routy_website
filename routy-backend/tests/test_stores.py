@@ -212,8 +212,10 @@ def test_walking_distance_added_but_sort_uses_straight_distance(client, stores, 
     assert _ids(response) == ["S0002", "S0001"]                     # 정렬은 직선거리 그대로
     assert _distances(response) == [("walking", 999, 12)] * 2
     assert all(item["distance_m"] < 999 for item in response.json()["items"])
-    start, end = fake_walking.calls[0]
-    assert end == (37.5609, 126.986)
+    # 동시에 부르므로 호출 순서는 매번 다르다: 순서 없이 비교
+    assert {end for _, end in fake_walking.calls} == {(37.5609, 126.986), (37.5636, 126.9850)}
+    start = fake_walking.calls[0][0]
+    assert all(call[0] == start for call in fake_walking.calls)
     assert start == walking.rounded_origin((37.5601, 126.9862)) != (37.5601, 126.9862)   # 반올림한 좌표만 보냄
     assert abs(start[0] - 37.5601) * 111_320 <= 25 and abs(start[1] - 126.9862) * 88_300 <= 25
 
@@ -470,6 +472,132 @@ def test_store_walk_called_again_when_store_moves(stores, fake_walking):
     _import([{**STORES[1], "latitude": 37.5612}])
     _confirm(["S0001", "S0002"])
     assert len(fake_walking.calls) == 3                                   # 현재 위치 구간은 캐시, 매장 구간만 다시
+
+
+# 지도용 경로 좌표 (TMAP 응답의 LineString)
+def _tmap_response(*features, distance=820, seconds=600):
+    first = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [126.985, 37.5636]},
+             "properties": {"totalDistance": distance, "totalTime": seconds}}
+    return {"type": "FeatureCollection", "features": [first, *features]}
+
+
+def _line(*points):
+    return {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [list(p) for p in points]},
+            "properties": {}}
+
+
+def _dot(lng, lat):
+    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": [lng, lat]}, "properties": {}}
+
+
+def test_parse_route_joins_lines_in_order_as_lat_lng():
+    data = _tmap_response(
+        _line((126.98500001, 37.56360004), (126.985123456, 37.563749)),
+        _dot(126.985123456, 37.563749),
+        _line((126.98512, 37.56375), (126.9855, 37.564)),          # 앞 선의 끝과 같은 점 → 한 번만
+    )
+    route = walking.parse_route(data)
+    assert (route.distance_m, route.minutes) == (820, 10)
+    assert route.path == ((37.5636, 126.985), (37.56375, 126.98512), (37.564, 126.9855))   # [위도, 경도], 5자리
+
+
+def test_parse_route_without_line_keeps_distance_and_time():
+    route = walking.parse_route(_tmap_response(_dot(126.9855, 37.564), seconds=61))
+    assert route == walking.WalkingRoute(820, 2, None)
+
+
+@pytest.mark.parametrize("geometry", [
+    {"type": "LineString", "coordinates": [[126.98, "x"], [126.99, 37.56]]},
+    {"type": "LineString", "coordinates": [[126.98]]},
+    {"type": "LineString"},
+    {"type": "LineString", "coordinates": [[200.0, 37.56], [126.99, 37.56]]},
+    {"type": "LineString", "coordinates": [[126.98, 37.56]]},                # 점 1개는 선이 아님
+])
+def test_broken_line_gives_no_path_but_route_is_fine(geometry):
+    route = walking.parse_route(_tmap_response({"type": "Feature", "geometry": geometry, "properties": {}}))
+    assert (route.distance_m, route.minutes, route.path) == (820, 10, None)
+
+
+def test_long_path_is_thinned_keeping_first_and_last():
+    points = [(126.98 + n * 0.00001, 37.56 + n * 0.00001) for n in range(1000)]
+    path = walking.parse_route(_tmap_response(_line(*points))).path
+    assert len(path) == walking.ROUTE_PATH_MAX_POINTS == 300
+    assert path[0] == (37.56, 126.98) and path[-1] == (round(37.56 + 999e-5, 5), round(126.98 + 999e-5, 5))
+    assert list(path) == sorted(path)                                       # 순서 유지
+
+
+def test_request_route_reads_path_from_tmap_response(monkeypatch):
+    body = json.dumps(_tmap_response(_line((126.985, 37.5636), (126.986, 37.5609)))).encode()
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(walking.urllib.request, "urlopen", lambda request, timeout: Response(body))
+    route = walking.request_route((37.5636, 126.985), (37.5609, 126.986))
+    assert route == walking.WalkingRoute(820, 10, ((37.5636, 126.985), (37.5609, 126.986)))
+
+
+def test_store_list_has_no_path(client, stores, fake_walking):
+    fake_walking.with_path = True
+    response = client.get("/stores", params=NEAR_BRAND_STORE)
+    assert _distances(response) == [("walking", 999, 12)] * 2
+    assert all("path" not in item for item in response.json()["items"])
+    assert all(value.path is None for _, value, _ in walking.cache._items.values())   # 목록 캐시엔 경로를 두지 않음
+
+
+def _saved_path():
+    with SessionLocal() as db:
+        return db.scalar(select(StoreWalk)).path
+
+
+def test_store_walk_path_reversed_for_opposite_direction(stores, fake_walking):
+    fake_walking.with_path = True
+    s1, s2 = (37.5636, 126.985), (37.5609, 126.986)
+    forward = _confirm(["S0001", "S0002"])[1].path
+    assert forward[0] == s1 and forward[-1] == s2
+    assert _saved_path() == [list(point) for point in forward]           # id 작은 쪽 → 큰 쪽으로 저장
+
+    calls = len(fake_walking.calls)
+    backward = _confirm(["S0002", "S0001"])[1].path
+    assert backward == forward[::-1]                                     # 반대로 쓰면 뒤집어서
+    assert len(fake_walking.calls) == calls + 1                          # 매장 구간은 캐시 (현재 위치 구간만 새로)
+
+
+def test_store_walk_without_line_is_cached_as_empty(stores, fake_walking):
+    _confirm(["S0001", "S0002"])                                         # 가짜 응답에 선이 없음
+    assert _saved_path() == []
+    walking.cache.reset()
+    assert _confirm(["S0002", "S0001"])[1] == walking.WalkingRoute(999, 12, None)
+    assert len(fake_walking.calls) == 3                                  # 선이 없어도 다시 부르지 않음
+
+
+def test_old_store_walk_row_without_path_is_called_again(stores, fake_walking):
+    _confirm(["S0001", "S0002"])
+    with SessionLocal() as db:
+        db.scalar(select(StoreWalk)).path = None                        # 경로 칸이 생기기 전에 저장한 줄
+        db.commit()
+    fake_walking.with_path = True
+    walking.cache.reset()
+    assert _confirm(["S0001", "S0002"])[1].path is not None
+    assert len(fake_walking.calls) == 4                                  # 매장 구간도 다시 부름
+    assert _saved_path() is not None
+
+
+def test_new_path_column_added_to_old_database(monkeypatch):
+    from app import database
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE store_walks")
+        conn.exec_driver_sql(
+            "CREATE TABLE store_walks (id INTEGER PRIMARY KEY, from_store_id VARCHAR, to_store_id VARCHAR, "
+            "from_latitude FLOAT, from_longitude FLOAT, to_latitude FLOAT, to_longitude FLOAT, "
+            "distance_m INTEGER, minutes INTEGER, computed_at DATETIME)"
+        )
+    database.add_missing_columns()
+    assert "path" in {column["name"] for column in inspect(engine).get_columns("store_walks")}
 
 
 def test_confirm_route_limits_store_count(stores):

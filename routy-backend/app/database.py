@@ -27,6 +27,7 @@ NEW_COLUMNS = (
     ("users", "country", "VARCHAR(10) NOT NULL DEFAULT 'other'"),
     ("stores", "active", "BOOLEAN NOT NULL DEFAULT 1"),
     ("store_products", "active", "BOOLEAN NOT NULL DEFAULT 1"),
+    ("store_walks", "path", "JSON"),        # 예전 줄은 NULL → 캐시에 없는 것으로 보고 다시 부름
 )
 
 

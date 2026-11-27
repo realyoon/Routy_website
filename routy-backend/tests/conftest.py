@@ -242,14 +242,23 @@ def set_now(monkeypatch):
 
 
 # 길찾기 API 대신 가짜 응답 (calls: 호출 기록, error: 낼 예외, route: 돌려줄 값)
+# with_path=True면 경로 [출발, 중간, 도착]을 붙인다 (방향 확인용)
+def fake_path(start, end):
+    middle = ((start[0] + end[0]) / 2, start[1])
+    return tuple((round(lat, 5), round(lng, 5)) for lat, lng in (start, middle, end))
+
+
 @pytest.fixture
 def fake_walking(monkeypatch):
-    fake = SimpleNamespace(calls=[], error=None, route=walking.WalkingRoute(distance_m=999, minutes=12))
+    fake = SimpleNamespace(calls=[], error=None, with_path=False,
+                           route=walking.WalkingRoute(distance_m=999, minutes=12))
 
     def _fake(start, end):
         fake.calls.append((start, end))
         if fake.error:
             raise fake.error
+        if fake.with_path:
+            return walking.WalkingRoute(fake.route.distance_m, fake.route.minutes, fake_path(start, end))
         return fake.route
 
     monkeypatch.setattr(walking, "API_KEY", "test-key")

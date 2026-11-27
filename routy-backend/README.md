@@ -451,7 +451,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
       "products": [{ "product_id": "P0001", "name": "シカトナー", "brand": "...", "priority": "MUST", "carry_verified_at": "2026-10-29", "carry_is_stale": false }]
     }
   ],
-  "legs": [{ "from": "origin", "to": "S0001", "walk_m": 410, "walk_minutes": 4, "source": "walking", "confirmed_at": "..." }],
+  "legs": [
+    { "from": "origin", "to": "S0001", "walk_m": 410, "walk_minutes": 4, "source": "walking", "confirmed_at": "...",
+      "path": [[37.56502, 126.98446], [37.56431, 126.98471], [37.5636, 126.985]] },
+    { "from": "S0001", "to": "S0002", "walk_m": 410, "walk_minutes": 6, "source": "estimate", "confirmed_at": null, "path": null }
+  ],
+  "path_provider": "TMAP",
   "skipped_products": [{ "product_id": "P0004", "name": "...", "priority": "NICE", "reason": "NO_STORE", "opens_at": null }],
   "warnings": [{ "code": "CLOSES_SOON", "store_id": "S0002", "product_id": null, "open_until": "22:00", "opens_at": null }]
 }
@@ -462,6 +467,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 - `wait_minutes`가 0보다 크면 "10:00 오픈까지 8분 대기"처럼 보여준다 (`enter_at`이 오픈 시각, 최대 30분)
 - `recommended_departure_at`: 첫 매장 앞에서 기다리지 않게 늦춰 나가도 되는 시각 (첫 매장 대기가 없으면 `departure_at`과 같음). "10:00 오픈에 맞추려면 9:52에 출발하세요"
 - `legs[].source`: `walking`이면 "도보 ○분", `estimate`이면 "약 ○분"
+- 지도에 걷는 길 그리기
+  - `legs[].path`: 실제 도보 경로 `[[위도, 경도], ...]` (from → to 방향, 소수점 5자리, 구간당 최대 300점). 지도 SDK에 그대로 선(polyline)으로 넘긴다. TMAP 지도·네이버 지도 JS 모두 위도를 먼저 받는다
+  - `path`가 `null`인 구간은 **두 지점 좌표를 잇는 점선**으로 그린다. 매장 좌표는 `stops[].store`에 있다. 현재 위치 → 첫 매장 구간은 기기의 현재 위치에서 첫 매장까지
+  - `null`인 경우: 추정값(`source: estimate`), TMAP 값이 23시간 지남, TMAP이 선을 주지 않음, **현재 위치 → 첫 매장 구간을 다시 열었을 때**(`GET /routes/{id}`). 첫 구간 경로는 사용자 위치가 담겨 저장하지 않으므로 루트를 만든 응답과 새로고침 응답에만 온다. 다시 열었을 때 첫 구간을 실선으로 보려면 새로고침을 누른다. 매장 목록에서 먼저 구한 "현재 위치 → 매장" 값을 다시 쓴 경우에도 첫 구간은 `null`이다 (목록 캐시는 경로를 두지 않음)
+  - `path_provider`: 경로가 하나라도 있으면 `"TMAP"`, 없으면 `null`. 지도에 출처를 표기할 때 쓴다
+  - 경로를 받아도 TMAP 호출 수는 늘지 않는다 (같은 응답에서 좌표를 더 꺼낼 뿐)
 - `warnings[].code`
   - `CLOSES_SOON`: 도착했을 때 닫혀 있거나 20분 안에 닫음 (`open_until`이 null이면 그때 닫혀 있음)
   - `NOT_OPEN_YET`: 실제 도보가 짧아 오픈보다 30분 넘게 일찍 도착함 (`opens_at`). 시간표(`enter_at`·`leave_at`과 다음 매장들)는 오픈 시각 기준으로 이어진다
@@ -490,11 +501,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 
 TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는다.
 
-- 테이블 `routes`: 매장 순서, 제품 배정, 빠진 제품, 구간별 추정값(`est_m`, `est_minutes`)과 TMAP 값(`walk_m`, `walk_minutes`, `confirmed_at`). **현재 위치 좌표는 저장하지 않는다**
+- 테이블 `routes`: 매장 순서, 제품 배정, 빠진 제품, 구간별 추정값(`est_m`, `est_minutes`)과 TMAP 값(`walk_m`, `walk_minutes`, `walk_path`, `confirmed_at`). **현재 위치 좌표는 저장하지 않는다** (반올림한 좌표도). 그래서 현재 위치 → 첫 매장 구간의 `walk_path`는 항상 null이다 (경로의 첫 점이 사실상 사용자 위치)
 - `confirmed_at`은 그 값을 **받은 시각**이다 (캐시에서 꺼냈으면 캐시에 넣은 시각, 새로 불렀으면 그때). TMAP 값은 `confirmed_at`부터 **23시간**이 지나면 쓰지 않고 응답에서 추정값(`estimate`)으로 보여준다. 서버가 켜질 때와 루트 조회·생성·새로고침 때 DB에서도 그 값을 null로 지운다. 루트 자체(순서·배정·추정값)는 우리 데이터라 기간 제한이 없다
 - 도보 경로 캐시 (`app/route_walks.py`)
   - 현재 위치 → 첫 매장: 반올림 좌표로 서버 메모리에 20분
   - 매장↔매장: 사용자와 상관없는 값이라 DB(`store_walks`)에 23시간 두고 다른 사용자도 같이 쓴다. 매장 좌표가 바뀌면 다시 부른다
+  - `store_walks.path`: 경로 좌표. 매장 한 쌍에 한 줄(id 작은 쪽 → 큰 쪽)이라 반대 방향으로 쓸 때는 좌표를 뒤집어 준다. TMAP이 선을 안 줬으면 `[]`(다시 부르지 않음), 이 칸이 생기기 전 줄은 NULL이라 다시 부른다. 예전 `routy.db`에는 서버가 켜질 때 칸이 추가된다 (`NEW_COLUMNS`, SQLite 전용. PostgreSQL로 옮기면 따로 추가해야 함)
   - 그래서 루트 1번에 드는 호출은 캐시가 비었을 때 최대 5건, 캐시가 차면 1~2건. 새로고침은 보통 1건
   - 호출 수는 루트 몫(300)에서 떼고, 다 쓰면 목록 몫을 빌린다
 

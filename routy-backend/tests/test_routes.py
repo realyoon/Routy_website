@@ -522,6 +522,106 @@ def test_startup_purge_clears_every_users_expired_values(client, stores, set_now
     assert _saved_legs(route["id"])[0]["walk_m"] is None
 
 
+# 지도용 경로 (legs[].path, path_provider)
+S0001, S0002 = (37.5636, 126.985), (37.5609, 126.986)
+
+
+def _paths(route):
+    return [leg["path"] for leg in route["legs"]]
+
+
+def test_create_response_has_path_for_every_confirmed_leg(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    first, second = _paths(route)
+    rounded = list(walking.rounded_origin(ORIGIN))
+    assert first[0] == [round(rounded[0], 5), round(rounded[1], 5)] and first[-1] == list(S0001)
+    assert second[0] == list(S0001) and second[-1] == list(S0002)        # from → to 방향
+    assert route["path_provider"] == "TMAP"
+    assert len(fake_walking.calls) == 2                                  # 경로 때문에 더 부르지 않음
+
+
+def test_origin_leg_path_is_never_stored(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    saved = _saved_legs(route["id"])
+    assert saved[0]["walk_path"] is None and saved[0]["walk_m"] == 999   # 거리·시간은 저장, 경로는 안 함
+    assert saved[1]["walk_path"] == [list(S0001), [round((S0001[0] + S0002[0]) / 2, 5), S0001[1]], list(S0002)]
+    rounded = walking.rounded_origin(ORIGIN)
+    with engine.connect() as conn:
+        dumped = json.dumps([list(row) for row in conn.exec_driver_sql("SELECT * FROM routes")], default=str)
+    for value in (*ORIGIN, *rounded, *(round(v, 5) for v in rounded)):
+        assert str(value) not in dumped and f"{value:.4f}" not in dumped
+
+
+def test_reopened_route_has_no_origin_leg_path(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    detail = _ok(client.get(f"/routes/{route['id']}", headers=bearer(token)), 200)
+    assert [leg["source"] for leg in detail["legs"]] == ["walking", "walking"]
+    assert detail["legs"][0]["path"] is None
+    assert detail["legs"][1]["path"] == route["legs"][1]["path"]
+    assert detail["path_provider"] == "TMAP"
+
+
+def test_refresh_response_has_origin_leg_path(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    fake_walking.calls.clear()
+    moved = _at(0, 300)
+    refreshed = _ok(client.post(f"/routes/{route['id']}/refresh", json={"lat": moved[0], "lng": moved[1]},
+                                headers=bearer(token)), 200)
+    assert len(fake_walking.calls) == 1
+    first, second = _paths(refreshed)
+    assert first[0] == [round(v, 5) for v in walking.rounded_origin(moved)] and first[-1] == list(S0001)
+    assert second == route["legs"][1]["path"]                            # 매장 구간은 DB 캐시
+    assert _saved_legs(route["id"])[0]["walk_path"] is None
+
+
+def test_expired_path_is_removed(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    _age_walks(route["id"], 24)
+    detail = _ok(client.get(f"/routes/{route['id']}", headers=bearer(token)), 200)
+    assert [leg["source"] for leg in detail["legs"]] == ["estimate", "estimate"]
+    assert _paths(detail) == [None, None] and detail["path_provider"] is None
+    assert all(leg["walk_path"] is None for leg in _saved_legs(route["id"]))
+
+
+def test_old_saved_route_without_walk_path_still_opens(client, stores, set_now, token, fake_walking):
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    with SessionLocal() as db:
+        saved = db.get(Route, route["id"])
+        saved.legs = [{key: value for key, value in leg.items() if key != "walk_path"} for leg in saved.legs]
+        db.commit()
+    detail = _ok(client.get(f"/routes/{route['id']}", headers=bearer(token)), 200)
+    assert _paths(detail) == [None, None] and detail["path_provider"] is None
+
+
+@pytest.mark.parametrize("case", ["no_key", "failure", "daily_limit"])
+def test_estimated_legs_have_no_path(client, stores, set_now, token, fake_walking, monkeypatch, case):
+    fake_walking.with_path = True
+    if case == "no_key":
+        monkeypatch.setattr(walking, "API_KEY", None)
+    elif case == "failure":
+        fake_walking.error = walking.WalkingUnavailable("timeout")
+    else:
+        monkeypatch.setattr(walking.usage, "take_route", lambda: False)
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    assert [leg["source"] for leg in route["legs"]] == ["estimate", "estimate"]
+    assert _paths(route) == [None, None] and route["path_provider"] is None
+
+
+def test_origin_leg_reused_from_store_list_has_no_path(client, stores, set_now, token, fake_walking):
+    fake_walking.with_path = True
+    client.get("/stores", params={"lat": ORIGIN[0], "lng": ORIGIN[1]})   # 목록이 현재 위치 → 매장 구간을 캐시
+    calls = len(fake_walking.calls)
+    route = _ok(_create(client, token, ["P0001", "P0002"]))
+    assert len(fake_walking.calls) == calls + 1                          # 매장↔매장만 새로 (첫 구간은 목록 캐시)
+    assert route["legs"][0]["source"] == "walking" and route["legs"][0]["path"] is None
+    assert route["legs"][1]["path"] is not None
+
+
 def test_keeps_only_latest_ten_routes(client, stores, set_now, token):
     ids = [_ok(_create(client, token, ["P0001"]))["id"] for _ in range(10)]
     set_now(2026, 11, 3, 12)                            # 하루 무료 10번을 다 써서 다음 날 만든다

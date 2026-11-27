@@ -111,6 +111,8 @@ WALKING_CACHE_GRID_M = 50         # 현재 위치를 이 간격으로 반올림�
 WALKING_CACHE_SECONDS = 20 * 60   # 도보 결과를 서버 메모리에만 이 시간 동안 둔다 (DB·로그에는 남기지 않음)
 WALKING_CACHE_MAX_ITEMS = 20000
 STORE_WALK_CACHE_HOURS = 23      # 매장↔매장 구간 결과를 DB에 두는 시간 (TMAP 약관: 24시간 넘게 쓰지 않기)
+ROUTE_PATH_MAX_POINTS = 300       # 쇼핑 루트 지도용 경로: 한 구간 최대 점 수 (넘으면 처음·끝은 두고 고르게 솎음)
+ROUTE_PATH_DECIMALS = 5           # 경로 좌표 소수점 자리 (5자리 ≈ 1m)
 
 # 쇼핑 루트: 매장 조합은 추정 도보 거리로 고르고(API 0건), 정해진 순서만 실제 도보 경로로 확인한다
 ROUTE_MAX_STORES = 5              # 매장 최대 5곳 → 구간 최대 5개 (현재 위치 → 매장 5곳, 도착지는 받지 않음)
