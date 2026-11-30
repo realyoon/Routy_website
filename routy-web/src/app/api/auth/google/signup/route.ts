@@ -55,5 +55,11 @@ export async function POST(request: Request) {
   const required = ['terms', 'privacy', 'age_over_14', ...(hasSensitiveInfo ? ['sensitive_info'] : [])];
   if (!required.every((key) => agreements[key] === true)) return fail(400, 'CONSENT_REQUIRED');
 
-  return NextResponse.json({ ...issueSession(secret, token.e), email: token.e, username });
+  // 내 정보 화면에 보여 줄 아이디·국가·나이대를 로그인 토큰에 함께 담는다 (계정 DB 가 없어서).
+  const session = issueSession(secret, token.e, Date.now(), {
+    username,
+    country: String(body?.country).toLowerCase(),
+    ageGroup: String(body?.age_group),
+  });
+  return NextResponse.json({ ...session, email: token.e, username });
 }

@@ -23,6 +23,7 @@ import {
   startGoogleLogin,
 } from '@/lib/auth/google';
 import type { GoogleSignupDraft } from '@/lib/auth/google';
+import { saveSignupProfile } from '@/lib/auth/profileStore';
 import { saveSession } from '@/lib/auth/session';
 import { googleSignupSchema } from '@/lib/validation/auth';
 import type { GoogleSignupFormValues } from '@/lib/validation/auth';
@@ -295,6 +296,8 @@ function GoogleSignupForm({
       } catch {
         // 저장이 막혀도 화면 이동은 계속한다.
       }
+      // 내 정보 화면에 보여 줄 값을 이 브라우저에도 남긴다 (다시 로그인하면 토큰에는 이메일만 있어서).
+      saveSignupProfile(email, { userId: values.userId, countryCode: values.countryCode, ageBand: values.ageBand });
       clearGoogleDraft();
       saveSession(result.access_token, locale, values.userId);
       router.replace('/welcome');

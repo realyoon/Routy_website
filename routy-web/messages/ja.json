@@ -402,6 +402,19 @@
       "sheet": {
         "close": "閉じる"
       }
+    },
+    "myInfo": {
+      "title": "マイ情報",
+      "back": "メインに戻る",
+      "email": "メールアドレス",
+      "userId": "ID",
+      "countryAge": "国 · 年代",
+      "skinType": "肌タイプ",
+      "allergy": "アレルギー",
+      "soon": "準備中",
+      "empty": "未設定",
+      "demoNotice": "Googleでログインすると、メールアドレスと登録情報が表示されます。",
+      "logout": "ログアウト"
     }
   },
   "start": {

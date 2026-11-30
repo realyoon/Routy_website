@@ -402,6 +402,19 @@
       "sheet": {
         "close": "닫기"
       }
+    },
+    "myInfo": {
+      "title": "내 정보",
+      "back": "메인으로 돌아가기",
+      "email": "이메일",
+      "userId": "아이디",
+      "countryAge": "국가 · 나이대",
+      "skinType": "피부 타입",
+      "allergy": "알러지",
+      "soon": "준비 중",
+      "empty": "정보 없음",
+      "demoNotice": "Google로 로그인하면 이메일과 가입 정보가 표시돼요.",
+      "logout": "로그아웃"
     }
   },
   "start": {

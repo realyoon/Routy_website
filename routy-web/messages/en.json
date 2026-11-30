@@ -402,6 +402,19 @@
       "sheet": {
         "close": "Close"
       }
+    },
+    "myInfo": {
+      "title": "My info",
+      "back": "Back to main",
+      "email": "Email",
+      "userId": "ID",
+      "countryAge": "Country · Age",
+      "skinType": "Skin type",
+      "allergy": "Allergies",
+      "soon": "Coming soon",
+      "empty": "Not set",
+      "demoNotice": "Sign in with Google to see your email and sign-up details.",
+      "logout": "Log out"
     }
   },
   "start": {
