@@ -2,7 +2,8 @@
 
 import { IconUser } from '@tabler/icons-react';
 import { useLocale, useTranslations } from 'next-intl';
-import RoutyMark from '@/components/auth/RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 import { Link } from '@/i18n/navigation';
 import { LOCALE_LABELS } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
@@ -16,16 +17,13 @@ import { APP_TAP } from './ui/appStyles';
  */
 export default function AppHeader() {
   const t = useTranslations('app.header');
-  const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
 
   return (
     <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-edge bg-white px-5">
       <Link href="/app" className={`flex items-center gap-2 rounded-[10px] ${APP_TAP}`}>
-        <RoutyMark size={40} />
-        <span className="font-wordmark text-[30px] font-bold leading-none tracking-[-0.5px] text-brandBlack">
-          {tCommon('wordmark')}
-        </span>
+        <RoutyIcon size={34} />
+        <RoutyLogo afterIcon height={34} />
       </Link>
 
       {/* 가운데 빈 공간 */}

@@ -2,7 +2,8 @@
 
 import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import RoutyMark from '@/components/auth/RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import HeroPanel from './HeroPanel';
 import ProductGoalsPanel from './ProductGoalsPanel';
@@ -27,10 +28,8 @@ export default function StartScreen() {
       <div className="mx-auto flex h-full w-full max-w-[440px] flex-col overflow-hidden bg-white font-glow text-glow-ink min-[441px]:border-x min-[441px]:border-glow-outline">
         <header className="flex h-[64px] shrink-0 items-center gap-3 border-b border-glow-outline bg-white px-4">
           <div className="flex shrink-0 items-center gap-2">
-            <RoutyMark size={30} />
-            <span className="font-wordmark text-[22px] font-extrabold leading-none tracking-[-0.5px] text-glow-ink min-[400px]:text-[26px]">
-              {tCommon('wordmark')}
-            </span>
+            <RoutyIcon size={28} priority />
+            <RoutyLogo afterIcon height={28} priority />
           </div>
 
           <div className="ml-auto min-w-0 max-w-[272px] flex-1">

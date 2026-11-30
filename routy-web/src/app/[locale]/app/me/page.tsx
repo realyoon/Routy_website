@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { IconLogout } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import ReviewsTopBar from '@/components/app/ReviewsTopBar';
 import { GLOW_TAP } from '@/components/app/ui/appStyles';
@@ -146,7 +145,6 @@ export default function MyInfoPage() {
             onClick={logout}
             className={`mt-8 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border border-glow-outline bg-white text-[15px] font-bold text-glow-danger ${GLOW_TAP}`}
           >
-            <IconLogout size={19} stroke={1.9} aria-hidden="true" />
             {t('logout')}
           </button>
         </div>

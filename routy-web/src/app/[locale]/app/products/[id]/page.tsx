@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
-import { IconAlertTriangle, IconCircleCheck, IconPencil, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconStarFilled, IconX } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import ProductReviews from '@/components/app/product/ProductReviews';
 import ProductThumb from '@/components/app/product/ProductThumb';
@@ -214,7 +214,6 @@ export default function ProductPage() {
               onClick={() => setWriting(true)}
               className={`flex h-[48px] w-full items-center justify-center gap-1.5 rounded-[14px] bg-glow-primary text-[15px] font-extrabold text-glow-ink active:scale-[0.98] ${GLOW_TAP}`}
             >
-              <IconPencil size={18} stroke={2.2} aria-hidden="true" />
               {t('write')}
             </button>
           </div>
@@ -330,11 +329,6 @@ function IngredientsPanel({ product }: { product: ProductDto }) {
             const contains = product.caution.includes(code);
             return (
               <li key={code} className="flex items-center gap-2.5 border-b border-glow-outline px-4 py-3 last:border-b-0">
-                {contains ? (
-                  <IconAlertTriangle size={18} stroke={2} aria-hidden="true" className="shrink-0 text-glow-danger" />
-                ) : (
-                  <IconCircleCheck size={18} stroke={2} aria-hidden="true" className="shrink-0 text-glow-success" />
-                )}
                 <span className="flex-1 text-[14px] font-medium">{tSignup(`allergy.options.${code}`)}</span>
                 <span className={clsx('text-[13px] font-bold', contains ? 'text-glow-danger' : 'text-glow-inkMuted')}>
                   {contains ? t('contains') : t('none')}

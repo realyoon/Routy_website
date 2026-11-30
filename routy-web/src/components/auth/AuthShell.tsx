@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import AuthTabs from './AuthTabs';
-import RoutyMark from './RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 
 /** 진입 시 12px 위로 올라오며 페이드 인. 모션은 150~250ms, ease-out. */
 const rise = {
@@ -52,10 +53,8 @@ export default function AuthShell({
           >
             <IconArrowLeft size={22} stroke={2} aria-hidden="true" />
           </Link>
-          <RoutyMark size={32} />
-          <span className="font-wordmark text-[22px] font-bold leading-none tracking-[-0.3px] text-glow-ink">
-            {tCommon('wordmark')}
-          </span>
+          <RoutyIcon size={26} priority />
+          <RoutyLogo afterIcon height={26} priority />
         </header>
 
         <div className="shrink-0 px-6 pb-3">

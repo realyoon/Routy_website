@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import RoutyMark from '@/components/auth/RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 import { Link } from '@/i18n/navigation';
 import { GLOW_TAP } from './ui/appStyles';
 
@@ -12,15 +13,12 @@ import { GLOW_TAP } from './ui/appStyles';
  */
 export default function MainTopBar() {
   const t = useTranslations('app');
-  const tCommon = useTranslations('common');
 
   return (
     <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-glow-outline bg-white px-4 font-glow">
       <Link href="/app" className={`flex items-center gap-2 rounded-[10px] ${GLOW_TAP}`}>
-        <RoutyMark size={28} />
-        <span className="font-wordmark text-[22px] font-bold leading-none tracking-[-0.5px] text-glow-ink">
-          {tCommon('wordmark')}
-        </span>
+        <RoutyIcon size={24} />
+        <RoutyLogo afterIcon height={24} />
       </Link>
 
       <div className="flex-1" />

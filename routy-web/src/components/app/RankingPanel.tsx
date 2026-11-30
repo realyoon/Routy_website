@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { IconChevronRight, IconStarFilled } from '@tabler/icons-react';
+import { IconStarFilled } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { productApi } from '@/lib/api';
@@ -126,7 +126,6 @@ export default function RankingPanel() {
                   </span>
                 </span>
 
-                <IconChevronRight size={18} stroke={2} aria-hidden="true" className="shrink-0 text-glow-inkMuted/60" />
               </Link>
             </li>
           ))}

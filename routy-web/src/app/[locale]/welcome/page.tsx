@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import RoutyMark from '@/components/auth/RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 import { Link } from '@/i18n/navigation';
 import { ALLERGEN_CODES, SKIN_TYPE_CODES } from '@/i18n/types';
 import type { AllergenCode, SkinTypeCode } from '@/i18n/types';
@@ -53,7 +54,6 @@ function readDraft(): SignupDraft | null {
 export default function WelcomePage() {
   const t = useTranslations('welcome');
   const tSignup = useTranslations('auth.signup');
-  const tCommon = useTranslations('common');
 
   // sessionStorage 는 서버에 없으므로 마운트 후에 읽는다.
   const [draft, setDraft] = useState<SignupDraft | null>(null);
@@ -87,10 +87,8 @@ export default function WelcomePage() {
         </p>
 
         <div className="flex items-center gap-3.5">
-          <RoutyMark size={64} />
-          <p className="font-wordmark text-[40px] font-bold leading-none tracking-[-0.5px] text-brandBlack">
-            {tCommon('wordmark')}
-          </p>
+          <RoutyIcon size={52} priority />
+          <RoutyLogo afterIcon height={52} priority />
         </div>
 
         <h1 className="mt-7 text-[26px] font-bold leading-tight text-ink-900">{t('title')}</h1>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { IconAlertCircle, IconPlus, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import { profileApi, reviewApi, uploadApi } from '@/lib/api';
 import type { ProfileDto } from '@/lib/api';
@@ -275,7 +275,6 @@ export default function ReviewComposer({
             onClick={() => fileRef.current?.click()}
             className={`flex h-[80px] w-[80px] shrink-0 flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-glow-primary/50 bg-glow-surface text-glow-ink ${GLOW_TAP}`}
           >
-            <IconPlus size={20} stroke={2.2} aria-hidden="true" className="text-glow-primary" />
             <span className="text-[11.5px] font-bold leading-none">{t('photoAdd')}</span>
           </button>
           <input
@@ -312,7 +311,6 @@ export default function ReviewComposer({
                     </>
                   ) : (
                     <>
-                      <IconAlertCircle size={16} stroke={2} aria-hidden="true" className="text-glow-danger" />
                       <button
                         type="button"
                         onClick={() => retryPhoto(photo)}

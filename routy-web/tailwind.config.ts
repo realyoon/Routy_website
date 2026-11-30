@@ -73,31 +73,35 @@ const config: Config = {
          * canvas 는 데스크톱에서 프레임 바깥을 채우는 옅은 중성 배경이다.
          */
         frame: {
-          canvas: '#F5F2FF',
+          canvas: 'rgb(var(--frame-canvas) / <alpha-value>)',
         },
 
         /*
          * Glow Route 팔레트 — 로그인·회원가입과 /app 메인(챗봇·인기순위) 전용. 서비스 화면 토큰(brand/blush/mint/ink)과 섞지 않는다.
          * 핑크·라임 배경 위 글자는 항상 ink(다크 슬레이트)를 쓴다. 흰 글자를 올리지 않는다.
          */
+        /*
+         * 값은 globals.css 의 CSS 변수에 있다. 기본값(:root)은 로그인·회원가입의 캔디 톤이고,
+         * 앱 화면(/app)은 .app-theme 이 차분한 톤으로 덮어쓴다. 클래스 이름은 그대로라 화면 구조는 바뀌지 않는다.
+         */
         glow: {
-          primary: '#FF70B8', // 캔디 핑크 — 메인 CTA, 활성 탭, 포인트
-          ink: '#252530', // 본문·제목 텍스트, 핑크·라임 배경 위 글자
-          inkMuted: '#554149', // 보조 텍스트(라벨, 서브카피)
-          accent: '#EDFFAE', // 레몬라임 — 포인트 마커, 장식
-          surface: '#FFF1F8', // 연핑크 서페이스 — 카드·탭 배경·선택 상태
-          outline: 'rgba(37,37,48,.1)',
-          outlineTint: 'rgba(255,112,184,.15)',
-          outlineStrong: 'rgba(37,37,48,.25)',
-          danger: '#BA1A1A',
+          primary: 'rgb(var(--glow-primary) / <alpha-value>)', // 캔디 핑크 — 메인 CTA, 활성 탭, 포인트
+          ink: 'rgb(var(--glow-ink) / <alpha-value>)', // 본문·제목 텍스트, 핑크·라임 배경 위 글자
+          inkMuted: 'rgb(var(--glow-ink-muted) / <alpha-value>)', // 보조 텍스트(라벨, 서브카피)
+          accent: 'rgb(var(--glow-accent) / <alpha-value>)', // 레몬라임 — 포인트 마커, 장식
+          surface: 'rgb(var(--glow-surface) / <alpha-value>)', // 연핑크 서페이스 — 카드·탭 배경·선택 상태
+          outline: 'rgb(var(--glow-outline) / calc(var(--glow-outline-a) * <alpha-value>))',
+          outlineTint: 'rgb(var(--glow-outline-tint) / calc(var(--glow-outline-tint-a) * <alpha-value>))',
+          outlineStrong: 'rgb(var(--glow-outline) / calc(var(--glow-outline-strong-a) * <alpha-value>))',
+          danger: 'rgb(var(--glow-danger) / <alpha-value>)',
           success: '#1A7F45', // 확인·일치 안내. 흰 배경 대비 약 5:1
         },
         // 인기순위 썸네일 전용. pastel-* 는 후기 화면 아바타와 공유하므로 값을 바꾸지 않고 따로 둔다.
         glowPastel: {
-          pink: '#FFE1EE',
-          mint: '#E3FBEF',
-          lavender: '#EDE9FB',
-          lemon: '#F5FFD6',
+          pink: 'rgb(var(--glow-pastel-pink) / <alpha-value>)',
+          mint: 'rgb(var(--glow-pastel-mint) / <alpha-value>)',
+          lavender: 'rgb(var(--glow-pastel-lavender) / <alpha-value>)',
+          lemon: 'rgb(var(--glow-pastel-lemon) / <alpha-value>)',
         },
         // 시작(온보딩) 화면 사진 콜라주 장식 전용. 공유 토큰과 섞이지 않게 따로 둔다.
         startDeco: {

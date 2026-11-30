@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef } from 'react';
-import { IconChevronDown } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import ChatPanel from './ChatPanel';
 import RankingPanel from './RankingPanel';
@@ -34,7 +33,6 @@ export default function ChatRankingPager() {
             className={`inline-flex h-[32px] items-center gap-1 rounded-full border border-glow-outlineTint bg-glow-surface px-[14px] text-[13px] font-bold leading-none text-glow-ink ${GLOW_TAP}`}
           >
             {t('viewRanking')}
-            <IconChevronDown size={16} stroke={2.2} aria-hidden="true" className="text-glow-primary" />
           </button>
         </div>
       </div>

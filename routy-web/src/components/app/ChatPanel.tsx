@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { IconBookmark, IconMap2, IconSend } from '@tabler/icons-react';
+import { IconSend } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
 import { APP_FOCUS, APP_TAP, GLOW_TAP } from './ui/appStyles';
@@ -11,12 +11,11 @@ export type ChatPanelPalette = 'brand' | 'glow';
 
 const STYLE: Record<
   ChatPanelPalette,
-  { empty: string; floating: string; floatingIcon: string; bar: string; input: string; send: string }
+  { empty: string; floating: string; bar: string; input: string; send: string }
 > = {
   brand: {
     empty: 'text-ghost',
     floating: `rounded-full border border-edge bg-white text-ink-500 ${APP_TAP}`,
-    floatingIcon: 'text-brand',
     bar: 'border-edge',
     input: `h-[44px] rounded-full border border-edge bg-mist px-5 text-ink-900 placeholder:text-ghost ${APP_FOCUS}`,
     send: `h-[44px] w-[44px] rounded-full bg-brand text-white ${APP_TAP}`,
@@ -24,7 +23,6 @@ const STYLE: Record<
   glow: {
     empty: 'font-medium text-glow-inkMuted',
     floating: `rounded-[14px] border-[1.5px] border-glow-outline bg-white text-glow-ink ${GLOW_TAP}`,
-    floatingIcon: 'text-glow-primary',
     bar: 'border-glow-outline',
     // 포커스는 흐릿한 번짐 없이 흰 배경 + 2px 캔디 핑크 테두리.
     input:
@@ -59,9 +57,9 @@ export default function ChatPanel({ palette = 'brand' }: { palette?: ChatPanelPa
       {/* 우측 하단 플로팅 버튼 2개 (세로) */}
       <div className="pointer-events-none absolute bottom-[90px] right-5 flex flex-col gap-2">
         {[
-          { key: 'savedMap', label: t('savedMap'), Icon: IconBookmark },
-          { key: 'map', label: t('map'), Icon: IconMap2 },
-        ].map(({ key, label, Icon }) => (
+          { key: 'savedMap', label: t('savedMap') },
+          { key: 'map', label: t('map') },
+        ].map(({ key, label }) => (
           <button
             key={key}
             type="button"
@@ -70,7 +68,6 @@ export default function ChatPanel({ palette = 'brand' }: { palette?: ChatPanelPa
               style.floating,
             )}
           >
-            <Icon size={16} stroke={1.9} aria-hidden="true" className={clsx('shrink-0', style.floatingIcon)} />
             <span className="flex-1 text-center">{label}</span>
           </button>
         ))}
