@@ -444,7 +444,9 @@
         },
         "loading": "Loading products…",
         "loadFailed": "Could not load products.",
-        "retry": "Try again"
+        "retry": "Try again",
+        "pickedFilter": "Selected {count}",
+        "emptyFilter": "No products here."
       },
       "pickFirst": "Choose products first",
       "search": "Find a route for {count} products",

@@ -444,7 +444,9 @@
         },
         "loading": "商品を読み込み中…",
         "loadFailed": "商品を読み込めませんでした。",
-        "retry": "再試行"
+        "retry": "再試行",
+        "pickedFilter": "選んだ商品 {count}",
+        "emptyFilter": "該当する商品がありません。"
       },
       "pickFirst": "先に商品を選んでください",
       "search": "{count}個の商品でルートを探す",

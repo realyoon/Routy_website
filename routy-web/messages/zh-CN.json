@@ -444,7 +444,9 @@
         },
         "loading": "正在加载产品…",
         "loadFailed": "无法加载产品。",
-        "retry": "重试"
+        "retry": "重试",
+        "pickedFilter": "已选 {count}",
+        "emptyFilter": "这里没有相应的产品。"
       },
       "pickFirst": "请先选择产品",
       "search": "用{count}个产品查找路线",

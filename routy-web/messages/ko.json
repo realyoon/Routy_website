@@ -444,7 +444,9 @@
         },
         "loading": "제품을 불러오는 중…",
         "loadFailed": "제품을 불러오지 못했어요.",
-        "retry": "다시 시도"
+        "retry": "다시 시도",
+        "pickedFilter": "고른 제품 {count}",
+        "emptyFilter": "여기에 맞는 제품이 없어요."
       },
       "pickFirst": "제품을 먼저 골라 주세요",
       "search": "{count}개 제품으로 루트 찾기",

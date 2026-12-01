@@ -1,14 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import clsx from 'clsx';
 import { IconCheck } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import type { ProductDto } from '@/lib/api';
 import type { Priority } from '@/lib/api/routes';
 import { MAX_ROUTE_PRODUCTS } from '@/lib/map/routeGeometry';
+import { CATEGORY_KEYS } from '@/lib/mock/appMock';
+import type { CategoryKey } from '@/lib/mock/appMock';
+import PillChip from '../ui/PillChip';
 import { GLOW_TAP } from '../ui/appStyles';
 
 export type Picked = Map<string, Priority>;
+
+type Filter = 'all' | 'picked' | CategoryKey;
+const FILTERS: Filter[] = ['all', ...CATEGORY_KEYS, 'picked'];
 
 /**
  * 루트에 넣을 제품 고르기 (최대 10개). 고른 제품마다 '꼭 사기 / 있으면 사기'를 바꿀 수 있다.
@@ -25,7 +32,14 @@ export default function RouteProductPicker({
   onChange: (update: (previous: Picked) => Picked) => void;
 }) {
   const t = useTranslations('app.map.picker');
+  const tRanking = useTranslations('app.ranking');
   const full = picked.size >= MAX_ROUTE_PRODUCTS;
+
+  // 인기 순위 화면과 같은 카테고리 칩 + '고른 제품'(여러 카테고리에서 고른 것을 한 번에 확인)
+  const [filter, setFilter] = useState<Filter>('all');
+  const shown = products.filter((product) =>
+    filter === 'all' ? true : filter === 'picked' ? picked.has(product.id) : product.category === filter,
+  );
 
   const toggle = (id: string) =>
     onChange((previous) => {
@@ -49,8 +63,25 @@ export default function RouteProductPicker({
         </span>
       </div>
 
+      {/* 칩이 늘어나면 가로로 스크롤된다. 다른 칩으로 옮겨도 고른 제품은 그대로 남는다 */}
+      <div role="group" aria-label={tRanking('categoryLabel')} className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5">
+        {FILTERS.map((key) => (
+          <PillChip key={key} palette="glow" tone={key === filter ? 'solid' : 'plain'} onClick={() => setFilter(key)}>
+            {key === 'all'
+              ? tRanking('categoryAll')
+              : key === 'picked'
+                ? t('pickedFilter', { count: picked.size })
+                : tRanking(`categories.${key}`)}
+          </PillChip>
+        ))}
+      </div>
+
+      {shown.length === 0 && (
+        <p className="py-3 text-center text-[13px] font-medium text-glow-inkMuted">{t('emptyFilter')}</p>
+      )}
+
       <ul className="flex flex-col gap-2">
-        {products.map((product) => {
+        {shown.map((product) => {
           const priority = picked.get(product.id);
           const selected = priority !== undefined;
           return (
