@@ -1,57 +1,56 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { LatLng, RouteDto } from '@/lib/api/routes';
-import { KAKAO_MAP_KEY, loadKakaoMaps } from '@/lib/map/kakaoLoader';
-import type { KakaoMap, KakaoMaps, KakaoOverlay } from '@/lib/map/kakaoLoader';
+import { pinIcon } from '@/lib/map/pinIcon';
+import { TMAP_MAP_KEY, loadTmap } from '@/lib/map/tmapLoader';
+import type { TmapMap, TmapOverlay, Tmapv2Namespace } from '@/lib/map/tmapLoader';
 import { boundsPoints, routeLines } from '@/lib/map/routeGeometry';
 
-const PINK = 'rgb(255, 112, 184)'; // --glow-primary
-const INK = 'rgb(37, 37, 48)'; // --glow-ink
+const PINK = '#FF70B8'; // --glow-primary
+const INK = '#252530'; // --glow-ink
+const MAP_HEIGHT = 300;
+const PIN_SIZE = 30;
 
 type Phase = 'noKey' | 'loading' | 'ready' | 'failed';
 
-/** 매장 번호 핀 (1, 2, 3 …). 카카오 CustomOverlay 에 DOM 을 그대로 넘긴다 */
-function pin(label: string, background: string, color: string): HTMLElement {
-  const element = document.createElement('div');
-  element.textContent = label;
-  element.style.cssText = [
-    'display:flex;align-items:center;justify-content:center',
-    'min-width:28px;height:28px;padding:0 8px;border-radius:999px',
-    `background:${background};color:${color};border:2px solid #fff`,
-    'font:800 13px/1 Pretendard,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)',
-  ].join(';');
-  return element;
-}
-
 /**
- * 쇼핑 루트 지도. 출발점, 방문 순서 번호 핀, 구간 선을 그린다.
+ * 쇼핑 루트 지도 (TMAP). 출발점, 방문 순서 번호 핀, 구간 선을 그린다.
  * 실제 도보 경로(TMAP)가 있는 구간은 핑크 실선, 없는 구간은 두 지점을 잇는 점선.
- * 카카오맵 키가 없거나 SDK 를 못 불러오면 지도 대신 안내만 보이고, 아래 목록은 그대로 쓸 수 있다.
+ * 지도 키가 없거나 SDK 를 못 불러오면 지도 대신 안내만 보이고, 아래 목록은 그대로 쓸 수 있다.
  */
 export default function RouteMap({ route, origin }: { route: RouteDto | null; origin: LatLng }) {
   const t = useTranslations('app.map');
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<{ maps: KakaoMaps; map: KakaoMap } | null>(null);
-  const overlaysRef = useRef<KakaoOverlay[]>([]);
-  const [phase, setPhase] = useState<Phase>(KAKAO_MAP_KEY ? 'loading' : 'noKey');
+  // TMAP 지도는 요소 id 로 만든다. useId 의 ':' 는 id 선택자에 걸리므로 뺀다
+  const containerId = `routy-tmap-${useId().replace(/:/g, '')}`;
+  const mapRef = useRef<{ tmap: Tmapv2Namespace; map: TmapMap } | null>(null);
+  const overlaysRef = useRef<TmapOverlay[]>([]);
+  const [phase, setPhase] = useState<Phase>(TMAP_MAP_KEY ? 'loading' : 'noKey');
 
   // SDK 불러오고 지도 만들기 (한 번)
   useEffect(() => {
-    const pending = loadKakaoMaps();
+    const pending = loadTmap();
     if (!pending) return;
     let cancelled = false;
     pending
-      .then((maps) => {
-        if (cancelled || !containerRef.current) return;
-        const map = new maps.Map(containerRef.current, { center: new maps.LatLng(origin[0], origin[1]), level: 4 });
-        mapRef.current = { maps, map };
+      .then((tmap) => {
+        if (cancelled || !document.getElementById(containerId)) return;
+        const map = new tmap.Map(containerId, {
+          center: new tmap.LatLng(origin[0], origin[1]),
+          width: '100%',
+          height: `${MAP_HEIGHT}px`,
+          zoom: 15,
+          zoomControl: true,
+        });
+        mapRef.current = { tmap, map };
         setPhase('ready');
       })
       .catch(() => !cancelled && setPhase('failed'));
     return () => {
       cancelled = true;
+      mapRef.current?.map.destroy();
+      mapRef.current = null;
     };
     // 지도는 처음 출발점으로 한 번만 만든다. 이후 이동은 아래 effect 가 범위를 맞춘다
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -61,59 +60,57 @@ export default function RouteMap({ route, origin }: { route: RouteDto | null; or
   useEffect(() => {
     const current = mapRef.current;
     if (phase !== 'ready' || !current) return;
-    const { maps, map } = current;
+    const { tmap, map } = current;
 
     overlaysRef.current.forEach((overlay) => overlay.setMap(null));
-    const overlays: KakaoOverlay[] = [];
-    const at = ([lat, lng]: LatLng) => new maps.LatLng(lat, lng);
+    const overlays: TmapOverlay[] = [];
+    const at = ([lat, lng]: LatLng) => new tmap.LatLng(lat, lng);
+    const marker = (position: LatLng, label: string, background: string, color: string, title: string) =>
+      new tmap.Marker({
+        position: at(position),
+        icon: pinIcon(label, background, color, PIN_SIZE),
+        iconSize: new tmap.Size(PIN_SIZE, PIN_SIZE),
+        title,
+        map,
+      });
 
     if (route) {
       for (const line of routeLines(route, origin)) {
         overlays.push(
-          new maps.Polyline({
+          new tmap.Polyline({
             path: line.points.map(at),
-            strokeWeight: line.estimated ? 4 : 6,
             strokeColor: line.estimated ? INK : PINK,
+            strokeWeight: line.estimated ? 4 : 6,
             strokeOpacity: line.estimated ? 0.55 : 0.9,
-            strokeStyle: line.estimated ? 'shortdash' : 'solid',
+            strokeStyle: line.estimated ? 'dash' : 'solid',
+            map,
           }),
         );
       }
       for (const stop of route.stops) {
         overlays.push(
-          new maps.CustomOverlay({
-            position: at([stop.store.latitude, stop.store.longitude]),
-            content: pin(String(stop.order), PINK, INK),
-            yAnchor: 0.5,
-            zIndex: 3,
-          }),
+          marker([stop.store.latitude, stop.store.longitude], String(stop.order), PINK, INK, stop.store.name),
         );
       }
     }
-    overlays.push(
-      new maps.CustomOverlay({ position: at(origin), content: pin(t('originPin'), INK, '#fff'), yAnchor: 0.5, zIndex: 4 }),
-    );
-    overlays.forEach((overlay) => overlay.setMap(map));
+    overlays.push(marker(origin, t('originPin'), INK, '#FFFFFF', t('originPin')));
     overlaysRef.current = overlays;
 
-    map.relayout();
-    const bounds = new maps.LatLngBounds();
+    const bounds = new tmap.LatLngBounds();
     (route ? boundsPoints(route, origin) : [origin]).forEach((point) => bounds.extend(at(point)));
-    map.setBounds(bounds, 48, 32, 48, 32);
+    map.fitBounds(bounds);
   }, [phase, route, origin, t]);
 
   return (
-    <div className="relative h-[300px] w-full shrink-0 overflow-hidden border-b-[1.5px] border-glow-outline bg-glow-surface">
-      <div ref={containerRef} className="h-full w-full" aria-label={t('mapLabel')} role="img" />
+    <div
+      className="relative w-full shrink-0 overflow-hidden border-b-[1.5px] border-glow-outline bg-glow-surface"
+      style={{ height: MAP_HEIGHT }}
+    >
+      <div id={containerId} className="h-full w-full" aria-label={t('mapLabel')} role="img" />
       {phase !== 'ready' && (
         <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-[13.5px] font-medium leading-[1.6] text-glow-inkMuted">
           {t(`mapState.${phase}`)}
         </div>
-      )}
-      {phase === 'ready' && route?.path_provider === 'TMAP' && (
-        <span className="absolute bottom-1.5 right-2 rounded bg-white/85 px-1.5 py-0.5 text-[10.5px] font-semibold text-glow-inkMuted">
-          {t('pathCredit')}
-        </span>
       )}
     </div>
   );

@@ -421,7 +421,6 @@
       "back": "返回主页",
       "mapLabel": "购物路线地图",
       "originPin": "出发",
-      "pathCredit": "步行路线 © TMAP",
       "mapState": {
         "noKey": "尚未设置地图密钥，因此不显示地图。可以通过下方列表查看路线。",
         "loading": "正在加载地图…",

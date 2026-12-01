@@ -1,6 +1,6 @@
 # 쇼핑 루트 지도 — 인계 메모 (`feature/map` 브랜치)
 
-살 제품을 고르면 백엔드가 매장 조합·방문 순서·도보 경로를 계산하고, 프론트가 카카오맵에 그려 준다.
+살 제품을 고르면 백엔드가 매장 조합·방문 순서·도보 경로를 계산하고, 프론트가 TMAP 웹 지도에 그려 준다.
 로그인·후기·순위는 지금처럼 Vercel(Next.js)이 맡고, **지도용 루트 계산만 FastAPI 백엔드**를 부른다.
 
 > ⚠️ 매장 데이터는 아직 **테스트 매장**(명동역 근처 "[테스트] 명동 매장 A~F", 실제 매장 아님)뿐이다.
@@ -13,7 +13,7 @@
 | `routy-web/src/app/[locale]/app/map/page.tsx` | 새 화면 `/app/map`. 제품 고르기 → 루트 찾기 → 지도 + 목록 |
 | `routy-web/src/components/app/map/*` | 지도(`RouteMap`), 제품 고르기, 결과 목록 |
 | `routy-web/src/lib/api/routes.ts` | 백엔드 `POST /routes/preview` 호출 (토큰 없이) |
-| `routy-web/src/lib/map/*` | 카카오 SDK 불러오기, 선·시각 계산(테스트 있음) |
+| `routy-web/src/lib/map/*` | TMAP 지도 SDK 불러오기, 핀 이미지, 선·시각 계산(테스트 있음) |
 | `routy-web/src/components/app/ChatPanel.tsx` | 메인 화면 '지도' 버튼 → `/app/map` (기존 파일에서 바뀐 곳은 여기뿐) |
 | `routy-web/messages/*.json` | `app.map` 문구 추가 (4개 언어, 기존 문구는 그대로) |
 | `routy-backend/app/routers/routes.py` | `POST /routes/preview`: 로그인 없이 계산, 저장 안 함, IP당 10분 10번·하루 40번 |
@@ -29,7 +29,7 @@
 | 이름 | 값 | 비고 |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE` | 백엔드 주소 (예: `https://routy-api.onrender.com`) | 카톡으로 전달 |
-| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키 | 카톡으로 전달. 공개되는 값 |
+| `NEXT_PUBLIC_TMAP_MAP_KEY` | TMAP 지도 표시용 앱 키 | 카톡으로 전달. 공개되는 값 (길찾기 키와 다른 앱) |
 
 두 값 모두 `NEXT_PUBLIC_` 이라 **넣은 뒤 다시 배포해야** 반영된다.
 
@@ -37,18 +37,20 @@
 | 이름 | 값 |
 |---|---|
 | `CORS_ORIGINS` | Vercel 사이트 주소 (예: `https://routy.vercel.app`). 여러 개면 쉼표 |
-| `WALKING_API_KEY` | TMAP 앱 키. 비우면 직선거리 추정만 (지도에 점선) |
+| `WALKING_API_KEY` | TMAP 길찾기용 앱 키 (비밀). 비우면 직선거리 추정만 (지도에 점선) |
 | `SECRET_KEY` | Render가 자동 생성 |
 
-### 카카오 콘솔
-내 애플리케이션 → 플랫폼 → Web → 사이트 도메인에 `http://localhost:3000` 과 Vercel 주소를 등록해야 지도가 뜬다.
+### TMAP 키 두 개
+SK open API(openapi.sk.com)에서 **앱을 두 개** 만든다. 하나는 지도 표시용(브라우저에 공개, Vercel), 하나는 길찾기용(비밀, 백엔드).
+같은 키를 쓰면 공개된 키로 누군가 길찾기를 불러 하루 무료 한도를 다 쓸 수 있다.
+앱 설정에 허용 도메인 항목이 있으면 `http://localhost:3000` 과 Vercel 주소를 넣는다. 발급할 때 이용약관(경로 표시·저장 조건)도 확인한다.
 
 ## 순서
 
-1. (민재) 카카오 JavaScript 키, TMAP 키 발급
+1. (민재) TMAP 앱 키 2개 발급 (지도 표시용, 길찾기용)
 2. (민재) Render → New → Blueprint → 이 저장소 → `render.yaml` 로 백엔드 생성, `CORS_ORIGINS`·`WALKING_API_KEY` 입력
    - `render.yaml` 은 `main` 브랜치를 배포한다. main에 합치기 전에 먼저 확인하려면 Render 화면에서 브랜치를 `feature/map` 으로 바꿔서 띄운다
-3. (민재) 백엔드 주소·카카오 키를 카톡으로 전달
+3. (민재) 백엔드 주소·지도 표시용 TMAP 키를 카톡으로 전달
 4. (윤서) `feature/map` 코드 확인 → main에 합치기 → Vercel에 환경 변수 2개 넣고 재배포
 5. Vercel 사이트에서 메인 → '지도' → 제품 몇 개 고르기 → 루트 찾기 확인
 
@@ -60,7 +62,7 @@ cd routy-backend; .\venv\Scripts\activate; python scripts/seed_test_map_data.py;
 ```powershell
 cd routy-web; npm run dev
 ```
-`routy-web/.env.local` 에 `NEXT_PUBLIC_API_BASE=http://localhost:8000` (카카오 키는 있으면 넣기). http://localhost:3000/ko/app/map
+`routy-web/.env.local` 에 `NEXT_PUBLIC_API_BASE=http://localhost:8000` (`NEXT_PUBLIC_TMAP_MAP_KEY` 는 있으면 넣기). http://localhost:3000/ko/app/map
 
 ## 알아 둘 점
 
@@ -83,4 +85,7 @@ cd routy-web; npm run dev
 
 - 백엔드 테스트 396개 통과 (미리보기 4개 추가), 프론트 테스트 96개 통과 (8개 추가), `npm run build` 성공
 - 로컬에서 백엔드 + 프론트를 띄워 제품 3개로 루트 찾기 → 테스트 매장 3곳·시각·도보 거리 표시, '내 위치' 실패 시 명동역으로 돌아감, 메인 '지도' 버튼 연결 확인
-- **확인 못 한 것**: 카카오 키가 없어 **실제 지도 그리기(핀·선)는 아직 화면에서 확인하지 못했다.** 키를 받으면 로컬에서 먼저 확인한다. TMAP 실선 경로도 키가 생긴 뒤 확인 필요.
+- **확인 못 한 것**: TMAP 키가 없어 **실제 지도 그리기(지도·핀·선)는 아직 화면에서 확인하지 못했다.** 키를 받으면 로컬에서 먼저 확인한다.
+  - TMAP 로더는 SDK 를 `document.write` 로 끼워 넣어서, 이를 가로채 직접 붙이게 했다 (`tmapLoader.ts`, 흉내 낸 환경에서 테스트함). 실제 SDK 에서 지도가 안 뜨면 이 부분부터 본다
+  - Marker(이미지 핀)·Polyline(`strokeStyle: dash`)·`fitBounds` 옵션 이름은 공식 문서 본문을 확인하지 못해 실제 SDK 로 맞춰 봐야 한다 (`RouteMap.tsx`)
+  - TMAP 실선 경로(길찾기 키)도 키가 생긴 뒤 확인 필요

@@ -421,7 +421,6 @@
       "back": "Back to main",
       "mapLabel": "Shopping route map",
       "originPin": "Start",
-      "pathCredit": "Walking path © TMAP",
       "mapState": {
         "noKey": "The map key is not set yet, so the map is hidden. You can still follow the route in the list below.",
         "loading": "Loading the map…",
