@@ -45,8 +45,11 @@ class ErrorCode(str, Enum):
     PRODUCT_NOT_FOUND = "PRODUCT_NOT_FOUND"
     REVIEW_NOT_FOUND = "REVIEW_NOT_FOUND"
     NOTE_NOT_FOUND = "NOTE_NOT_FOUND"
-    PURCHASE_REQUIRED = "PURCHASE_REQUIRED"
     REVIEW_ALREADY_EXISTS = "REVIEW_ALREADY_EXISTS"
+    PHOTO_NOT_FOUND = "PHOTO_NOT_FOUND"
+    PHOTO_TOO_LARGE = "PHOTO_TOO_LARGE"
+    PHOTO_INVALID = "PHOTO_INVALID"
+    TOO_MANY_PHOTOS = "TOO_MANY_PHOTOS"
     STORE_NOT_FOUND = "STORE_NOT_FOUND"
     LINK_NOT_FOUND = "LINK_NOT_FOUND"
     ROUTE_NOT_FOUND = "ROUTE_NOT_FOUND"
@@ -95,8 +98,11 @@ ERRORS: dict[ErrorCode, tuple[int, str]] = {
     ErrorCode.PRODUCT_NOT_FOUND: (404, "제품을 찾을 수 없습니다"),
     ErrorCode.REVIEW_NOT_FOUND: (404, "후기를 찾을 수 없습니다"),
     ErrorCode.NOTE_NOT_FOUND: (404, "노트에 저장되지 않은 제품입니다"),
-    ErrorCode.PURCHASE_REQUIRED: (403, "노트에서 '구매함'으로 표시한 제품만 후기를 쓸 수 있습니다"),
     ErrorCode.REVIEW_ALREADY_EXISTS: (409, "이미 이 제품에 후기를 작성했습니다. 기존 후기를 수정해주세요"),
+    ErrorCode.PHOTO_NOT_FOUND: (404, "사진을 찾을 수 없습니다. 다시 올려주세요"),
+    ErrorCode.PHOTO_TOO_LARGE: (413, "사진은 1장에 10MB까지 올릴 수 있습니다"),
+    ErrorCode.PHOTO_INVALID: (415, "JPG, PNG, WEBP 사진만 올릴 수 있습니다"),
+    ErrorCode.TOO_MANY_PHOTOS: (400, "사진은 후기 1개에 5장까지 올릴 수 있습니다"),
     ErrorCode.STORE_NOT_FOUND: (404, "매장을 찾을 수 없습니다"),
     ErrorCode.LINK_NOT_FOUND: (404, "링크를 찾을 수 없습니다"),
     ErrorCode.ROUTE_NOT_FOUND: (404, "루트를 찾을 수 없습니다"),

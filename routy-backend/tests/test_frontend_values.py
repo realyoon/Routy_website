@@ -12,7 +12,7 @@ def _verified_signup_body(client, outbox, email="user1@gmail.com", **fields):
         "username": "routy01",
         "email": email,
         "password": DEFAULT_PASSWORD,
-        "country": "JP",
+        "country": "jp",
         "language": "ja",
         "age_group": "20s",
         "agreements": ALL_REQUIRED_AGREEMENTS,
@@ -21,8 +21,8 @@ def _verified_signup_body(client, outbox, email="user1@gmail.com", **fields):
 
 
 def test_frontend_codes_are_accepted(signup):
-    user = signup(language="zh-TW", age_group="50plus", skin_type="OILY")
-    assert user["language"] == "zh-TW"
+    user = signup(language="zh-CN", age_group="50plus", skin_type="OILY")
+    assert user["language"] == "zh-CN"
     assert user["age_group"] == "50plus"
     assert user["skin_type"] == "OILY"
 
@@ -30,10 +30,12 @@ def test_frontend_codes_are_accepted(signup):
 @pytest.mark.parametrize(
     "field, value",
     [
-        ("country", "jp"),
+        ("country", "JP"),
+        ("country", "hk"),
         ("country", "Taiwan"),
         ("language", "zh"),
         ("language", "tw"),
+        ("language", "zh-TW"),
         ("age_group", "10s"),
         ("age_group", "50s+"),
         ("skin_type", "dry"),
@@ -73,14 +75,14 @@ def test_old_chinese_code_is_rejected(client):
     assert response.status_code == 422
 
 
-def test_traditional_chinese_email(client, outbox):
-    client.post("/send-verification-email", json={"email": "user1@gmail.com", "lang": "zh-TW"})
-    assert outbox[-1]["subject"] == "[Routy] 電子郵件驗證碼"
+def test_traditional_chinese_is_rejected(client):
+    response = client.post("/send-verification-email", json={"email": "user1@gmail.com", "lang": "zh-TW"})
+    assert response.status_code == 422
 
 
 def test_country_and_language_are_separate(signup):
-    user = signup(country="TW", language="ja")
-    assert user["country"] == "TW"
+    user = signup(country="tw", language="ja")
+    assert user["country"] == "tw"
     assert user["language"] == "ja"
 
 
@@ -97,9 +99,9 @@ def test_country_can_be_changed_but_not_emptied(client, signup, login):
     signup()
     headers = bearer(login().json()["access_token"])
 
-    response = client.patch("/users/me", headers=headers, json={"country": "HK"})
+    response = client.patch("/users/me", headers=headers, json={"country": "us"})
     assert response.status_code == 200
-    assert response.json()["country"] == "HK"
+    assert response.json()["country"] == "us"
     assert response.json()["language"] == "ja"
 
     response = client.patch("/users/me", headers=headers, json={"country": None})
@@ -125,6 +127,40 @@ def test_old_db_gets_country_column(tmp_path, monkeypatch):
     database.add_missing_columns()          # 두 번 실행해도 안전
 
     with sqlite3.connect(db_file) as conn:
-        assert conn.execute("SELECT country, language FROM users").fetchone() == ("OTHER", "ja")
+        assert conn.execute("SELECT country, language FROM users").fetchone() == ("other", "ja")
         assert conn.execute("SELECT active FROM stores").fetchone() == (1,)        # 기존 매장은 운영 중
         assert conn.execute("SELECT active FROM store_products").fetchone() == (1,)
+
+
+def test_old_codes_in_db_are_converted(tmp_path, monkeypatch):
+    import json
+    import sqlite3
+    from sqlalchemy import create_engine
+    import app.database as database
+
+    db_file = tmp_path / "old_codes.db"
+    with sqlite3.connect(db_file) as conn:
+        conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, country VARCHAR(10), language VARCHAR(10))")
+        conn.executemany("INSERT INTO users (country, language) VALUES (?, ?)",
+                         [("JP", "ja"), ("HK", "zh-TW"), ("OTHER", "en"), ("kr", "ko")])
+        conn.execute("CREATE TABLE reviews (id INTEGER PRIMARY KEY, country VARCHAR(10), language VARCHAR(10))")
+        conn.execute("INSERT INTO reviews (country, language) VALUES ('TW', 'zh-TW')")
+        conn.execute("CREATE TABLE link_clicks (id INTEGER PRIMARY KEY, country VARCHAR(10), language VARCHAR(10))")
+        conn.execute("INSERT INTO link_clicks (country, language) VALUES (NULL, NULL)")
+        conn.execute("CREATE TABLE stores (id VARCHAR(20) PRIMARY KEY, languages_supported JSON)")
+        conn.execute("INSERT INTO stores VALUES ('S0001', ?)", (json.dumps(["ja", "zh-CN", "zh-TW"]),))
+        conn.execute("INSERT INTO stores VALUES ('S0002', ?)", (json.dumps(["zh-TW"]),))
+
+    monkeypatch.setattr(database, "engine", create_engine(f"sqlite:///{db_file}"))
+    database.normalize_codes()
+    database.normalize_codes()              # 두 번 실행해도 안전
+
+    with sqlite3.connect(db_file) as conn:
+        assert conn.execute("SELECT country, language FROM users ORDER BY id").fetchall() == [
+            ("jp", "ja"), ("other", "zh-CN"), ("other", "en"), ("kr", "ko"),
+        ]
+        assert conn.execute("SELECT country, language FROM reviews").fetchone() == ("tw", "zh-CN")
+        assert conn.execute("SELECT country, language FROM link_clicks").fetchone() == (None, None)
+        stores = dict(conn.execute("SELECT id, languages_supported FROM stores").fetchall())
+        assert json.loads(stores["S0001"]) == ["ja", "zh-CN"]
+        assert json.loads(stores["S0002"]) == ["zh-CN"]

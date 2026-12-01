@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,8 +13,9 @@ from app.consents import ensure_sensitive_info_consent
 from app.database import get_db
 from app.email_utils import build_email, mask_email, send_email
 from app.errors import AppError, ErrorCode
-from app.models import EmailVerification, Note, Review, Route, RouteDailyUsage, User
+from app.models import EmailVerification, Note, Review, ReviewPhoto, Route, RouteDailyUsage, User
 from app.queries import get_user_by_email
+from app.review_photos import remove_files
 from app.rate_limit import (
     EMAIL_SEND_LIMITS,
     VERIFY_LIMITS,
@@ -205,7 +206,7 @@ def logout_all(current_user: User = Depends(get_current_user), db: Session = Dep
     return {"message": "모든 기기에서 로그아웃되었습니다"}
 
 
-# 회원탈퇴: 비밀번호 확인 후 모든 정보(노트·후기·쇼핑 루트 포함) 즉시 삭제
+# 회원탈퇴: 비밀번호 확인 후 모든 정보(노트·후기·후기 사진·쇼핑 루트 포함) 즉시 삭제
 @router.delete("/me", response_model=MessageResponse)
 def delete_me(
     body: DeleteAccountRequest,
@@ -216,6 +217,8 @@ def delete_me(
 
     user_id = current_user.id
     username = current_user.username
+    photos = list(db.scalars(select(ReviewPhoto).where(ReviewPhoto.user_id == user_id)))
+    db.execute(delete(ReviewPhoto).where(ReviewPhoto.user_id == user_id))
     db.execute(delete(Note).where(Note.user_id == user_id))
     db.execute(delete(Review).where(Review.user_id == user_id))
     db.execute(delete(Route).where(Route.user_id == user_id))
@@ -228,6 +231,7 @@ def delete_me(
     )
     db.delete(current_user)
     db.commit()
+    remove_files(photos)
     clear_all_login_failures(username)
     clear_password_check_failures(user_id)
 

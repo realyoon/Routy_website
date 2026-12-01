@@ -47,7 +47,7 @@ def _signup_body(signup_token, **fields):
     return {
         "signup_token": signup_token,
         "username": "traveler1",
-        "country": "JP",
+        "country": "jp",                 # 프론트엔드와 같은 소문자 코드
         "language": "ja",
         "age_group": "20s",
         "agreements": ALL_REQUIRED_AGREEMENTS,

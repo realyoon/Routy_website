@@ -1,4 +1,5 @@
 # 노트 API (로그인 필요): 제품 저장, 상태 변경(관심 → 구매함 → 사용 중 → 사용 종료), 메모, 삭제
+# 제품 이름은 lang(화면 언어) → 계정 언어 → 영어 순으로 고른다 (다른 화면과 같음)
 # 내가 쓴 후기 목록도 여기서 조회한다.
 
 from fastapi import APIRouter, Depends
@@ -6,21 +7,21 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.catalog import get_product_or_404, product_name, review_response
+from app.catalog import get_product_or_404, product_name, request_lang, review_responses
 from app.database import get_db
 from app.errors import AppError, ErrorCode
 from app.models import Note, NoteStatus, Product, Review, User
 from app.product_schemas import NoteResponse, NoteUpsertRequest, ReviewResponse
-from app.schemas import MessageResponse
+from app.schemas import Language, MessageResponse
 from app.security import get_current_user
 
 router = APIRouter(prefix="/users/me", tags=["notes"])
 
 
-def _note_response(note: Note, product: Product, user: User, reviewed: set[str]) -> dict:
+def _note_response(note: Note, product: Product, lang: str, reviewed: set[str]) -> dict:
     return {
         "product_id": product.id,
-        "product_name": product_name(product, user.language),
+        "product_name": product_name(product, lang),
         "brand": product.brand,
         "category": product.category,
         "price_krw": product.price_krw,
@@ -40,6 +41,7 @@ def _reviewed_product_ids(db: Session, user: User) -> set[str]:
 @router.get("/notes", response_model=list[NoteResponse])
 def list_notes(
     status: NoteStatus | None = None,
+    lang: Language | None = None,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -48,7 +50,8 @@ def list_notes(
         query = query.where(Note.status == status.value)
     rows = db.execute(query.order_by(Note.updated_at.desc(), Note.id.desc())).all()
     reviewed = _reviewed_product_ids(db, user)
-    return [_note_response(note, product, user, reviewed) for note, product in rows]
+    lang_code = request_lang(lang, user)
+    return [_note_response(note, product, lang_code, reviewed) for note, product in rows]
 
 
 # 노트에 저장 또는 상태·메모 변경 (없으면 새로 만들고, 있으면 바꿈)
@@ -56,6 +59,7 @@ def list_notes(
 def upsert_note(
     product_id: str,
     body: NoteUpsertRequest,
+    lang: Language | None = None,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -79,7 +83,7 @@ def upsert_note(
             if attempt == 1:
                 raise
     db.refresh(note)
-    return _note_response(note, product, user, _reviewed_product_ids(db, user))
+    return _note_response(note, product, request_lang(lang, user), _reviewed_product_ids(db, user))
 
 
 # 노트에서 삭제 (이미 쓴 후기는 그대로 남음)
@@ -96,7 +100,7 @@ def delete_note(product_id: str, user: User = Depends(get_current_user), db: Ses
 # 내가 쓴 후기 목록 (최신순)
 @router.get("/reviews", response_model=list[ReviewResponse])
 def my_reviews(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    reviews = db.scalars(
+    reviews = list(db.scalars(
         select(Review).where(Review.user_id == user.id).order_by(Review.created_at.desc(), Review.id.desc())
-    )
-    return [review_response(review, user) for review in reviews]
+    ))
+    return review_responses(db, reviews, user)

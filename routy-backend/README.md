@@ -113,14 +113,17 @@ pip freeze > requirements.lock
 | `/users/me/email/send-code` | POST | 새 이메일로 이메일 변경 인증 코드 발송 | ✅ |
 | `/users/me/email` | PUT | 이메일 변경 (코드 + 현재 비밀번호) | ✅ |
 | `/users/me/logout-all` | POST | 모든 기기에서 로그아웃 | ✅ |
-| `/users/me` | DELETE | 회원 탈퇴 (비밀번호 필요, 노트·후기·쇼핑 루트도 삭제) | ✅ |
+| `/users/me` | DELETE | 회원 탈퇴 (비밀번호 필요, 노트·후기·후기 사진·쇼핑 루트도 삭제) | ✅ |
 | `/products` | GET | 제품 목록 (검색·필터·정렬, 피하고 싶은 성분 제외) | 선택 |
 | `/products/{id}` | GET | 제품 상세 (성분별 기능·자극·진정 표시) | 선택 |
 | `/products/{id}/reviews` | GET | 제품 후기 목록 (필터 + 평점 요약) | 선택 |
-| `/products/{id}/reviews` | POST | 후기 작성 (노트에서 구매함 이상만) | ✅ |
+| `/products/{id}/reviews` | POST | 후기 작성 (로그인한 누구나, 사진 5장까지) | ✅ |
 | `/reviews/{id}` | PATCH | 내 후기 수정 | ✅ |
-| `/reviews/{id}` | DELETE | 내 후기 삭제 | ✅ |
-| `/users/me/notes` | GET | 내 노트 목록 (`status`로 거르기) | ✅ |
+| `/reviews/{id}` | DELETE | 내 후기 삭제 (사진도 삭제) | ✅ |
+| `/review-photos` | POST | 후기 사진 1장 올리기 (JPG·PNG·WEBP, 10MB) | ✅ |
+| `/review-photos/{id}` | GET | 후기 사진 보기 | - |
+| `/review-photos/{id}` | DELETE | 아직 후기에 안 붙인 내 사진 지우기 | ✅ |
+| `/users/me/notes` | GET | 내 노트 목록 (`status`로 거르기, `lang`) | ✅ |
 | `/users/me/notes/{product_id}` | PUT | 노트에 저장·상태/메모 변경 | ✅ |
 | `/users/me/notes/{product_id}` | DELETE | 노트에서 삭제 | ✅ |
 | `/users/me/reviews` | GET | 내가 쓴 후기 목록 | ✅ |
@@ -184,7 +187,7 @@ python scripts/import_stores.py 엑셀파일.xlsx
   "username": "routy01",
   "email": "a@b.com",
   "password": "Abcd1234!",
-  "country": "TW",
+  "country": "tw",
   "language": "ja",
   "age_group": "20s",
   "skin_type": "COMBINATION",
@@ -209,7 +212,7 @@ python scripts/import_stores.py 엑셀파일.xlsx
   "access_token": "...",
   "token_type": "bearer",
   "expires_in": 86400,
-  "user": { "id": 1, "username": "routy01", "email": "a@b.com", "country": "TW", "language": "ja", "...": "..." }
+  "user": { "id": 1, "username": "routy01", "email": "a@b.com", "country": "tw", "language": "ja", "...": "..." }
 }
 ```
 
@@ -279,7 +282,7 @@ python scripts/import_stores.py 엑셀파일.xlsx
 `GET /products?category=toner&skin_type=DRY&q=시카&sort=recommended&page=1&size=20&lang=ja`
 
 - 응답: `{ "items": [...], "total": 32, "page": 1, "size": 20 }`
-- 이름(`name`)은 `lang` → 영어 → 한국어 순으로 있는 것을 보여준다. `lang`을 안 보내면 로그인한 사용자의 언어, 비로그인은 한국어. 간체·번체끼리는 섞지 않는다.
+- 이름(`name`)은 `lang` → 영어 → 한국어 순으로 있는 것을 보여준다. `lang`을 안 보내면 로그인한 사용자의 언어, 비로그인은 영어. 간체·번체끼리는 섞지 않는다.
 - `q`: 브랜드·제품 이름(모든 언어)에 그 글자가 들어간 제품. `%`, `_`도 글자 그대로 찾는다
 - `skin_type`: 브랜드 권장 피부타입이 그 값인 제품 + 권장 피부타입이 없는 제품
 - 피하고 싶은 성분: 로그인했으면 내 `avoided_ingredients`가 자동 적용된다 (`use_my_profile=false`로 끌 수 있음). `avoid=fragrance&avoid=시카`처럼 더 보낼 수도 있다 (최대 20개)
@@ -288,7 +291,8 @@ python scripts/import_stores.py 엑셀파일.xlsx
   - 버튼 코드(`fragrance` 등)는 성분사전의 `avoid_code`로, 직접 입력한 성분은 **이름이 정확히 같은 성분**(다른 표기 포함)으로 찾는다. 글자 포함 검색이 아니라서 '에탄올'을 피해도 '페녹시에탄올'은 걸리지 않는다
 - `sort`: `recommended`(기본) / `rating` / `reviews` / `price_asc` / `price_desc` / `newest`
   - `recommended`: 민감도가 `SOMETIMES`·`OFTEN`이면 자극 점수가 낮고 진정 성분이 많은 제품이 위로 온다. 그다음 후기 많은 순, 평점 순
-- 각 제품의 `rating_average`, `review_count`, `ingredients_verified`도 같이 온다
+- 각 제품의 `rating_average`, `review_count`, `store_count`, `ingredients_verified`도 같이 온다
+  - `store_count`: 이 제품을 **취급하는** 매장 수 (운영 중인 매장만). 재고가 아니므로 화면에는 "취급 매장 N곳"으로 쓰고 '품절'·'재고' 표현은 쓰지 않는다
 
 ### 제품 상세
 
@@ -304,23 +308,32 @@ python scripts/import_stores.py 엑셀파일.xlsx
   - `status`: `INTERESTED` 관심 / `PURCHASED` 구매함 / `USING` 사용 중 / `FINISHED` 사용 종료
   - 처음 저장하면 `INTERESTED`. 안 보낸 항목은 그대로 둔다 (메모만 바꾸려면 `{ "memo": "..." }`)
   - 메모 최대 500자
-- 목록: `GET /users/me/notes?status=PURCHASED` → 최근 수정 순. 각 항목에 `has_review`(후기 작성 여부)
+- 목록: `GET /users/me/notes?status=PURCHASED&lang=ja` → 최근 수정 순. 각 항목에 `has_review`(후기 작성 여부)
+  - 제품 이름(`product_name`)은 다른 화면처럼 `lang` → 계정 언어 → 영어 순. 저장·변경(`PUT`)에도 `lang`을 붙일 수 있다
 - 삭제: `DELETE /users/me/notes/P0001` (이미 쓴 후기는 남는다)
 
 ### 후기
 
-- 작성: `POST /products/P0001/reviews` `{ "rating": 5, "content": "10~1000자" }` → 201
-  - 노트에서 `PURCHASED`·`USING`·`FINISHED`로 표시한 제품만 쓸 수 있다. 아니면 `PURCHASE_REQUIRED`(403) → 프론트는 "구매함으로 표시하기" 버튼을 보여준다
+- 사진 올리기 (후기 작성 전에 1장씩): `POST /review-photos` (`multipart/form-data`, 칸 이름 `file`) → 201 `{ "id": "32자", "url": "/review-photos/32자", "width": 1536, "height": 2048 }`
+  - JPG·PNG·WEBP만, 1장 10MB까지. 이미지가 아니면 `PHOTO_INVALID`(415), 크면 `PHOTO_TOO_LARGE`(413)
+  - 서버가 다시 그려서 저장한다: 위치(GPS)·기기 정보(EXIF) 삭제, 사진 방향 바로잡기, 긴 변 2048px로 줄이기
+  - 후기에 붙이지 않은 사진은 사용자당 10장까지, 올린 지 24시간이 지나면 자동 삭제. `DELETE /review-photos/{id}`로 직접 지울 수도 있다
+  - 사진 주소(`url`)는 서버 주소 뒤에 붙여 `<img src>`로 쓴다. 로그인 없이 볼 수 있다
+- 작성: `POST /products/P0001/reviews` `{ "rating": 5, "content": "20~1000자", "photo_ids": ["32자", ...] }` → 201
+  - 로그인한 사람은 누구나 쓸 수 있다 (노트·구매 조건 없음). 사진은 최대 5장, 보낸 순서대로 보인다
+  - 내가 올렸고 아직 다른 후기에 안 붙은 사진만 붙일 수 있다. 아니면 `PHOTO_NOT_FOUND`(404)
   - 제품당 1개. 이미 있으면 `REVIEW_ALREADY_EXISTS`(409) → 기존 후기 수정으로 안내
   - 작성 당시의 언어·국가/지역·나이대·피부타입이 같이 저장된다 (필터용)
-  - `purchase_status`는 항상 `SELF_REPORTED`: 영수증 인증이 아니라 본인이 구매함으로 표시했다는 뜻. 화면에 "구매 인증"이라고 쓰면 안 된다
-  - 작성자 이름(`author`)은 아이디 일부를 가린 값 (`routy01` → `ro***01`). 아이디 전체는 공개하지 않는다
-- 목록: `GET /products/P0001/reviews?language=ja&country=JP&skin_type=DRY&age_group=20s&rating=5&sort=newest`
+  - `verified`: 작성자가 지금 노트에서 이 제품을 `PURCHASED`·`USING`·`FINISHED`로 표시했으면 `true` → "구매함" 배지. 영수증 인증이 아니라 본인 표시라서 화면에 "구매 인증"이라고 쓰면 안 된다
+  - `photos`: `[{ id, url, width, height }]`
+  - 작성자 이름(`author`)은 아이디 앞쪽 절반(내림, 최대 4자) + `***` (`qwer` → `qw***`, `routy01` → `rou***`). 아이디 전체는 공개하지 않는다
+- 목록: `GET /products/P0001/reviews?language=ja&country=jp&skin_type=DRY&age_group=20s&rating=5&sort=newest`
   - 필터는 모두 선택. 기본은 전체 후기
   - `sort`: `newest`(기본) / `rating_high` / `rating_low`
   - `summary`는 **필터를 적용한 후기들**의 평균·개수·점수별 분포 → "나와 비슷한 피부타입의 평균 평점" 표시에 쓴다
   - 내가 쓴 후기는 `is_mine: true`
-- 수정: `PATCH /reviews/12` `{ "rating": 4 }` (보낸 항목만 바뀜) / 삭제: `DELETE /reviews/12`. 남의 후기는 `REVIEW_NOT_FOUND`
+- 수정: `PATCH /reviews/12` `{ "rating": 4 }` (보낸 항목만 바뀜) / 삭제: `DELETE /reviews/12`(사진 파일도 삭제). 남의 후기는 `REVIEW_NOT_FOUND`
+  - 사진을 바꾸려면 `photo_ids`에 남길 사진과 새 사진을 원하는 순서로 모두 보낸다. 목록에서 빠진 사진은 삭제된다. `photo_ids`를 안 보내면 사진은 그대로
 - 내 후기 목록: `GET /users/me/reviews`
 
 ### 매장 찾기
@@ -449,7 +462,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
       "products": [{ "product_id": "P0001", "name": "シカトナー", "brand": "...", "priority": "MUST", "carry_verified_at": "2026-10-29", "carry_is_stale": false }]
     }
   ],
-  "legs": [{ "from": "origin", "to": "S0001", "walk_m": 410, "walk_minutes": 4, "source": "walking", "confirmed_at": "..." }],
+  "legs": [
+    { "from": "origin", "to": "S0001", "walk_m": 410, "walk_minutes": 4, "source": "walking", "confirmed_at": "...",
+      "path": [[37.56502, 126.98446], [37.56431, 126.98471], [37.5636, 126.985]] },
+    { "from": "S0001", "to": "S0002", "walk_m": 410, "walk_minutes": 6, "source": "estimate", "confirmed_at": null, "path": null }
+  ],
+  "path_provider": "TMAP",
   "skipped_products": [{ "product_id": "P0004", "name": "...", "priority": "NICE", "reason": "NO_STORE", "opens_at": null }],
   "warnings": [{ "code": "CLOSES_SOON", "store_id": "S0002", "product_id": null, "open_until": "22:00", "opens_at": null }]
 }
@@ -460,6 +478,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 - `wait_minutes`가 0보다 크면 "10:00 오픈까지 8분 대기"처럼 보여준다 (`enter_at`이 오픈 시각, 최대 30분)
 - `recommended_departure_at`: 첫 매장 앞에서 기다리지 않게 늦춰 나가도 되는 시각 (첫 매장 대기가 없으면 `departure_at`과 같음). "10:00 오픈에 맞추려면 9:52에 출발하세요"
 - `legs[].source`: `walking`이면 "도보 ○분", `estimate`이면 "약 ○분"
+- 지도에 걷는 길 그리기
+  - `legs[].path`: 실제 도보 경로 `[[위도, 경도], ...]` (from → to 방향, 소수점 5자리, 구간당 최대 300점). 지도 SDK에 그대로 선(polyline)으로 넘긴다. TMAP 지도·네이버 지도 JS 모두 위도를 먼저 받는다
+  - `path`가 `null`인 구간은 **두 지점 좌표를 잇는 점선**으로 그린다. 매장 좌표는 `stops[].store`에 있다. 현재 위치 → 첫 매장 구간은 기기의 현재 위치에서 첫 매장까지
+  - `null`인 경우: 추정값(`source: estimate`), TMAP 값이 23시간 지남, TMAP이 선을 주지 않음, **현재 위치 → 첫 매장 구간을 다시 열었을 때**(`GET /routes/{id}`). 첫 구간 경로는 사용자 위치가 담겨 저장하지 않으므로 루트를 만든 응답과 새로고침 응답에만 온다. 다시 열었을 때 첫 구간을 실선으로 보려면 새로고침을 누른다. 매장 목록에서 먼저 구한 "현재 위치 → 매장" 값을 다시 쓴 경우에도 첫 구간은 `null`이다 (목록 캐시는 경로를 두지 않음)
+  - `path_provider`: 경로가 하나라도 있으면 `"TMAP"`, 없으면 `null`. 지도에 출처를 표기할 때 쓴다
+  - 경로를 받아도 TMAP 호출 수는 늘지 않는다 (같은 응답에서 좌표를 더 꺼낼 뿐)
 - `warnings[].code`
   - `CLOSES_SOON`: 도착했을 때 닫혀 있거나 20분 안에 닫음 (`open_until`이 null이면 그때 닫혀 있음)
   - `NOT_OPEN_YET`: 실제 도보가 짧아 오픈보다 30분 넘게 일찍 도착함 (`opens_at`). 시간표(`enter_at`·`leave_at`과 다음 매장들)는 오픈 시각 기준으로 이어진다
@@ -488,11 +512,12 @@ Routy는 매장의 남은 수량을 알려주지 않는다. **"취급 매장"**(
 
 TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는다.
 
-- 테이블 `routes`: 매장 순서, 제품 배정, 빠진 제품, 구간별 추정값(`est_m`, `est_minutes`)과 TMAP 값(`walk_m`, `walk_minutes`, `confirmed_at`). **현재 위치 좌표는 저장하지 않는다**
+- 테이블 `routes`: 매장 순서, 제품 배정, 빠진 제품, 구간별 추정값(`est_m`, `est_minutes`)과 TMAP 값(`walk_m`, `walk_minutes`, `walk_path`, `confirmed_at`). **현재 위치 좌표는 저장하지 않는다** (반올림한 좌표도). 그래서 현재 위치 → 첫 매장 구간의 `walk_path`는 항상 null이다 (경로의 첫 점이 사실상 사용자 위치)
 - `confirmed_at`은 그 값을 **받은 시각**이다 (캐시에서 꺼냈으면 캐시에 넣은 시각, 새로 불렀으면 그때). TMAP 값은 `confirmed_at`부터 **23시간**이 지나면 쓰지 않고 응답에서 추정값(`estimate`)으로 보여준다. 서버가 켜질 때와 루트 조회·생성·새로고침 때 DB에서도 그 값을 null로 지운다. 루트 자체(순서·배정·추정값)는 우리 데이터라 기간 제한이 없다
 - 도보 경로 캐시 (`app/route_walks.py`)
   - 현재 위치 → 첫 매장: 반올림 좌표로 서버 메모리에 20분
   - 매장↔매장: 사용자와 상관없는 값이라 DB(`store_walks`)에 23시간 두고 다른 사용자도 같이 쓴다. 매장 좌표가 바뀌면 다시 부른다
+  - `store_walks.path`: 경로 좌표. 매장 한 쌍에 한 줄(id 작은 쪽 → 큰 쪽)이라 반대 방향으로 쓸 때는 좌표를 뒤집어 준다. TMAP이 선을 안 줬으면 `[]`(다시 부르지 않음), 이 칸이 생기기 전 줄은 NULL이라 다시 부른다. 예전 `routy.db`에는 서버가 켜질 때 칸이 추가된다 (`NEW_COLUMNS`, SQLite 전용. PostgreSQL로 옮기면 따로 추가해야 함)
   - 그래서 루트 1번에 드는 호출은 캐시가 비었을 때 최대 5건, 캐시가 차면 1~2건. 새로고침은 보통 1건
   - 호출 수는 루트 몫(300)에서 떼고, 다 쓰면 목록 몫을 빌린다
 
@@ -500,9 +525,9 @@ TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는
 
 | 항목 | 값 |
 |---|---|
-| `country` | **국가/지역 (필수)**. 화면 라벨은 "국가/지역 (Country/Region)". `JP` 일본, `CN` 중국, `TW` 대만, `HK` 홍콩, `KR` 한국, `US` 미국, `OTHER` 기타. 언어와 별개라서 대만 + 일본어처럼 따로 고를 수 있다. 내 정보 수정(`PATCH /users/me`)으로 바꿀 수 있고 비울 수는 없다 |
-| `language` | 화면·메일 언어 (필수): `ko` 한국어, `en` English, `ja` 日本語, `zh-CN` 简体中文, `zh-TW` 繁體中文 |
-| `lang` | 메일 보내는 API에서 쓰는 메일 언어. 값은 `language`와 같음 (기본값 `ko`) |
+| `country` | **국가/지역 (필수)**. 화면 라벨은 "국가/지역 (Country/Region)". `jp` 일본, `kr` 한국, `cn` 중국, `tw` 대만, `us` 미국, `other` 기타 (프론트엔드와 같은 소문자 코드, 홍콩 등은 `other`). 언어와 별개라서 대만 + 일본어처럼 따로 고를 수 있다. 내 정보 수정(`PATCH /users/me`)으로 바꿀 수 있고 비울 수는 없다 |
+| `language` | 화면·메일 언어 (안 보내면 `en`): `ko` 한국어, `en` English, `ja` 日本語, `zh-CN` 简体中文 (프론트엔드와 같은 4개 언어) |
+| `lang` | 메일 보내는 API에서 쓰는 메일 언어. 값은 `language`와 같음 (기본값 `en`) |
 | `age_group` | `teens`, `20s`, `30s`, `40s`, `50plus` |
 | `skin_type` | `DRY` 건성, `OILY` 지성, `COMBINATION` 복합성, `NORMAL` 중성 |
 | `sensitivity` | 피부 민감도. "새 화장품을 쓰면 따갑거나 붉어지나요?" → `NONE` 거의 없음(기본값), `SOMETIMES` 가끔, `OFTEN` 자주. 추천 순위 조정에 쓴다 |
@@ -536,6 +561,7 @@ TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는
 | 로그인 | 10분에 30번 |
 | 아이디 중복확인 | 10분에 60번 |
 | 후기 작성·수정 | 10분에 20번 |
+| 후기 사진 올리기 | 10분에 30장 |
 | 외부 링크 클릭 기록 | 1분에 60번 |
 | 도보 계산 (좌표를 넣은 매장 목록, 같은 자리 다시 찾기는 세지 않음) | 비로그인: IP당 10분에 30번, 하루 200번 / 로그인: 계정당 하루 100번 |
 
@@ -588,8 +614,11 @@ TMAP 약관: API로 얻은 데이터는 저장 후 24시간 넘게 쓰지 않는
 | `PRODUCT_NOT_FOUND` | 404 | 없는 제품 번호 | 쇼핑 루트에서는 `product_ids` (없는 제품 목록) |
 | `NOTE_NOT_FOUND` | 404 | 노트에 없는 제품을 삭제하려 함 | |
 | `REVIEW_NOT_FOUND` | 404 | 없는 후기이거나 남의 후기를 수정·삭제하려 함 | |
-| `PURCHASE_REQUIRED` | 403 | 노트에서 구매함 이상으로 표시하지 않은 제품에 후기 작성 | |
 | `REVIEW_ALREADY_EXISTS` | 409 | 이 제품에 이미 후기를 씀 → 수정으로 안내 | |
+| `PHOTO_NOT_FOUND` | 404 | 없는 사진, 남의 사진, 이미 다른 후기에 붙은 사진 | |
+| `PHOTO_TOO_LARGE` | 413 | 사진 1장이 10MB를 넘음 | |
+| `PHOTO_INVALID` | 415 | JPG·PNG·WEBP 이미지가 아님 | |
+| `TOO_MANY_PHOTOS` | 400 | 후기에 붙이지 않은 사진이 너무 많음 | |
 | `STORE_NOT_FOUND` | 404 | 없는 매장 번호 | |
 | `LINK_NOT_FOUND` | 404 | 클릭 기록: 매장에 그 링크(매장 페이지·지도·전화)가 없거나 없는 판매처 링크 | |
 | `ROUTE_NOT_FOUND` | 404 | 없는 루트 또는 남의 루트 | |

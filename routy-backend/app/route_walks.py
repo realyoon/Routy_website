@@ -1,5 +1,5 @@
 # 쇼핑 루트용 도보 거리: 조합을 고를 땐 추정(직선 × 1.3), 정해진 순서만 TMAP으로 확인
-# 캐시: 현재 위치 구간은 메모리 20분, 매장↔매장은 DB 23시간 (TMAP 24시간 규칙)
+# 캐시: 현재 위치 구간은 메모리 20분, 매장↔매장은 DB 23시간 (TMAP 24시간 규칙). 지도용 경로(path)도 같이 둔다
 # 주의: 요청 세션에 쓰고 commit하지 않은 채 confirm_route를 부르면 SQLite 잠금에 걸린다 (쓰기 전에 부르기)
 
 import math
@@ -49,7 +49,18 @@ def _cached_store_walk(
         first.latitude, first.longitude, second.latitude, second.longitude
     ):
         return None                     # 매장이 옮겼으면 다시 부른다
-    return walking.WalkingRoute(walk.distance_m, walk.minutes), as_utc(walk.computed_at)
+    if walk.path is None:
+        return None                     # 경로 칸이 생기기 전에 저장한 줄 → 다시 부른다 (23시간 안에 사라짐)
+    path = tuple((lat, lng) for lat, lng in walk.path) or None
+    return walking.WalkingRoute(walk.distance_m, walk.minutes, path), as_utc(walk.computed_at)
+
+
+# 구간 방향을 뒤집는다 (경로 좌표만 거꾸로. 거리·시간은 같다고 본다)
+def _reversed(item: tuple[walking.WalkingRoute, datetime] | None) -> tuple[walking.WalkingRoute, datetime] | None:
+    if item is None or item[0].path is None:
+        return item
+    route, fetched_at = item
+    return walking.WalkingRoute(route.distance_m, route.minutes, route.path[::-1]), fetched_at
 
 
 # 다른 요청이 같은 구간을 먼저 저장했어도 에러 없이 덮어쓴다
@@ -59,6 +70,7 @@ def _save_store_walk(db: Session, first: Store, second: Store, route: walking.Wa
         "from_latitude": first.latitude, "from_longitude": first.longitude,
         "to_latitude": second.latitude, "to_longitude": second.longitude,
         "distance_m": route.distance_m, "minutes": route.minutes,
+        "path": [list(point) for point in route.path or ()],     # 선이 없으면 [] (NULL과 구분: 다시 부르지 않음)
         "computed_at": datetime.now(timezone.utc),
     }
     dialect = postgresql if db.get_bind().dialect.name == "postgresql" else sqlite
@@ -128,4 +140,9 @@ def confirm_route_timed(
             else:
                 _save_store_walk(save_db, key[1], key[2], route)
         save_db.commit()
+
+    # 매장↔매장은 id가 작은 쪽 → 큰 쪽으로 부르고 저장한다. 실제로 큰 쪽에서 출발하면 경로를 뒤집는다
+    for offset, (first, second) in enumerate(zip(stores, stores[1:]), start=1):
+        if first.id > second.id:
+            results[offset] = _reversed(results[offset])
     return results

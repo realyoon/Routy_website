@@ -119,6 +119,8 @@ WALKING_CACHE_GRID_M = 50         # 현재 위치를 이 간격으로 반올림�
 WALKING_CACHE_SECONDS = 20 * 60   # 도보 결과를 서버 메모리에만 이 시간 동안 둔다 (DB·로그에는 남기지 않음)
 WALKING_CACHE_MAX_ITEMS = 20000
 STORE_WALK_CACHE_HOURS = 23      # 매장↔매장 구간 결과를 DB에 두는 시간 (TMAP 약관: 24시간 넘게 쓰지 않기)
+ROUTE_PATH_MAX_POINTS = 300       # 쇼핑 루트 지도용 경로: 한 구간 최대 점 수 (넘으면 처음·끝은 두고 고르게 솎음)
+ROUTE_PATH_DECIMALS = 5           # 경로 좌표 소수점 자리 (5자리 ≈ 1m)
 
 # 쇼핑 루트: 매장 조합은 추정 도보 거리로 고르고(API 0건), 정해진 순서만 실제 도보 경로로 확인한다
 ROUTE_MAX_STORES = 5              # 매장 최대 5곳 → 구간 최대 5개 (현재 위치 → 매장 5곳, 도착지는 받지 않음)
@@ -139,3 +141,13 @@ ROUTE_FREE_DAILY_REFRESHES = 20   # 하루 무료: 출발 전 새로고침
 WALKING_IP_RATE_LIMIT = (30, 10 * 60)              # 비로그인: IP당
 WALKING_IP_DAILY_RATE_LIMIT = (200, 24 * 60 * 60)  # 비로그인: IP당
 WALKING_USER_DAILY_RATE_LIMIT = (100, 24 * 60 * 60)   # 로그인: 계정당 (같은 호텔 Wi-Fi 등 IP를 나눠 쓰는 경우를 위해 IP 제한 대신)
+
+# 후기 사진: 저장 폴더와 제한 (.env의 UPLOAD_DIR로 바꿀 수 있음, 비우면 routy-backend/uploads)
+UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads")
+REVIEW_PHOTO_MAX_COUNT = 5                     # 후기 1개당 최대 장 수
+REVIEW_PHOTO_MAX_BYTES = 10 * 1024 * 1024      # 1장 최대 10MB (올리는 원본 기준)
+REVIEW_PHOTO_MAX_PIXELS = 40_000_000           # 이보다 큰 그림은 받지 않는다 (압축 폭탄 방지)
+REVIEW_PHOTO_MAX_SIDE = 2048                   # 저장할 때 긴 변을 이 크기로 줄인다
+REVIEW_PHOTO_PENDING_HOURS = 24                # 올렸지만 후기에 붙이지 않은 사진은 하루 뒤 삭제
+REVIEW_PHOTO_MAX_PENDING = 10                  # 사용자당 후기에 아직 안 붙인 사진 최대 수
+REVIEW_PHOTO_UPLOAD_RATE_LIMIT = (30, 10 * 60) # 사진 올리기: IP당 10분에 30장

@@ -3,6 +3,7 @@
 
 import os
 import re
+import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -19,6 +20,8 @@ os.environ["BCRYPT_ROUNDS"] = "4"
 # 개발 PC의 .env(WALKING_DAILY_LIMIT=30, 시험용 키 등)와 상관없이 같은 값으로 테스트한다 (.env는 이미 있는 값을 덮어쓰지 않음)
 os.environ["WALKING_API_KEY"] = ""
 os.environ["WALKING_DAILY_LIMIT"] = "900"
+# 후기 사진은 개발 PC의 uploads 폴더가 아니라 테스트용 임시 폴더에 저장한다
+os.environ["UPLOAD_DIR"] = str(Path(_test_dir, "uploads"))
 
 from fastapi.testclient import TestClient
 
@@ -52,6 +55,7 @@ def fresh_state():
     walking.API_KEY = None          # 테스트는 실제 길찾기 API를 부르지 않는다 (직선거리만)
     walking.usage.reset()
     walking.cache.reset()
+    shutil.rmtree(Path(_test_dir, "uploads"), ignore_errors=True)   # 후기 사진 파일도 테스트마다 비운다
     yield
 
 
@@ -104,7 +108,7 @@ def signup(client, outbox):
             "username": username,
             "email": email,
             "password": password,
-            "country": "JP",
+            "country": "jp",
             "language": "ja",
             "age_group": "20s",
             "agreements": ALL_REQUIRED_AGREEMENTS,
@@ -238,14 +242,23 @@ def set_now(monkeypatch):
 
 
 # 길찾기 API 대신 가짜 응답 (calls: 호출 기록, error: 낼 예외, route: 돌려줄 값)
+# with_path=True면 경로 [출발, 중간, 도착]을 붙인다 (방향 확인용)
+def fake_path(start, end):
+    middle = ((start[0] + end[0]) / 2, start[1])
+    return tuple((round(lat, 5), round(lng, 5)) for lat, lng in (start, middle, end))
+
+
 @pytest.fixture
 def fake_walking(monkeypatch):
-    fake = SimpleNamespace(calls=[], error=None, route=walking.WalkingRoute(distance_m=999, minutes=12))
+    fake = SimpleNamespace(calls=[], error=None, with_path=False,
+                           route=walking.WalkingRoute(distance_m=999, minutes=12))
 
     def _fake(start, end):
         fake.calls.append((start, end))
         if fake.error:
             raise fake.error
+        if fake.with_path:
+            return walking.WalkingRoute(fake.route.distance_m, fake.route.minutes, fake_path(start, end))
         return fake.route
 
     monkeypatch.setattr(walking, "API_KEY", "test-key")

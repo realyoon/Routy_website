@@ -38,7 +38,7 @@ def test_username_case_variant_cannot_sign_up_twice(client, outbox, signup):
             "username": "ROUTY01",
             "email": "user2@gmail.com",
             "password": DEFAULT_PASSWORD,
-            "country": "JP",
+            "country": "jp",
             "language": "ja",
             "age_group": "20s",
             "agreements": ALL_REQUIRED_AGREEMENTS,

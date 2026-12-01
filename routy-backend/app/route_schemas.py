@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -71,6 +72,9 @@ class RouteLeg(BaseModel):
     walk_minutes: int
     source: LegSource
     confirmed_at: datetime | None        # source=walking일 때만
+    # 지도용 실제 도보 경로 [[위도, 경도], ...] (from → to 방향). null이면 두 매장 좌표를 점선으로 잇는다
+    # null: 추정값, 23시간 지남, TMAP이 선을 안 줌, 현재 위치 → 첫 매장 구간을 다시 열었을 때(저장하지 않음)
+    path: list[tuple[float, float]] | None = None
 
     model_config = {"populate_by_name": True}
 
@@ -102,6 +106,7 @@ class RouteResponse(BaseModel):
     total_walk_m: int
     stops: list[RouteStop]
     legs: list[RouteLeg]
+    path_provider: Literal["TMAP"] | None = None   # legs[].path가 하나라도 있으면 "TMAP" (지도 출처 표기용)
     skipped_products: list[SkippedProduct]
     warnings: list[RouteWarning]
 

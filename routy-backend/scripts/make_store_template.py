@@ -58,7 +58,7 @@ STORE_COLUMNS = [
     ("map_url", "지도 링크 (네이버·구글 지도)", "https://map.naver.com/p/entry/place/0000000", False, None, "@"),
     ("in_store_stock_check", "매장 안 다국어 키오스크 등으로 직접 재고 확인 가능 (Y/N)", "N", False, "yes_no", "@"),
     ("tax_refund", "즉시 세금 환급 가능 (Y/N)", "Y", False, "yes_no", "@"),
-    ("languages_supported", "외국어 응대 (ko|en|ja|zh-CN|zh-TW 를 | 로 구분)", "ja|zh-CN", False, None, "@"),
+    ("languages_supported", "외국어 응대 (ko|en|ja|zh-CN 을 | 로 구분)", "ja|zh-CN", False, None, "@"),
     ("active", "운영 중이면 Y, 폐점이면 N (비우면 Y). N이면 앱에서 빠지고 기록은 남음", "Y", False, "yes_no", "@"),
     ("source", "정보 출처 (예: 매장 방문, 매장 공식 페이지)", "매장 방문", True, None, "@"),
     ("verified_at", "직접 확인한 날짜 YYYY-MM-DD", "2026-10-31", True, None, "yyyy-mm-dd"),

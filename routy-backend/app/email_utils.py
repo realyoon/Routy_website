@@ -24,10 +24,6 @@ TEMPLATES = {
             "[Routy] 邮箱验证码",
             "验证码：{code}\n\n此验证码将在{minutes}分钟后失效。",
         ),
-        "zh-TW": (
-            "[Routy] 電子郵件驗證碼",
-            "驗證碼：{code}\n\n此驗證碼將在{minutes}分鐘後失效。",
-        ),
         "en": (
             "[Routy] Email verification code",
             "Your verification code: {code}\n\nThis code expires in {minutes} minutes.",
@@ -48,11 +44,6 @@ TEMPLATES = {
             "[Routy] 重置密码验证码",
             "重置密码验证码：{code}\n\n此验证码将在{minutes}分钟后失效。\n"
             "如果这不是您本人的操作，请忽略此邮件。",
-        ),
-        "zh-TW": (
-            "[Routy] 重設密碼驗證碼",
-            "重設密碼驗證碼：{code}\n\n此驗證碼將在{minutes}分鐘後失效。\n"
-            "如果這不是您本人的操作，請忽略此郵件。",
         ),
         "en": (
             "[Routy] Password reset code",
@@ -76,11 +67,6 @@ TEMPLATES = {
             "更改邮箱验证码：{code}\n\n此验证码将在{minutes}分钟后失效。\n"
             "如果这不是您本人的操作，请忽略此邮件。",
         ),
-        "zh-TW": (
-            "[Routy] 變更電子郵件驗證碼",
-            "變更電子郵件驗證碼：{code}\n\n此驗證碼將在{minutes}分鐘後失效。\n"
-            "如果這不是您本人的操作，請忽略此郵件。",
-        ),
         "en": (
             "[Routy] Email change code",
             "Your email change code: {code}\n\nThis code expires in {minutes} minutes.\n"
@@ -103,11 +89,6 @@ TEMPLATES = {
             "您的Routy账号邮箱已更改为{new_email}。\n\n"
             "如果这不是您本人的操作，请立即修改密码并联系Routy团队。",
         ),
-        "zh-TW": (
-            "[Routy] 帳號電子郵件已變更",
-            "您的Routy帳號電子郵件已變更為{new_email}。\n\n"
-            "如果這不是您本人的操作，請立即變更密碼並聯絡Routy團隊。",
-        ),
         "en": (
             "[Routy] Your account email was changed",
             "The email for your Routy account was changed to {new_email}.\n\n"
@@ -118,7 +99,6 @@ TEMPLATES = {
         "ko": ("[Routy] 아이디 안내", "회원님의 아이디: {username}"),
         "ja": ("[Routy] IDのご案内", "お客様のID: {username}"),
         "zh-CN": ("[Routy] 账号ID通知", "您的账号ID：{username}"),
-        "zh-TW": ("[Routy] 帳號ID通知", "您的帳號ID：{username}"),
         "en": ("[Routy] Your username", "Your username: {username}"),
     },
 }
@@ -134,7 +114,7 @@ def mask_email(email: str) -> str:
 # 용도와 언어에 맞는 제목·본문 만들기 (없는 언어면 한국어)
 def build_email(template: str, lang: str, **values) -> tuple[str, str]:
     variants = TEMPLATES[template]
-    subject, body = variants.get(lang, variants["ko"])
+    subject, body = variants.get(lang, variants["en"])
     return subject, body.format(**values)
 
 

@@ -12,7 +12,7 @@ def _verified_signup_body(client, outbox, email="user1@gmail.com", **fields):
         "username": "routy01",
         "email": email,
         "password": DEFAULT_PASSWORD,
-        "country": "JP",
+        "country": "jp",
         "language": "ja",
         "age_group": "20s",
         "agreements": ALL_REQUIRED_AGREEMENTS,

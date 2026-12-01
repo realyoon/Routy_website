@@ -6,17 +6,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import email_utils, walking
 from app.access_log import hide_coordinates_in_access_log
+from app.catalog import refresh_review_authors
 from app.config import CORS_ORIGINS
 from app.database import Base, SessionLocal, add_missing_columns, engine
 from app.errors import CatchUnhandledErrors, register_error_handlers
 from app.logging_setup import configure_logging
 from app.route_walks import purge_expired_store_walks
-from app.routers import auth, notes, password_reset, products, routes, stores, users
+from app.review_photos import purge_pending_photos
+from app.routers import auth, notes, password_reset, products, review_photos, routes, stores, users
 from app.verification import purge_expired_verifications
 
 configure_logging()
 
-# 서버가 켜질 때: 테이블 생성(+ 새로 생긴 칸 추가) + 만료된 인증 기록·매장↔매장 구간·루트의 TMAP 값 정리 + 길찾기 키 사용 여부 한 줄
+# 서버가 켜질 때: 테이블 생성(+ 새로 생긴 칸 추가) + 만료된 인증 기록·매장↔매장 구간·루트의 TMAP 값 정리 + 후기 작성자 이름 새 규칙으로 + 길찾기 키 사용 여부 한 줄
 Base.metadata.create_all(bind=engine)
 if engine.url.get_backend_name() == "sqlite":
     add_missing_columns()
@@ -24,7 +26,9 @@ if engine.url.get_backend_name() == "sqlite":
 with SessionLocal() as startup_db:
     purge_expired_verifications(startup_db)
     routes.purge_expired_route_walks(startup_db)
+    refresh_review_authors(startup_db)
     startup_db.commit()
+    purge_pending_photos(startup_db)
 purge_expired_store_walks()
 
 walking.log_startup()
@@ -56,6 +60,7 @@ app.include_router(password_reset.router)
 app.include_router(users.router)
 app.include_router(notes.router)
 app.include_router(products.router)
+app.include_router(review_photos.router)
 app.include_router(stores.router)
 app.include_router(routes.router)
 
