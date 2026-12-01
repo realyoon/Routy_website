@@ -1,0 +1,35 @@
+# Render 배포 설정 (FastAPI 백엔드만). Render 대시보드 → New → Blueprint → 이 저장소를 고르면 이 파일대로 만든다
+# 프론트(routy-web)는 지금처럼 Vercel에서 배포한다. 이 파일은 Vercel에 영향이 없다
+#
+# 주의 (무료 플랜)
+# - 15분 동안 요청이 없으면 잠들고, 다음 첫 요청은 30~60초 걸린다
+# - 디스크가 저장되지 않아 SQLite(routy.db)는 다시 켜질 때마다 비어서 시작한다
+#   → 시작할 때 seed_test_map_data.py 로 테스트 제품·매장을 다시 넣는다. 회원·후기 등은 남지 않는다
+#   → 실제 운영 데이터를 쓰려면 DATABASE_URL(PostgreSQL)을 따로 붙여야 한다
+services:
+  - type: web
+    name: routy-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    # rootDir를 쓰지 않는다: 테스트 데이터 스크립트가 routy-web/data/ranking-products.json 을 읽기 때문
+    buildCommand: pip install -r routy-backend/requirements.txt
+    startCommand: >-
+      cd routy-backend &&
+      python scripts/seed_test_map_data.py &&
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: SECRET_KEY            # 로그인 토큰 서명 키. Render가 무작위로 만든다
+        generateValue: true
+      - key: EMAIL_BACKEND         # 지금은 메일 인증을 Vercel 쪽이 맡으므로 실제로 보내지 않는다
+        value: console
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CORS_ORIGINS          # Vercel 사이트 주소 (쉼표로 여러 개). 예: https://routy.vercel.app
+        sync: false
+      - key: WALKING_API_KEY       # TMAP 보행자 길찾기 앱 키. 비우면 직선거리 추정만 (지도에 점선)
+        sync: false
