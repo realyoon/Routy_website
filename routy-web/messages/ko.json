@@ -55,7 +55,11 @@
       "soonToast": "준비 중인 기능이에요",
       "noAccount": "계정이 없으신가요?",
       "toSignup": "회원가입",
-      "demoHint": "데모 계정 — 아이디 qwer / 비밀번호 Routy2026!"
+      "errors": {
+        "locked": "로그인 시도가 너무 많아요. {minutes}분 뒤에 다시 시도해주세요",
+        "network": "서버에 연결할 수 없어요. 잠시 후 다시 시도해주세요",
+        "unknown": "로그인하지 못했어요. 다시 시도해주세요"
+      }
     },
     "signup": {
       "title": "회원가입",

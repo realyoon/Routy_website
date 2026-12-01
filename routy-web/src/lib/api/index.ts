@@ -1,5 +1,5 @@
 import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
-import { readAccessToken } from '@/lib/auth/session';
+import { clearSession, readAccessToken } from '@/lib/auth/session';
 import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
 
 /**
@@ -7,7 +7,7 @@ import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
  *
  * 화면은 fetch 를 직접 부르지 않고 여기 함수만 쓴다. 엔드포인트가 정해지면
  * BASE 와 각 함수 안쪽만 바꾸면 되고 화면 코드는 건드리지 않아도 된다.
- * 지금 붙어 있는 /api/* 는 인메모리 저장소를 쓰는 임시 구현이다.
+ * 인증은 FastAPI 백엔드를 부른다. 후기·제품·업로드(/api/*)는 아직 인메모리 저장소를 쓰는 임시 구현이다.
  */
 
 const BASE = '';
@@ -47,41 +47,59 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 /* ------------------------------------------------------------- 인증 API */
 
 /**
- * 메일 인증과 Google 로그인은 지금 이 Next.js 앱의 /api/auth/* 가 처리한다(Vercel 에서 그대로 동작).
- * FastAPI 백엔드(routy-backend)에도 같은 기능이 있으니, 백엔드를 배포하면 이 주소를 그쪽으로 바꾸면 된다.
+ * 로그인·Google 가입·내 정보는 FastAPI 백엔드(routy-backend)가 처리한다.
+ * 주소는 .env.local 의 NEXT_PUBLIC_API_BASE (비우면 http://localhost:8000).
+ * 메일 인증(sendVerificationEmail·verifyEmail)은 아직 이 Next.js 앱의 /api/auth/* 를 쓴다.
  */
-const AUTH_BASE = '/api/auth';
+export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8000').replace(/\/$/, '');
+const LOCAL_AUTH_BASE = '/api/auth';
 
-/** 오류 응답 { code } 의 code 를 담는다. 네트워크 오류는 'network'. */
+/** 오류 응답 { code, retry_after? } 를 담는다. 네트워크 오류는 'network'. */
 export class BackendError extends Error {
   constructor(
     readonly code: string,
     readonly status: number,
+    /** 잠금·요청 제한일 때 다시 시도할 수 있기까지 남은 초 */
+    readonly retryAfter?: number,
   ) {
     super(code);
     this.name = 'BackendError';
   }
 }
 
-async function backend<T>(path: string, body: unknown): Promise<T> {
+async function call<T>(url: string, method: 'GET' | 'POST', body?: unknown): Promise<T> {
+  const headers = new Headers();
+  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  const token = typeof window === 'undefined' ? null : readAccessToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
   let response: Response;
   try {
-    response = await fetch(`${AUTH_BASE}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+    response = await fetch(url, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new BackendError('network', 0);
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new BackendError(typeof data?.code === 'string' ? data.code : 'UNKNOWN', response.status);
+    const code = typeof data?.code === 'string' ? data.code : 'UNKNOWN';
+    // 토큰이 만료됐거나 다른 곳에서 로그아웃됐다. 남은 로그인 기록을 지운다.
+    if (response.status === 401 && token) clearSession();
+    const retryAfter = typeof data?.retry_after === 'number' ? data.retry_after : undefined;
+    throw new BackendError(code, response.status, retryAfter);
   }
   return data as T;
 }
 
-/** 내 정보. 로그인 토큰에 담긴 값이라 없을 수 있다(null). */
+/** FastAPI 백엔드 호출 */
+export function backend<T>(path: string, method: 'GET' | 'POST' = 'POST', body?: unknown): Promise<T> {
+  return call<T>(`${API_BASE}${path}`, method, body);
+}
+
+/** 화면에서 쓰는 내 정보 모양. 값이 없으면 null. */
 export interface MyInfoDto {
   email: string | null;
   username: string | null;
@@ -91,33 +109,52 @@ export interface MyInfoDto {
   ageGroup: string | null;
 }
 
+/** 백엔드 GET /users/me 응답 */
+export interface BackendUser {
+  id: number;
+  username: string;
+  email: string;
+  country: string;
+  language: string;
+  age_group: string;
+  skin_type: SkinTypeCode | null;
+  sensitivity: 'NONE' | 'SOMETIMES' | 'OFTEN';
+  avoided_ingredients: string[];
+}
+
 export const authApi = {
-  /** 로그인한 내 정보 (Next.js /api/auth/me). 로그인 안 했으면 ApiError(401) */
-  me(): Promise<MyInfoDto> {
-    return request<MyInfoDto>('/api/auth/me');
+  /** 내 정보 (GET /users/me). 로그인 안 했거나 토큰이 만료됐으면 BackendError(401) */
+  async me(): Promise<MyInfoDto> {
+    const user = await backend<BackendUser>('/users/me', 'GET');
+    return { email: user.email, username: user.username, country: user.country, ageGroup: user.age_group };
+  },
+
+  /** 아이디 로그인. 틀리면 INVALID_CREDENTIALS, 잠기면 ACCOUNT_LOCKED(+retryAfter) */
+  login(username: string, password: string, rememberMe: boolean): Promise<TokenResult> {
+    return backend('/login', 'POST', { username, password, remember_me: rememberMe });
   },
 
   /**
-   * 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN).
-   * 받은 token 은 확인할 때 같이 보내야 한다(서버에 DB 가 없어서 코드 대신 토큰으로 맞춰 본다).
+   * 가입용 인증 코드를 메일로 보낸다(Next.js 임시 서버). lang 은 메일 문구 언어(ko·en·ja·zh-CN).
+   * 받은 token 은 확인할 때 같이 보내야 한다.
    */
   sendVerificationEmail(email: string, lang: string): Promise<{ token: string; expires_in: number }> {
-    return backend('/email/send', { email, lang });
+    return call(`${LOCAL_AUTH_BASE}/email/send`, 'POST', { email, lang });
   },
   /** 메일로 받은 6자리 코드를 확인한다. 틀리면 CODE_MISMATCH, 만료면 CODE_EXPIRED. */
   verifyEmail(email: string, code: string, token: string): Promise<{ verified: boolean }> {
-    return backend('/email/verify', { email, code, token });
+    return call(`${LOCAL_AUTH_BASE}/email/verify`, 'POST', { email, code, token });
   },
   /**
    * Google 인가 코드로 로그인한다.
-   * intent 'signup'(회원가입 화면에서 시작)이면 가입 마무리용 토큰, 'login' 이면 로그인 토큰을 준다.
+   * 백엔드가 이메일로 판단해서, 가입한 계정이면 로그인 토큰, 처음이면 가입 마무리용 토큰을 준다.
    */
-  googleLogin(code: string, redirectUri: string, intent: 'login' | 'signup'): Promise<GoogleAuthResult> {
-    return backend('/google', { code, redirect_uri: redirectUri, intent });
+  googleLogin(code: string, redirectUri: string): Promise<GoogleAuthResult> {
+    return backend('/auth/google', 'POST', { code, redirect_uri: redirectUri });
   },
   /** Google 가입 마무리. 이메일은 가입 토큰 안에 있어서 따로 보내지 않는다. */
-  googleSignup(body: GoogleSignupBody): Promise<TokenResult> {
-    return backend('/google/signup', body);
+  googleSignup(body: GoogleSignupBody): Promise<SignupResult> {
+    return backend('/auth/google/signup', 'POST', body);
   },
 };
 
@@ -127,15 +164,19 @@ export interface TokenResult {
   expires_in: number;
 }
 
+export interface SignupResult extends TokenResult {
+  user: BackendUser;
+}
+
 export type GoogleAuthResult =
-  | ({ status: 'login'; email: string } & TokenResult)
+  | ({ status: 'login' } & TokenResult)
   | { status: 'signup'; email: string; signup_token: string };
 
 export interface GoogleSignupBody {
   signup_token: string;
   username: string;
-  /** 백엔드 국가 코드(대문자): JP·KR·CN·TW·US·OTHER */
-  country: string;
+  /** 국가 코드(소문자): jp·kr·cn·tw·us·other */
+  country: CountryCode;
   language: string;
   age_group: AgeBandCode;
   skin_type: SkinTypeCode | null;

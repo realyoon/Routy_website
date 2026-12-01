@@ -12,13 +12,12 @@ import Input from '@/components/ui/Input';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { AuthErrorKey } from '@/i18n/types';
-import { isDemoAccount } from '@/lib/auth/demoAccount';
+import { authApi, BackendError } from '@/lib/api';
 import { startGoogleLogin } from '@/lib/auth/google';
+import { saveSession } from '@/lib/auth/session';
 import { loginSchema } from '@/lib/validation/auth';
 import type { LoginFormValues } from '@/lib/validation/auth';
 import { useAuthFormStore } from '@/stores/authFormStore';
-
-const DRAFT_KEY = 'routy.draftLogin';
 
 /** 로그인 화면에는 온보딩(피부 타입·알레르기·설문)을 넣지 않는다. */
 export default function LoginPage() {
@@ -35,6 +34,8 @@ export default function LoginPage() {
   const savedDraft = useAuthFormStore.getState().login;
 
   const [toast, setToast] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
@@ -64,29 +65,34 @@ export default function LoginPage() {
 
   const message = (key?: string) => (key ? tError(key as AuthErrorKey) : undefined);
 
-  const onSubmit = (values: LoginFormValues) => {
-    // 서버가 없어서 데모 계정과 값만 비교한다. 진짜 인증이 아니다.
-    if (!isDemoAccount(values.userId, values.password)) {
-      setError('password', { message: 'invalidCredentials' satisfies AuthErrorKey });
-      setFocus('password');
-      return;
-    }
-
-    const draft = { locale, userId: values.userId, remember };
-
-    // 비밀번호는 찍지도 저장하지도 않는다.
-    console.log('[Routy] login', draft);
+  const onSubmit = async (values: LoginFormValues) => {
+    if (submitting) return;
+    setSubmitting(true);
+    setFormError(null);
 
     try {
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    } catch {
-      // 저장이 막혀도 화면 이동은 계속한다.
+      const userId = values.userId.trim();
+      const result = await authApi.login(userId, values.password, remember);
+      saveSession(result.access_token, locale, userId, 'password', remember);
+      // 로그인이 끝났으면 평문 비밀번호를 메모리에 들고 있을 이유가 없다.
+      setLoginField('password', '');
+      router.push('/app');
+    } catch (error) {
+      const code = error instanceof BackendError ? error.code : 'network';
+      if (code === 'INVALID_CREDENTIALS') {
+        setError('password', { message: 'invalidCredentials' satisfies AuthErrorKey });
+        setFocus('password');
+      } else if (code === 'ACCOUNT_LOCKED' || code === 'RATE_LIMITED') {
+        const seconds = error instanceof BackendError ? error.retryAfter : undefined;
+        setFormError(t('errors.locked', { minutes: Math.max(1, Math.ceil((seconds ?? 60) / 60)) }));
+      } else if (code === 'network') {
+        setFormError(t('errors.network'));
+      } else {
+        setFormError(t('errors.unknown'));
+      }
+    } finally {
+      setSubmitting(false);
     }
-
-    // 제출이 끝났으면 평문 비밀번호를 메모리에 들고 있을 이유가 없다.
-    setLoginField('password', '');
-
-    router.push('/app');
   };
 
   return (
@@ -145,14 +151,15 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <Button type="submit" variant="primary" size="cta" fullWidth>
+          {formError ? (
+            <p role="alert" className="text-[13px] font-bold text-glow-danger">
+              {formError}
+            </p>
+          ) : null}
+
+          <Button type="submit" variant="primary" size="cta" fullWidth loading={submitting}>
             {t('cta')}
           </Button>
-
-          {/* 서버가 없어서 둔 임시 계정 안내. 진짜 인증이 붙으면 지운다. */}
-          <p className="-mt-2 rounded-[14px] bg-glow-accent px-3.5 py-2.5 text-[13px] font-bold text-glow-ink">
-            {t('demoHint')}
-          </p>
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-glow-outline" />

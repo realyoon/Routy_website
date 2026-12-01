@@ -55,7 +55,11 @@
       "soonToast": "Coming soon",
       "noAccount": "No account yet?",
       "toSignup": "Sign up",
-      "demoHint": "Demo account — ID: qwer / Password: Routy2026!"
+      "errors": {
+        "locked": "Too many sign-in attempts. Please try again in {minutes} min",
+        "network": "Can't reach the server. Please try again shortly",
+        "unknown": "We couldn't sign you in. Please try again"
+      }
     },
     "signup": {
       "title": "Sign up",

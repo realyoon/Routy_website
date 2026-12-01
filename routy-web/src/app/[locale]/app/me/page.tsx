@@ -6,7 +6,7 @@ import ReviewsTopBar from '@/components/app/ReviewsTopBar';
 import { GLOW_TAP } from '@/components/app/ui/appStyles';
 import { useRouter } from '@/i18n/navigation';
 import { AGE_BAND_CODES, COUNTRY_CODES } from '@/i18n/types';
-import { authApi } from '@/lib/api';
+import { authApi, BackendError } from '@/lib/api';
 import type { MyInfoDto } from '@/lib/api';
 import { readSignupProfile } from '@/lib/auth/profileStore';
 import { clearSession, readAccessToken } from '@/lib/auth/session';
@@ -19,9 +19,9 @@ type Phase = 'loading' | 'ready';
 /**
  * 내 정보. 상단 바의 '내정보' 버튼으로 들어온다.
  *
- * Google 로그인이면 로그인 토큰에 담긴 이메일·아이디·국가·나이대를 서버(/api/auth/me)에서 받아 보여 준다.
- * 데모 계정처럼 토큰이 없으면 로그인 기록(routy.draftLogin)의 아이디만 보여 준다.
- * 토큰에 아이디·국가·나이대가 없으면(로그인 화면으로 다시 들어온 경우) 가입 때 이 브라우저에 남긴 값으로 채운다.
+ * 이메일·아이디·국가·나이대를 FastAPI 백엔드(GET /users/me)에서 받아 보여 준다.
+ * 토큰이 없거나 만료됐으면(401) 로그인 화면으로 보낸다.
+ * 서버에 연결하지 못하면 로그인 기록(routy.draftLogin)과 가입 때 이 브라우저에 남긴 값으로 채운다.
  * 피부 타입·알러지는 아직 만들지 않아서 '준비 중'으로 둔다.
  * 맨 아래 로그아웃 버튼은 로그인 기록과 토큰을 지우고 로그인 화면으로 보낸다.
  */
@@ -49,15 +49,21 @@ export default function MyInfoPage() {
     };
 
     const load = async () => {
+      if (!readAccessToken()) {
+        router.replace('/login');
+        return;
+      }
       let next = fromLoginDraft();
-      if (readAccessToken()) {
-        try {
-          const me = await authApi.me();
-          // 로그인 기록의 아이디가 이메일이면(로그인 화면으로 들어온 경우) 아이디로 쓰지 않는다.
-          next = { ...me, username: me.username ?? (next.username !== me.email ? next.username : null) };
-        } catch {
-          // 토큰이 만료됐으면 로그인 기록만 보여 준다.
+      try {
+        const me = await authApi.me();
+        next = { ...me, username: me.username ?? next.username };
+      } catch (error) {
+        // 토큰이 만료됐으면 세션은 이미 지워졌다. 다시 로그인하게 한다.
+        if (error instanceof BackendError && error.status === 401) {
+          router.replace('/login');
+          return;
         }
+        // 서버에 연결하지 못했으면 이 브라우저에 남은 값으로 보여 준다.
       }
 
       // 토큰에 없는 값은 가입할 때 이 브라우저에 남긴 값으로 채운다.
@@ -80,7 +86,7 @@ export default function MyInfoPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [router]);
 
   const logout = () => {
     // 로그인 기록(routy.draftLogin)과 Google 로그인 토큰을 함께 지운다. replace 라서 뒤로가기로 돌아오지 않는다.

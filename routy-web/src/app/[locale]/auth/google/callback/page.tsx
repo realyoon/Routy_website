@@ -12,13 +12,12 @@ import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AGE_BAND_CODES, COUNTRY_CODES } from '@/i18n/types';
-import type { AgeBandCode, AuthErrorKey } from '@/i18n/types';
+import type { AgeBandCode, AuthErrorKey, CountryCode } from '@/i18n/types';
 import { authApi, BackendError } from '@/lib/api';
 import {
   clearGoogleDraft,
   consumeState,
   googleRedirectUri,
-  hasGoogleDraft,
   readGoogleDraft,
   startGoogleLogin,
 } from '@/lib/auth/google';
@@ -66,10 +65,10 @@ type AgreementKey = (typeof AGREEMENT_KEYS)[number];
 /**
  * Google 이 돌려보내는 주소(/{locale}/auth/google/callback).
  *
- * 1) state 를 맞춰 보고 code 를 서버(/api/auth/google)에 넘긴다.
- * 2) 로그인 화면에서 시작했으면 로그인 토큰을 받아 /app 으로 간다.
- * 3) 회원가입 화면에서 시작했으면 가입 마무리 폼(아이디·국가·나이대·동의)을 보여 주고 /api/auth/google/signup 으로 가입한다.
- *    회원가입 화면에서 넘어왔다면 그때 쓴 값을 미리 채운다.
+ * 1) state 를 맞춰 보고 code 를 FastAPI 백엔드(/auth/google)에 넘긴다.
+ * 2) 그 Google 이메일로 가입한 계정이 있으면 로그인 토큰을 받아 /app 으로 간다.
+ * 3) 처음이면 가입 마무리 폼(아이디·국가·나이대·동의)을 보여 주고 /auth/google/signup 으로 가입한다.
+ *    회원가입 화면에서 넘어왔다면 그때 쓴 값(피부 타입·피할 성분 포함)을 미리 채운다.
  */
 export default function GoogleCallbackPage() {
   const router = useRouter();
@@ -100,11 +99,14 @@ export default function GoogleCallbackPage() {
     }
 
     authApi
-      .googleLogin(code, googleRedirectUri(window.location.origin, locale), hasGoogleDraft() ? 'signup' : 'login')
-      .then((result) => {
+      .googleLogin(code, googleRedirectUri(window.location.origin, locale))
+      .then(async (result) => {
         if (result.status === 'login') {
           clearGoogleDraft();
-          saveSession(result.access_token, locale, result.email);
+          // 로그인 응답에는 아이디가 없어서, 토큰을 먼저 저장하고 내 정보로 아이디를 받아 온다
+          saveSession(result.access_token, locale, '', 'google');
+          const me = await authApi.me();
+          saveSession(result.access_token, locale, me.username ?? '', 'google');
           router.replace('/app');
           return;
         }
@@ -260,7 +262,7 @@ function GoogleSignupForm({
       const result = await authApi.googleSignup({
         signup_token: signupToken,
         username: values.userId,
-        country: values.countryCode.toUpperCase(),
+        country: values.countryCode as CountryCode,
         language: locale,
         age_group: values.ageBand as AgeBandCode,
         skin_type: draft.skinType,
@@ -299,7 +301,7 @@ function GoogleSignupForm({
       // 내 정보 화면에 보여 줄 값을 이 브라우저에도 남긴다 (다시 로그인하면 토큰에는 이메일만 있어서).
       saveSignupProfile(email, { userId: values.userId, countryCode: values.countryCode, ageBand: values.ageBand });
       clearGoogleDraft();
-      saveSession(result.access_token, locale, values.userId);
+      saveSession(result.access_token, locale, result.user.username, 'google');
       router.replace('/welcome');
     } catch (error) {
       const code = errorCodeOf(error);
