@@ -22,7 +22,13 @@ export interface TmapLatLngBounds {
   extend(point: TmapLatLng): void;
 }
 export interface TmapMap {
-  fitBounds(bounds: TmapLatLngBounds): void;
+  /** margin: 픽셀 여백. 숫자 하나 또는 { left, top, right, bottom } (기본 50) */
+  fitBounds(
+    bounds: TmapLatLngBounds,
+    margin?: number | { left?: number; top?: number; right?: number; bottom?: number },
+  ): void;
+  setCenter(point: TmapLatLng): void;
+  setZoom(zoom: number): void;
   resize(width: number | string, height: number | string): void;
   destroy(): void;
 }

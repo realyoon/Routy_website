@@ -12,6 +12,7 @@ const PINK = '#FF70B8'; // --glow-primary
 const INK = '#252530'; // --glow-ink
 const MAP_HEIGHT = 300;
 const PIN_SIZE = 30;
+const DEFAULT_ZOOM = 16;
 
 type Phase = 'noKey' | 'loading' | 'ready' | 'failed';
 
@@ -40,7 +41,7 @@ export default function RouteMap({ route, origin }: { route: RouteDto | null; or
           center: new tmap.LatLng(origin[0], origin[1]),
           width: '100%',
           height: `${MAP_HEIGHT}px`,
-          zoom: 15,
+          zoom: DEFAULT_ZOOM,
           zoomControl: true,
         });
         mapRef.current = { tmap, map };
@@ -96,9 +97,17 @@ export default function RouteMap({ route, origin }: { route: RouteDto | null; or
     overlays.push(marker(origin, t('originPin'), INK, '#FFFFFF', t('originPin')));
     overlaysRef.current = overlays;
 
+    // 루트가 없으면 출발점 하나라 범위를 맞추면 너무 확대된다 → 동네가 보이는 배율로 가운데 둔다
+    if (!route) {
+      map.setCenter(at(origin));
+      map.setZoom(DEFAULT_ZOOM);
+      return;
+    }
     const bounds = new tmap.LatLngBounds();
-    (route ? boundsPoints(route, origin) : [origin]).forEach((point) => bounds.extend(at(point)));
-    map.fitBounds(bounds);
+    boundsPoints(route, origin).forEach((point) => bounds.extend(at(point)));
+    // 핀 그림은 좌표 위쪽으로 그려지므로 위 여백을 더 준다
+    // 오른쪽은 확대·축소 버튼 자리. 배율이 정수 단계라 꽉 차게 맞춰지기 쉬워 여백을 넉넉히 둔다
+    map.fitBounds(bounds, { left: 56, right: 72, top: 64 + PIN_SIZE, bottom: 56 });
   }, [phase, route, origin, t]);
 
   return (

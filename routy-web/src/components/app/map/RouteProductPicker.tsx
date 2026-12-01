@@ -21,23 +21,22 @@ export default function RouteProductPicker({
 }: {
   products: ProductDto[];
   picked: Picked;
-  onChange: (next: Picked) => void;
+  /** 직전 선택을 받아 다음 선택을 돌려주는 함수로 바꾼다 (빠르게 여러 번 눌러도 앞의 선택이 사라지지 않게) */
+  onChange: (update: (previous: Picked) => Picked) => void;
 }) {
   const t = useTranslations('app.map.picker');
   const full = picked.size >= MAX_ROUTE_PRODUCTS;
 
-  const toggle = (id: string) => {
-    const next = new Map(picked);
-    if (next.has(id)) next.delete(id);
-    else if (!full) next.set(id, 'MUST');
-    onChange(next);
-  };
+  const toggle = (id: string) =>
+    onChange((previous) => {
+      const next = new Map(previous);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < MAX_ROUTE_PRODUCTS) next.set(id, 'MUST');
+      return next;
+    });
 
-  const setPriority = (id: string, priority: Priority) => {
-    const next = new Map(picked);
-    next.set(id, priority);
-    onChange(next);
-  };
+  const setPriority = (id: string, priority: Priority) =>
+    onChange((previous) => new Map(previous).set(id, priority));
 
   return (
     <section aria-labelledby="route-picker-title" className="flex flex-col gap-2.5">

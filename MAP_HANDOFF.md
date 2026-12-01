@@ -85,7 +85,8 @@ cd routy-web; npm run dev
 
 - 백엔드 테스트 396개 통과 (미리보기 4개 추가), 프론트 테스트 96개 통과 (8개 추가), `npm run build` 성공
 - 로컬에서 백엔드 + 프론트를 띄워 제품 3개로 루트 찾기 → 테스트 매장 3곳·시각·도보 거리 표시, '내 위치' 실패 시 명동역으로 돌아감, 메인 '지도' 버튼 연결 확인
-- **확인 못 한 것**: TMAP 키가 없어 **실제 지도 그리기(지도·핀·선)는 아직 화면에서 확인하지 못했다.** 키를 받으면 로컬에서 먼저 확인한다.
-  - TMAP 로더는 SDK 를 `document.write` 로 끼워 넣어서, 이를 가로채 직접 붙이게 했다 (`tmapLoader.ts`, 흉내 낸 환경에서 테스트함). 실제 SDK 에서 지도가 안 뜨면 이 부분부터 본다
-  - Marker(이미지 핀)·Polyline(`strokeStyle: dash`)·`fitBounds` 옵션 이름은 공식 문서 본문을 확인하지 못해 실제 SDK 로 맞춰 봐야 한다 (`RouteMap.tsx`)
-  - TMAP 실선 경로(길찾기 키)도 키가 생긴 뒤 확인 필요
+- TMAP 키 2개로 로컬에서 확인 (2026-12-02): TMAP 지도가 뜨고, 제품 6개 → 테스트 매장 3곳 루트에서
+  번호 핀 1~3, 출발 핀, 실제 도보 경로(핑크 실선)가 지도에 그려지고 범위도 맞춰짐
+  - TMAP 로더의 `document.write` 를 가로채 SDK(`tmapjs2.min.js`)를 붙이는 방식이 실제로 동작함
+  - `fitBounds(bounds, {left, top, right, bottom})`, `setCenter`, `setZoom` 은 실제 SDK 에서 확인
+- **아직 확인 못 한 것**: 점선(추정 구간)은 TMAP 키가 있으면 거의 나오지 않아 화면에서 보지 못했다. Vercel·Render 배포 후 화면도 아직이다

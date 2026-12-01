@@ -46,7 +46,7 @@ export default function RouteMapPage() {
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(TEST_ORIGIN);
   const [searching, setSearching] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const resultRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const origin = useMemo<LatLng>(
     () => (originMode === 'mine' && myOrigin ? myOrigin : TEST_ORIGIN),
@@ -103,7 +103,9 @@ export default function RouteMapPage() {
       });
       setRoute(result);
       setRouteOrigin(origin);
-      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      // 새 루트가 그려진 지도부터 보이게 목록 영역만 맨 위로 올린다.
+      // scrollIntoView 는 바깥 페이지까지 스크롤해서 상단 바가 화면 밖으로 밀려나므로 쓰지 않는다
+      requestAnimationFrame(() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' }));
     } catch (error) {
       setRoute(null);
       setFailure(
@@ -117,11 +119,11 @@ export default function RouteMapPage() {
   };
 
   return (
-    <main className="h-[100dvh] bg-white min-[441px]:bg-frame-canvas">
+    <main className="h-[100dvh] overflow-hidden bg-white min-[441px]:bg-frame-canvas">
       <div className="mx-auto flex h-full w-full max-w-[440px] flex-col overflow-hidden bg-white font-glow text-glow-ink min-[441px]:border-x min-[441px]:border-glow-outline">
         <ReviewsTopBar title={t('title')} backHref="/app" backLabel={t('back')} />
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
           <RouteMap route={route} origin={route ? routeOrigin : origin} />
 
           <div className="flex flex-col gap-5 px-5 pb-28 pt-4">
@@ -144,7 +146,7 @@ export default function RouteMapPage() {
               {locateFailed && <p className="text-[12.5px] font-medium text-glow-danger">{t('origin.failed')}</p>}
             </section>
 
-            <div ref={resultRef} className="scroll-mt-4">
+            <div>
               {failure && (
                 <div role="alert" className="rounded-[14px] border-[1.5px] border-glow-danger/40 bg-white px-3.5 py-3">
                   <p className="text-[13.5px] font-bold text-glow-danger">{t(`errors.${failure.key}`)}</p>
