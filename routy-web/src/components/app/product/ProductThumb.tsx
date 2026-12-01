@@ -1,5 +1,4 @@
 import clsx from 'clsx';
-import { IconSparkles } from '@tabler/icons-react';
 import type { PastelTone } from '@/lib/mock/appMock';
 
 /** 썸네일 색. 값은 tailwind.config.ts 의 glowPastel 에만 있다. */
@@ -44,11 +43,6 @@ export default function ProductThumb({
           )}
         />
       </span>
-      {large ? (
-        <span className="absolute right-4 top-4 flex h-[36px] w-[36px] items-center justify-center rounded-full border border-glow-ink bg-glow-accent">
-          <IconSparkles size={18} stroke={2} className="text-glow-ink" />
-        </span>
-      ) : null}
     </span>
   );
 }

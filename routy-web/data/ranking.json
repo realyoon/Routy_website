@@ -1,0 +1,762 @@
+{
+  "updatedAt": "2026-11-27T07:17:26.740Z",
+  "date": "2026-11-27",
+  "source": "naver-searchad-keywordstool",
+  "momentumIncluded": false,
+  "weights": {
+    "level": 0.7,
+    "momentum": 0.3
+  },
+  "categories": [
+    {
+      "code": "sunscreen",
+      "name": "선크림",
+      "products": [
+        {
+          "rank": 1,
+          "id": "roundlab-birch-sunscreen",
+          "brand": {
+            "ko": "라운드랩",
+            "en": "ROUND LAB"
+          },
+          "name": "자작나무 수분 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 1655,
+          "momentum": null,
+          "score": 100
+        },
+        {
+          "rank": 2,
+          "id": "boj-rice-sunscreen",
+          "brand": {
+            "ko": "조선미녀",
+            "en": "Beauty of Joseon"
+          },
+          "name": "맑은 쌀 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 1545,
+          "momentum": null,
+          "score": 98.1
+        },
+        {
+          "rank": 3,
+          "id": "drg-green-sunscreen",
+          "brand": {
+            "ko": "닥터지",
+            "en": "Dr.G"
+          },
+          "name": "그린 마일드 업 선 플러스 (SPF50+/PA++++)",
+          "monthlySearches": 1330,
+          "momentum": null,
+          "score": 93.9
+        },
+        {
+          "rank": 4,
+          "id": "dalba-toneup-sunscreen",
+          "brand": {
+            "ko": "달바",
+            "en": "d'Alba"
+          },
+          "name": "워터풀 톤업 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 800,
+          "momentum": null,
+          "score": 79.7
+        },
+        {
+          "rank": 5,
+          "id": "innisfree-nosebum-sunscreen",
+          "brand": {
+            "ko": "이니스프리",
+            "en": "innisfree"
+          },
+          "name": "데일리 유브이 톤업 노세범 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 750,
+          "momentum": null,
+          "score": 77.9
+        },
+        {
+          "rank": 6,
+          "id": "drg-brightening-sunscreen",
+          "brand": {
+            "ko": "닥터지",
+            "en": "Dr.G"
+          },
+          "name": "브라이트닝 업 선 플러스 (SPF50+/PA+++)",
+          "monthlySearches": 680,
+          "momentum": null,
+          "score": 75.2
+        },
+        {
+          "rank": 7,
+          "id": "hera-peach-sunscreen",
+          "brand": {
+            "ko": "헤라",
+            "en": "HERA"
+          },
+          "name": "UV 프로텍터 톤업 피치 (SPF50+/PA++++)",
+          "monthlySearches": 510,
+          "momentum": null,
+          "score": 67.2
+        },
+        {
+          "rank": 8,
+          "id": "beplain-mungbean-sunscreen",
+          "brand": {
+            "ko": "비플레인",
+            "en": "beplain"
+          },
+          "name": "녹두 쿨링 수분 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 485,
+          "momentum": null,
+          "score": 65.8
+        },
+        {
+          "rank": 9,
+          "id": "goodal-heartleaf-sunscreen",
+          "brand": {
+            "ko": "구달",
+            "en": "goodal"
+          },
+          "name": "맑은 어성초 진정 수분 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 460,
+          "momentum": null,
+          "score": 64.3
+        },
+        {
+          "rank": 10,
+          "id": "athe-mineral-sunscreen",
+          "brand": {
+            "ko": "아떼",
+            "en": "athe"
+          },
+          "name": "비건 릴리프 무기자차 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 445,
+          "momentum": null,
+          "score": 63.4
+        },
+        {
+          "rank": 11,
+          "id": "aestura-dermauv-sunscreen",
+          "brand": {
+            "ko": "에스트라",
+            "en": "AESTURA"
+          },
+          "name": "더마UV365 장벽수분 무기자차 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 370,
+          "momentum": null,
+          "score": 58.3
+        },
+        {
+          "rank": 12,
+          "id": "cellfusionc-laser-sunscreen",
+          "brand": {
+            "ko": "셀퓨전씨",
+            "en": "Cell Fusion C"
+          },
+          "name": "레이저 UV 썬스크린 (SPF50+/PA++++)",
+          "monthlySearches": 345,
+          "momentum": null,
+          "score": 56.3
+        },
+        {
+          "rank": 13,
+          "id": "torriden-divein-sunscreen",
+          "brand": {
+            "ko": "토리든",
+            "en": "Torriden"
+          },
+          "name": "다이브인 워터리 모이스처 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 330,
+          "momentum": null,
+          "score": 55.1
+        },
+        {
+          "rank": 14,
+          "id": "shingmul-wp-sunscreen",
+          "brand": {
+            "ko": "식물나라",
+            "en": "SHINGMULNARA"
+          },
+          "name": "워터프루프 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 285,
+          "momentum": null,
+          "score": 51
+        },
+        {
+          "rank": 15,
+          "id": "goodal-toneup-sunscreen",
+          "brand": {
+            "ko": "구달",
+            "en": "goodal"
+          },
+          "name": "맑은 어성초 진정 수분 톤업 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 115,
+          "momentum": null,
+          "score": 25.8
+        },
+        {
+          "rank": 16,
+          "id": "shingmul-rice-sunscreen",
+          "brand": {
+            "ko": "식물나라",
+            "en": "SHINGMULNARA"
+          },
+          "name": "뽀얀쌀 생기 톤업 수분 선크림 (SPF50+/PA++++)",
+          "monthlySearches": 85,
+          "momentum": null,
+          "score": 17.5
+        },
+        {
+          "rank": 17,
+          "id": "boj-aquafresh-sunscreen",
+          "brand": {
+            "ko": "조선미녀",
+            "en": "Beauty of Joseon"
+          },
+          "name": "맑은쌀 선크림 아쿠아프레쉬 (SPF50+/PA++++)",
+          "monthlySearches": 65,
+          "momentum": null,
+          "score": 10.1
+        },
+        {
+          "rank": 18,
+          "id": "dewytree-antipollution-sunscreen",
+          "brand": {
+            "ko": "듀이트리",
+            "en": "DEWYTREE"
+          },
+          "name": "어반 쉐이드 안티폴루션 선 (SPF50+/PA++++)",
+          "monthlySearches": 65,
+          "momentum": null,
+          "score": 10.1
+        },
+        {
+          "rank": 19,
+          "id": "vt-pdrn-sunscreen",
+          "brand": {
+            "ko": "브이티",
+            "en": "VT COSMETICS"
+          },
+          "name": "피디알엔 에어 클라우드 선스크린 (SPF50+/PA++++)",
+          "monthlySearches": 60,
+          "momentum": null,
+          "score": 7.9
+        },
+        {
+          "rank": 20,
+          "id": "dewytree-cool-sunscreen",
+          "brand": {
+            "ko": "듀이트리",
+            "en": "DEWYTREE"
+          },
+          "name": "어반 쉐이드 쿨 카밍 수분 선 (SPF50+/PA++++)",
+          "monthlySearches": 45,
+          "momentum": null,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "code": "toner",
+      "name": "토너",
+      "products": [
+        {
+          "rank": 1,
+          "id": "roundlab-1025-dokdo-toner",
+          "brand": {
+            "ko": "라운드랩",
+            "en": "Round Lab"
+          },
+          "name": "1025 독도 토너",
+          "monthlySearches": 17665,
+          "momentum": null,
+          "score": 100
+        },
+        {
+          "rank": 2,
+          "id": "anua-heartleaf-toner",
+          "brand": {
+            "ko": "아누아",
+            "en": "Anua"
+          },
+          "name": "어성초 77 수딩 토너",
+          "monthlySearches": 9905,
+          "momentum": null,
+          "score": 91.1
+        },
+        {
+          "rank": 3,
+          "id": "tonymoly-ceramide-mochi-toner",
+          "brand": {
+            "ko": "토니모리",
+            "en": "TONYMOLY"
+          },
+          "name": "원더 세라마이드 모찌 토너",
+          "monthlySearches": 4810,
+          "momentum": null,
+          "score": 80.1
+        },
+        {
+          "rank": 4,
+          "id": "torriden-dive-in-hyaluronic-toner",
+          "brand": {
+            "ko": "토리든",
+            "en": "Torriden"
+          },
+          "name": "다이브인 저분자 히알루론산 토너",
+          "monthlySearches": 950,
+          "momentum": null,
+          "score": 55.2
+        },
+        {
+          "rank": 5,
+          "id": "snature-aqua-oasis-toner",
+          "brand": {
+            "ko": "에스네이처",
+            "en": "S.NATURE"
+          },
+          "name": "아쿠아 오아시스 토너",
+          "monthlySearches": 915,
+          "momentum": null,
+          "score": 54.6
+        },
+        {
+          "rank": 6,
+          "id": "thelab-oligo-hyaluronic-deep-toner",
+          "brand": {
+            "ko": "더랩바이블랑두",
+            "en": "The Lab by Blanc Doux"
+          },
+          "name": "올리고 히알루론산 딥 토너",
+          "monthlySearches": 390,
+          "momentum": null,
+          "score": 41.6
+        },
+        {
+          "rank": 7,
+          "id": "fation-noscarnaine-trouble-clear-toner",
+          "brand": {
+            "ko": "파티온",
+            "en": "FATION"
+          },
+          "name": "노스카나인 트러블 클리어 토너",
+          "monthlySearches": 305,
+          "momentum": null,
+          "score": 37.8
+        },
+        {
+          "rank": 8,
+          "id": "wellage-real-hyaluronic-100-toner",
+          "brand": {
+            "ko": "웰라쥬",
+            "en": "Wellage"
+          },
+          "name": "리얼 히알루로닉 100 토너",
+          "monthlySearches": 275,
+          "momentum": null,
+          "score": 36.2
+        },
+        {
+          "rank": 9,
+          "id": "larocheposay-cicaplast-b5-toner",
+          "brand": {
+            "ko": "라로슈포제",
+            "en": "La Roche-Posay"
+          },
+          "name": "시카플라스트 로션 B5 판테놀 시카에센스 토너",
+          "monthlySearches": 225,
+          "momentum": null,
+          "score": 33.2
+        },
+        {
+          "rank": 10,
+          "id": "cosnori-panthenol-barrier-toner",
+          "brand": {
+            "ko": "코스노리",
+            "en": "COSNORI"
+          },
+          "name": "판테놀 베리어 토너",
+          "monthlySearches": 180,
+          "momentum": null,
+          "score": 29.8
+        },
+        {
+          "rank": 11,
+          "id": "isntree-ultra-low-molecular-hyaluronic-toner",
+          "brand": {
+            "ko": "이즈앤트리",
+            "en": "Isntree"
+          },
+          "name": "초저분자 히아루론산 토너",
+          "monthlySearches": 145,
+          "momentum": null,
+          "score": 26.5
+        },
+        {
+          "rank": 12,
+          "id": "beplain-mungbean-pore-clearing-lha-toner",
+          "brand": {
+            "ko": "비플레인",
+            "en": "beplain"
+          },
+          "name": "녹두 모공 클리어링 라하 토너",
+          "monthlySearches": 135,
+          "momentum": null,
+          "score": 25.4
+        },
+        {
+          "rank": 13,
+          "id": "beplain-cicaterol-toner",
+          "brand": {
+            "ko": "비플레인",
+            "en": "beplain"
+          },
+          "name": "시카테롤 토너",
+          "monthlySearches": 110,
+          "momentum": null,
+          "score": 22.3
+        },
+        {
+          "rank": 14,
+          "id": "freemay-heartleaf-calming-water-toner",
+          "brand": {
+            "ko": "프리메이",
+            "en": "Freemay"
+          },
+          "name": "어성초 진정해 수분 토너",
+          "monthlySearches": 75,
+          "momentum": null,
+          "score": 16.4
+        },
+        {
+          "rank": 15,
+          "id": "laboreve-peach-microbiome-pdrn-toner",
+          "brand": {
+            "ko": "라보레브",
+            "en": "Laboreve"
+          },
+          "name": "피치마이크로바이옴 78 피디알엔 토너",
+          "monthlySearches": 45,
+          "momentum": null,
+          "score": 8.7
+        },
+        {
+          "rank": 16,
+          "id": "drg-red-blemish-cica-capsule-toner",
+          "brand": {
+            "ko": "닥터지",
+            "en": "Dr.G"
+          },
+          "name": "레드 블레미쉬 10-시카 캡슐 수딩 토너",
+          "monthlySearches": 45,
+          "momentum": null,
+          "score": 8.7
+        },
+        {
+          "rank": 17,
+          "id": "vgreen-alcohol-free-mucin-essence-toner",
+          "brand": {
+            "ko": "비그린",
+            "en": "Vegreen"
+          },
+          "name": "무알콜 뮤신 에센스 토너",
+          "monthlySearches": 40,
+          "momentum": null,
+          "score": 7
+        },
+        {
+          "rank": 18,
+          "id": "eplme-hydra-cell-boosting-toner",
+          "brand": {
+            "ko": "이플미",
+            "en": "eple:me"
+          },
+          "name": "하이드라 셀 부스팅 토너",
+          "monthlySearches": 40,
+          "momentum": null,
+          "score": 7
+        },
+        {
+          "rank": 19,
+          "id": "inyoe-ceramide-rice-grimy-milk-toner",
+          "brand": {
+            "ko": "인요에",
+            "en": "Inyoe"
+          },
+          "name": "세라마이드 쌀 그리미 밀크 토너",
+          "monthlySearches": 40,
+          "momentum": null,
+          "score": 7
+        },
+        {
+          "rank": 20,
+          "id": "bylento-day-balance-plus-toner",
+          "brand": {
+            "ko": "바이렌토",
+            "en": "Bylento"
+          },
+          "name": "데이 발란스 플러스 토너",
+          "monthlySearches": 30,
+          "momentum": null,
+          "score": 2.7
+        },
+        {
+          "rank": 21,
+          "id": "drtwentyproject-nine-toner",
+          "brand": {
+            "ko": "닥터트웬티프로젝트",
+            "en": "Dr.TwentyProject"
+          },
+          "name": "나인 토너",
+          "monthlySearches": 25,
+          "momentum": null,
+          "score": 0
+        }
+      ]
+    },
+    {
+      "code": "cream",
+      "name": "크림",
+      "products": [
+        {
+          "rank": 1,
+          "id": "aestura-atobarrier365-cream",
+          "brand": {
+            "ko": "에스트라",
+            "en": "AESTURA"
+          },
+          "name": "아토베리어365 크림",
+          "monthlySearches": 24210,
+          "momentum": null,
+          "score": 100
+        },
+        {
+          "rank": 2,
+          "id": "zeroid-intensive-cream",
+          "brand": {
+            "ko": "제로이드",
+            "en": "ZEROID"
+          },
+          "name": "인텐시브 크림",
+          "monthlySearches": 17870,
+          "momentum": null,
+          "score": 94.2
+        },
+        {
+          "rank": 3,
+          "id": "drg-black-snail-cream",
+          "brand": {
+            "ko": "닥터지",
+            "en": "Dr.G"
+          },
+          "name": "로얄 블랙 스네일 크림",
+          "monthlySearches": 12640,
+          "momentum": null,
+          "score": 87.6
+        },
+        {
+          "rank": 4,
+          "id": "realbarrier-extreme-cream",
+          "brand": {
+            "ko": "리얼베리어",
+            "en": "Real Barrier"
+          },
+          "name": "익스트림 크림",
+          "monthlySearches": 9650,
+          "momentum": null,
+          "score": 82.5
+        },
+        {
+          "rank": 5,
+          "id": "abib-resurrection-cream",
+          "brand": {
+            "ko": "아비브",
+            "en": "Abib"
+          },
+          "name": "부활초 크림 뉴트리션 튜브",
+          "monthlySearches": 5670,
+          "momentum": null,
+          "score": 72.4
+        },
+        {
+          "rank": 6,
+          "id": "snature-squalane-cream",
+          "brand": {
+            "ko": "에스네이처",
+            "en": "S.NATURE"
+          },
+          "name": "아쿠아 스쿠알란 수분크림",
+          "monthlySearches": 5530,
+          "momentum": null,
+          "score": 71.9
+        },
+        {
+          "rank": 7,
+          "id": "bioderma-cicabio-cream",
+          "brand": {
+            "ko": "바이오더마",
+            "en": "BIODERMA"
+          },
+          "name": "시카비오 크림+",
+          "monthlySearches": 5110,
+          "momentum": null,
+          "score": 70.4
+        },
+        {
+          "rank": 8,
+          "id": "physiogel-dmt-cream",
+          "brand": {
+            "ko": "피지오겔",
+            "en": "Physiogel"
+          },
+          "name": "데일리 모이스쳐 테라피 페이셜 크림",
+          "monthlySearches": 2260,
+          "momentum": null,
+          "score": 54.9
+        },
+        {
+          "rank": 9,
+          "id": "illiyoon-hyaluron-cream",
+          "brand": {
+            "ko": "일리윤",
+            "en": "ILLIYOON"
+          },
+          "name": "히알루론 모이스춰 수분크림",
+          "monthlySearches": 1230,
+          "momentum": null,
+          "score": 43.3
+        },
+        {
+          "rank": 10,
+          "id": "isoi-moisture-doctor-cream",
+          "brand": {
+            "ko": "아이소이",
+            "en": "ISOI"
+          },
+          "name": "모이스춰 닥터 크림",
+          "monthlySearches": 1175,
+          "momentum": null,
+          "score": 42.5
+        },
+        {
+          "rank": 11,
+          "id": "drg-red-blemish-ex-cream",
+          "brand": {
+            "ko": "닥터지",
+            "en": "Dr.G"
+          },
+          "name": "레드 블레미쉬 클리어 수딩 크림 EX",
+          "monthlySearches": 1015,
+          "momentum": null,
+          "score": 39.7
+        },
+        {
+          "rank": 12,
+          "id": "anua-pdrn-cream",
+          "brand": {
+            "ko": "아누아",
+            "en": "Anua"
+          },
+          "name": "PDRN 히알루론산 100 수분 크림",
+          "monthlySearches": 860,
+          "momentum": null,
+          "score": 36.5
+        },
+        {
+          "rank": 13,
+          "id": "torriden-dive-in-cream",
+          "brand": {
+            "ko": "토리든",
+            "en": "Torriden"
+          },
+          "name": "다이브인 저분자 히알루론산 크림",
+          "monthlySearches": 855,
+          "momentum": null,
+          "score": 36.4
+        },
+        {
+          "rank": 14,
+          "id": "wellage-hyaluronic-cream",
+          "brand": {
+            "ko": "웰라쥬",
+            "en": "WELLAGE"
+          },
+          "name": "리얼 히알루로닉 수딩 크림",
+          "monthlySearches": 505,
+          "momentum": null,
+          "score": 26.4
+        },
+        {
+          "rank": 15,
+          "id": "hanyul-mugwort-cream",
+          "brand": {
+            "ko": "한율",
+            "en": "HANYUL"
+          },
+          "name": "쑥판텐 인텐시브 리페어 진정 캡슐 크림",
+          "monthlySearches": 330,
+          "momentum": null,
+          "score": 18.4
+        },
+        {
+          "rank": 16,
+          "id": "torriden-balanceful-cream",
+          "brand": {
+            "ko": "토리든",
+            "en": "Torriden"
+          },
+          "name": "밸런스풀 시카 진정 크림",
+          "monthlySearches": 250,
+          "momentum": null,
+          "score": 13.1
+        },
+        {
+          "rank": 17,
+          "id": "cnp-barrier-reset-cream",
+          "brand": {
+            "ko": "차앤박",
+            "en": "CNP"
+          },
+          "name": "더마앤서 배리어 리셋 크림",
+          "monthlySearches": 140,
+          "momentum": null,
+          "score": 2.1
+        },
+        {
+          "rank": 18,
+          "id": "benton-guava-cream",
+          "brand": {
+            "ko": "벤튼",
+            "en": "BENTON"
+          },
+          "name": "구아바 수분 진정 크림",
+          "monthlySearches": 130,
+          "momentum": null,
+          "score": 0.7
+        },
+        {
+          "rank": 19,
+          "id": "vt-pdrn-capsule-cream",
+          "brand": {
+            "ko": "브이티",
+            "en": "VT COSMETICS"
+          },
+          "name": "피디알엔 캡슐 크림 100",
+          "monthlySearches": 125,
+          "momentum": null,
+          "score": 0
+        },
+        {
+          "rank": 20,
+          "id": "skinfood-chamomile-cream",
+          "brand": {
+            "ko": "스킨푸드",
+            "en": "SKINFOOD"
+          },
+          "name": "블루 캐모마일 히알루로닉 크림",
+          "monthlySearches": 125,
+          "momentum": null,
+          "score": 0
+        }
+      ]
+    }
+  ]
+}

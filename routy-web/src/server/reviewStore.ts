@@ -32,6 +32,15 @@ export interface StoredReview {
   photoUrls: string[];
   /** 정렬용. 최신순으로 내려준다. */
   createdAt: number;
+  /** 작성자 로그인 이메일. 로그인 없이 쓴 후기와 예시 후기는 없다. 화면에는 내려보내지 않는다. */
+  authorEmail?: string;
+}
+
+/** 화면에 내려보내는 후기. 작성자 이메일 대신 '내가 쓴 후기인지'만 알려 준다. */
+export type PublicReview = Omit<StoredReview, 'authorEmail'> & { mine: boolean };
+
+export function toPublicReview({ authorEmail, ...review }: StoredReview, viewerEmail: string | null): PublicReview {
+  return { ...review, mine: Boolean(viewerEmail && authorEmail === viewerEmail) };
 }
 
 export interface StoredProfile {
@@ -372,6 +381,8 @@ export interface CreateReviewInput {
   score: number;
   body: string;
   photoUrls: string[];
+  /** 로그인한 상태로 썼으면 그 이메일 */
+  authorEmail?: string | null;
 }
 
 export function createReview(input: CreateReviewInput): StoredReview {
@@ -395,10 +406,23 @@ export function createReview(input: CreateReviewInput): StoredReview {
     tags: [],
     photoUrls: input.photoUrls,
     createdAt: Date.now(),
+    ...(input.authorEmail ? { authorEmail: input.authorEmail } : {}),
   };
 
   store.reviews.push(review);
   return review;
+}
+
+export type DeleteResult = 'deleted' | 'notFound' | 'forbidden';
+
+/** 작성자 본인만 지울 수 있다. 로그인 없이 쓴 후기는 아무도 지울 수 없다. */
+export function deleteReview(id: string, requesterEmail: string): DeleteResult {
+  const store = db();
+  const index = store.reviews.findIndex((r) => r.id === id);
+  if (index === -1) return 'notFound';
+  if (!store.reviews[index].authorEmail || store.reviews[index].authorEmail !== requesterEmail) return 'forbidden';
+  store.reviews.splice(index, 1);
+  return 'deleted';
 }
 
 export function getProfile(): StoredProfile | null {

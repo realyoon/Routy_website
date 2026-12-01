@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_PHOTOS,
   MAX_PHOTO_MB,
-  MIN_REVIEW_BODY,
+  MAX_REVIEW_BODY,
   isPhotoTooLarge,
   planPhotoAdd,
   validateReviewDraft,
@@ -12,13 +12,16 @@ const mb = (n: number) => n * 1024 * 1024;
 
 describe('후기 등록 유효성', () => {
   it('별점과 본문이 모두 있으면 통과한다', () => {
-    expect(validateReviewDraft({ score: 4, body: 'a'.repeat(MIN_REVIEW_BODY) })).toEqual([]);
+    expect(validateReviewDraft({ score: 4, body: '좋아요' })).toEqual([]);
+  });
+
+  it('본문이 짧거나 비어 있어도 통과한다 (최소 길이 없음)', () => {
+    expect(validateReviewDraft({ score: 5, body: 'a' })).toEqual([]);
+    expect(validateReviewDraft({ score: 5, body: '' })).toEqual([]);
   });
 
   it('별점을 고르지 않으면 걸린다', () => {
-    expect(validateReviewDraft({ score: 0, body: 'a'.repeat(MIN_REVIEW_BODY) })).toEqual([
-      'ratingRequired',
-    ]);
+    expect(validateReviewDraft({ score: 0, body: '좋아요' })).toEqual(['ratingRequired']);
   });
 
   it('별점 범위를 벗어나면 걸린다', () => {
@@ -26,21 +29,22 @@ describe('후기 등록 유효성', () => {
     expect(validateReviewDraft({ score: -1, body: 'a'.repeat(30) })).toContain('ratingRequired');
   });
 
-  it('본문 경계값 - 19자는 걸리고 20자는 통과한다', () => {
-    expect(validateReviewDraft({ score: 5, body: 'a'.repeat(MIN_REVIEW_BODY - 1) })).toEqual([
-      'bodyTooShort',
-    ]);
-    expect(validateReviewDraft({ score: 5, body: 'a'.repeat(MIN_REVIEW_BODY) })).toEqual([]);
-  });
-
-  it('공백은 길이로 세지 않는다', () => {
-    expect(validateReviewDraft({ score: 5, body: '   ' + 'a'.repeat(5) + '   ' })).toEqual([
-      'bodyTooShort',
+  it('본문 경계값 - 100자는 통과하고 101자는 걸린다', () => {
+    expect(validateReviewDraft({ score: 5, body: 'a'.repeat(MAX_REVIEW_BODY) })).toEqual([]);
+    expect(validateReviewDraft({ score: 5, body: 'a'.repeat(MAX_REVIEW_BODY + 1) })).toEqual([
+      'bodyTooLong',
     ]);
   });
 
-  it('둘 다 비면 둘 다 알려 준다', () => {
-    expect(validateReviewDraft({ score: 0, body: '' })).toEqual(['ratingRequired', 'bodyTooShort']);
+  it('앞뒤 공백은 길이로 세지 않는다', () => {
+    expect(validateReviewDraft({ score: 5, body: '   ' + 'a'.repeat(MAX_REVIEW_BODY) + '   ' })).toEqual([]);
+  });
+
+  it('둘 다 문제면 둘 다 알려 준다', () => {
+    expect(validateReviewDraft({ score: 0, body: 'a'.repeat(MAX_REVIEW_BODY + 1) })).toEqual([
+      'ratingRequired',
+      'bodyTooLong',
+    ]);
   });
 });
 

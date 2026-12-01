@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { IconAlertCircle, IconPlus, IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
+import { IconStar, IconStarFilled, IconX } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import { profileApi, reviewApi, uploadApi } from '@/lib/api';
 import type { ProfileDto } from '@/lib/api';
-import { MAX_PHOTO_MB, MAX_PHOTOS, MIN_REVIEW_BODY, isPhotoTooLarge, planPhotoAdd, validateReviewDraft } from '@/lib/app/reviewRules';
+import { MAX_PHOTO_MB, MAX_PHOTOS, MAX_REVIEW_BODY, isPhotoTooLarge, planPhotoAdd, validateReviewDraft } from '@/lib/app/reviewRules';
 import { GLOW_FOCUS, GLOW_TAP } from '../ui/appStyles';
 
 const SECTION_LABEL = 'text-[15px] font-bold text-glow-ink';
@@ -27,7 +27,7 @@ type ProfilePhase = 'loading' | 'ready' | 'empty' | 'failed';
 
 /**
  * 제품 화면 안 바텀시트에서 쓰는 후기 작성 폼. 별점 → 내용 → 사진 → 작성자 순서다.
- * 규칙(별점 필수, 본문 20자 이상, 사진 5장·장당 10MB)은 lib/app/reviewRules 를 화면과 API 가 같이 쓴다.
+ * 규칙(별점 필수, 본문 100자 이하, 사진 5장·장당 10MB)은 lib/app/reviewRules 를 화면과 API 가 같이 쓴다.
  */
 export default function ReviewComposer({
   productId,
@@ -163,7 +163,7 @@ export default function ReviewComposer({
 
   const shownStars = hovered || rating;
   const showRatingProblem = showProblems && problems.includes('ratingRequired');
-  const showBodyProblem = showProblems && problems.includes('bodyTooShort');
+  const showBodyProblem = showProblems && problems.includes('bodyTooLong');
 
   const authorText =
     profilePhase === 'ready' && profile
@@ -232,6 +232,7 @@ export default function ReviewComposer({
           rows={5}
           value={body}
           onChange={(event) => setBody(event.target.value)}
+          maxLength={MAX_REVIEW_BODY}
           placeholder={t('contentPlaceholder')}
           aria-describedby="review-body-count"
           className={clsx(
@@ -243,7 +244,7 @@ export default function ReviewComposer({
         <div className="flex items-center justify-between gap-2">
           {showBodyProblem ? (
             <p role="alert" className="text-[12.5px] font-bold text-glow-danger">
-              {t('bodyTooShort', { min: MIN_REVIEW_BODY })}
+              {t('bodyTooLong', { max: MAX_REVIEW_BODY })}
             </p>
           ) : (
             <span />
@@ -252,10 +253,10 @@ export default function ReviewComposer({
             id="review-body-count"
             className={clsx(
               'shrink-0 text-[12px] font-bold',
-              body.trim().length >= MIN_REVIEW_BODY ? 'text-glow-success' : 'text-glow-inkMuted',
+              body.length >= MAX_REVIEW_BODY ? 'text-glow-danger' : 'text-glow-inkMuted',
             )}
           >
-            {t('bodyCount', { count: body.trim().length, min: MIN_REVIEW_BODY })}
+            {t('bodyCount', { count: body.length, max: MAX_REVIEW_BODY })}
           </span>
         </div>
       </section>
@@ -274,7 +275,6 @@ export default function ReviewComposer({
             onClick={() => fileRef.current?.click()}
             className={`flex h-[80px] w-[80px] shrink-0 flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-glow-primary/50 bg-glow-surface text-glow-ink ${GLOW_TAP}`}
           >
-            <IconPlus size={20} stroke={2.2} aria-hidden="true" className="text-glow-primary" />
             <span className="text-[11.5px] font-bold leading-none">{t('photoAdd')}</span>
           </button>
           <input
@@ -311,7 +311,6 @@ export default function ReviewComposer({
                     </>
                   ) : (
                     <>
-                      <IconAlertCircle size={16} stroke={2} aria-hidden="true" className="text-glow-danger" />
                       <button
                         type="button"
                         onClick={() => retryPhoto(photo)}

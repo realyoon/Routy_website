@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ranking:update": "node scripts/ranking/update-ranking.mjs",
+    "ranking:mock": "node scripts/ranking/update-ranking.mjs --mock"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

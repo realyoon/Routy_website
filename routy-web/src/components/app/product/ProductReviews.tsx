@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { IconTrash } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import type { CountryCode } from '@/i18n/types';
@@ -29,7 +30,16 @@ type Phase = 'loading' | 'ready' | 'failed';
  * 제품 화면의 후기 목록. 국가 칩으로 거르고 '더 보기'로 이어 불러온다.
  * refreshKey 가 바뀌면(후기를 새로 등록하면) 첫 페이지부터 다시 불러온다.
  */
-export default function ProductReviews({ productId, refreshKey }: { productId: string; refreshKey: number }) {
+export default function ProductReviews({
+  productId,
+  refreshKey,
+  onChanged,
+}: {
+  productId: string;
+  refreshKey: number;
+  /** 후기를 지웠을 때 부르는 함수 (제품 화면이 별점 요약을 다시 불러온다) */
+  onChanged?: () => void;
+}) {
   const t = useTranslations('app.reviews');
   const tSignup = useTranslations('auth.signup');
 
@@ -38,6 +48,7 @@ export default function ProductReviews({ productId, refreshKey }: { productId: s
   const [hasMore, setHasMore] = useState(false);
   const [phase, setPhase] = useState<Phase>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const countryParam = (filter: ReviewCountryFilter) =>
     filter === 'all' ? undefined : (filter as CountryCode);
@@ -60,6 +71,21 @@ export default function ProductReviews({ productId, refreshKey }: { productId: s
   useEffect(() => {
     void loadFirstPage(country);
   }, [country, loadFirstPage, refreshKey]);
+
+  /** 내가 쓴 후기 삭제. 확인을 받은 뒤 지우고, 목록과 별점 요약을 다시 불러온다. */
+  const removeReview = async (id: string) => {
+    if (!window.confirm(t('deleteConfirm'))) return;
+    setDeletingId(id);
+    try {
+      await reviewApi.remove(id);
+      onChanged?.();
+      await loadFirstPage(country);
+    } catch {
+      window.alert(t('deleteFailed'));
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -149,6 +175,23 @@ export default function ProductReviews({ productId, refreshKey }: { productId: s
                         <span className="text-[12px] font-medium text-glow-inkMuted">{review.date.split('-').join('.')}</span>
                       </span>
                     </span>
+
+                    {review.mine ? (
+                      <button
+                        type="button"
+                        onClick={() => void removeReview(review.id)}
+                        disabled={deletingId === review.id}
+                        aria-label={t('delete')}
+                        title={t('delete')}
+                        className={clsx(
+                          'flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full text-glow-inkMuted hover:bg-glow-surface hover:text-glow-danger',
+                          GLOW_TAP,
+                          deletingId === review.id && 'opacity-50',
+                        )}
+                      >
+                        <IconTrash size={19} stroke={1.8} aria-hidden="true" />
+                      </button>
+                    ) : null}
                   </div>
 
                   <p className="text-[14.5px] font-medium leading-[1.65] text-glow-ink">{review.body}</p>

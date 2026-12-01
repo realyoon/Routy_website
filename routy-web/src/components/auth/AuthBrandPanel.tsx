@@ -3,7 +3,8 @@
 import { IconCheck } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import PhotoSlot from '@/components/ui/PhotoSlot';
-import RoutyMark from './RoutyMark';
+import RoutyIcon from '@/components/RoutyIcon';
+import RoutyLogo from '@/components/RoutyLogo';
 
 /**
  * 로그인과 회원가입이 공유하는 좌측 브랜드 패널.
@@ -23,10 +24,8 @@ export default function AuthBrandPanel() {
       <div className="mb-9 w-full max-w-[560px] lg:[@media(min-height:800px)]:absolute lg:[@media(min-height:800px)]:inset-x-[36px] lg:[@media(min-height:800px)]:top-[44px] lg:[@media(min-height:800px)]:mb-0">
         {/* 로고와 워드마크는 한 줄에 나란히 */}
         <div className="flex items-center gap-3.5">
-          <RoutyMark />
-          <p className="font-wordmark text-[50px] font-bold leading-none tracking-[-0.5px] text-brandBlack">
-            {t('wordmark')}
-          </p>
+          <RoutyIcon size={58} priority />
+          <RoutyLogo afterIcon height={58} priority />
         </div>
 
         <h2 className="mt-7 text-[26px] font-bold leading-[1.55] text-ink-900">

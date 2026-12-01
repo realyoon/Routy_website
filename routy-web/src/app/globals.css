@@ -8,6 +8,54 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * Glow 팔레트 값 (tailwind.config.ts 의 glow·glowPastel·frame 이 읽는다). RGB 숫자만 적어서 /50 같은 투명도도 쓸 수 있다.
+   * :root = 로그인·회원가입의 원래 캔디 톤. 값을 바꾸지 않는다.
+   */
+  :root {
+    --frame-canvas: 245 242 255;
+    --glow-primary: 255 112 184;
+    --glow-ink: 37 37 48;
+    --glow-ink-muted: 85 65 73;
+    --glow-accent: 237 255 174;
+    --glow-surface: 255 241 248;
+    --glow-outline: 37 37 48;
+    --glow-outline-a: 0.1;
+    --glow-outline-tint: 255 112 184;
+    --glow-outline-tint-a: 0.15;
+    --glow-outline-strong-a: 0.25;
+    --glow-danger: 186 26 26;
+    --glow-pastel-pink: 255 225 238;
+    --glow-pastel-mint: 227 251 239;
+    --glow-pastel-lavender: 237 233 251;
+    --glow-pastel-lemon: 245 255 214;
+  }
+
+  /*
+   * 앱 화면(/app) 전용 차분한 톤. app/[locale]/app/layout.tsx 가 붙인다.
+   * 주색상 핑크와 형광 강조는 그대로 두고, 그 밖의 연핑크 바탕·카드·칩을 중성 회색으로 바꿔 포인트만 보이게 한다.
+   */
+  .app-theme {
+    --frame-canvas: 244 245 247;
+    /* 주색상(캔디 핑크)은 바꾸지 않는다. */
+    --glow-primary: 255 112 184;
+    --glow-ink: 25 26 31;
+    --glow-ink-muted: 110 114 122;
+    /* 형광(레몬라임) 강조는 원래 색 그대로 둔다 (제목 강조, 구매 인증 배지, 별점 최다 막대). */
+    --glow-accent: 237 255 174;
+    --glow-surface: 246 247 249;
+    --glow-outline: 17 19 24;
+    --glow-outline-a: 0.08;
+    --glow-outline-tint: 17 19 24;
+    --glow-outline-tint-a: 0.08;
+    --glow-outline-strong-a: 0.2;
+    --glow-danger: 210 46 46;
+    --glow-pastel-pink: 246 242 244;
+    --glow-pastel-mint: 241 245 243;
+    --glow-pastel-lavender: 243 242 247;
+    --glow-pastel-lemon: 245 245 240;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }

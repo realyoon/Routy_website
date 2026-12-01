@@ -318,7 +318,10 @@
       "retry": "重试",
       "more": "加载更多",
       "loadingMore": "加载中…",
-      "back": "返回首页"
+      "back": "返回首页",
+      "delete": "删除评价",
+      "deleteConfirm": "要删除这条评价吗？删除后无法恢复。",
+      "deleteFailed": "无法删除评价，请重试。"
     },
     "reviewForm": {
       "back": "返回评价列表",
@@ -342,8 +345,8 @@
       "ratingNone": "尚未选择评分",
       "ratingChosen": "已选择5分中的{n}分",
       "ratingRequired": "请选择评分。",
-      "bodyTooShort": "请至少输入{min}个字。",
-      "bodyCount": "{count} / {min}字",
+      "bodyTooLong": "最多可输入{max}个字。",
+      "bodyCount": "{count} / {max}字",
       "submitting": "提交中…",
       "submitFailed": "评价提交失败，请重试。",
       "waitForUpload": "请等待照片上传完成。",
@@ -399,6 +402,19 @@
       "sheet": {
         "close": "关闭"
       }
+    },
+    "myInfo": {
+      "title": "我的信息",
+      "back": "返回主页",
+      "email": "邮箱",
+      "userId": "账号",
+      "countryAge": "国家 · 年龄段",
+      "skinType": "肤质",
+      "allergy": "过敏成分",
+      "soon": "即将推出",
+      "empty": "未设置",
+      "demoNotice": "使用 Google 登录后会显示邮箱和注册信息。",
+      "logout": "退出登录"
     }
   },
   "start": {

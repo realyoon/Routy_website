@@ -1,4 +1,5 @@
 import type { AgeBandCode, AllergenCode, CountryCode, SkinTypeCode } from '@/i18n/types';
+import { readAccessToken } from '@/lib/auth/session';
 import type { CategoryKey, RankedProduct } from '@/lib/mock/appMock';
 
 /**
@@ -22,9 +23,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // 로그인했으면 토큰을 붙인다. 서버는 이걸로 '내가 쓴 후기'를 구분한다.
+  const token = typeof window === 'undefined' ? null : readAccessToken();
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`);
+
   let response: Response;
   try {
-    response = await fetch(`${BASE}${path}`, init);
+    response = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
     // 네트워크가 끊겼거나 서버가 죽은 경우. 화면에서는 둘을 구분하지 않는다.
     throw new ApiError('network', 0);
@@ -34,6 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(`http ${response.status}`, response.status);
   }
 
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -74,7 +81,22 @@ async function backend<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
+/** 내 정보. 로그인 토큰에 담긴 값이라 없을 수 있다(null). */
+export interface MyInfoDto {
+  email: string | null;
+  username: string | null;
+  /** 국가 코드 (소문자, 예: jp) */
+  country: string | null;
+  /** 나이대 코드 (예: 20s) */
+  ageGroup: string | null;
+}
+
 export const authApi = {
+  /** 로그인한 내 정보 (Next.js /api/auth/me). 로그인 안 했으면 ApiError(401) */
+  me(): Promise<MyInfoDto> {
+    return request<MyInfoDto>('/api/auth/me');
+  },
+
   /**
    * 가입용 인증 코드를 메일로 보낸다. lang 은 메일 문구 언어(ko·en·ja·zh-CN).
    * 받은 token 은 확인할 때 같이 보내야 한다(서버에 DB 가 없어서 코드 대신 토큰으로 맞춰 본다).
@@ -145,6 +167,8 @@ export interface ReviewDto {
   body: string;
   tags: AllergenCode[];
   photoUrls: string[];
+  /** 로그인한 내가 쓴 후기면 true (삭제 버튼을 보여 준다) */
+  mine: boolean;
 }
 
 export interface ReviewListDto {
@@ -181,6 +205,11 @@ export const reviewApi = {
     if (country) params.set('country', country);
 
     return request<ReviewListDto>(`/api/reviews?${params.toString()}`);
+  },
+
+  /** 내가 쓴 후기 삭제. 남의 후기면 ApiError(403), 로그인 안 했으면 401 */
+  remove(id: string): Promise<void> {
+    return request<void>(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 
   create(payload: CreateReviewParams): Promise<ReviewDto> {
