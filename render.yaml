@@ -12,7 +12,8 @@ services:
     runtime: python
     plan: free
     region: singapore
-    branch: main
+    # branch 를 적지 않는다: Blueprint 를 만들 때 고른 브랜치(지금은 feature/map)를 배포한다.
+    # main 에 합친 뒤에는 Render 의 Blueprint 설정에서 브랜치를 main 으로 바꾼다
     # rootDir를 쓰지 않는다: 테스트 데이터 스크립트가 routy-web/data/ranking-products.json 을 읽기 때문
     buildCommand: pip install -r routy-backend/requirements.txt
     startCommand: >-

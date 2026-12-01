@@ -49,7 +49,7 @@ SK open API(openapi.sk.com)에서 **앱을 두 개** 만든다. 하나는 지도
 
 1. (민재) TMAP 앱 키 2개 발급 (지도 표시용, 길찾기용)
 2. (민재) Render → New → Blueprint → 이 저장소 → `render.yaml` 로 백엔드 생성, `CORS_ORIGINS`·`WALKING_API_KEY` 입력
-   - `render.yaml` 은 `main` 브랜치를 배포한다. main에 합치기 전에 먼저 확인하려면 Render 화면에서 브랜치를 `feature/map` 으로 바꿔서 띄운다
+   - Blueprint 를 만들 때 브랜치는 `feature/map` 을 고른다. main 에 합친 뒤 Render 의 Blueprint 설정에서 main 으로 바꾼다
 3. (민재) 백엔드 주소·지도 표시용 TMAP 키를 카톡으로 전달
 4. (윤서) `feature/map` 코드 확인 → main에 합치기 → Vercel에 환경 변수 2개 넣고 재배포
 5. Vercel 사이트에서 메인 → '지도' → 제품 몇 개 고르기 → 루트 찾기 확인
