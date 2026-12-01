@@ -415,6 +415,72 @@
       "empty": "未設定",
       "demoNotice": "Googleでログインすると、メールアドレスと登録情報が表示されます。",
       "logout": "ログアウト"
+    },
+    "map": {
+      "title": "ショッピングルートマップ",
+      "back": "メインに戻る",
+      "mapLabel": "ショッピングルートマップ",
+      "originPin": "出発",
+      "pathCredit": "徒歩ルート © TMAP",
+      "mapState": {
+        "noKey": "地図キーが未設定のため地図は表示されません。下のリストでルートを確認できます。",
+        "loading": "地図を読み込み中…",
+        "failed": "地図を読み込めませんでした。下のリストでルートを確認できます。"
+      },
+      "testDataNotice": "現在は明洞駅周辺のテスト店舗のみでルートを表示します。実際の店舗・在庫ではありません。",
+      "origin": {
+        "title": "出発地点",
+        "test": "明洞駅（テスト店舗の近く）",
+        "mine": "現在地",
+        "locating": "現在地を取得中…",
+        "failed": "現在地を取得できなかったため、明洞駅から出発します。"
+      },
+      "picker": {
+        "title": "買う商品を選ぶ",
+        "count": "{count}/{max}個",
+        "priorityLabel": "購入の優先度",
+        "priority": {
+          "MUST": "必ず買う",
+          "NICE": "あれば買う"
+        },
+        "loading": "商品を読み込み中…",
+        "loadFailed": "商品を読み込めませんでした。",
+        "retry": "再試行"
+      },
+      "pickFirst": "先に商品を選んでください",
+      "search": "{count}個の商品でルートを探す",
+      "searching": "ルートを探しています…",
+      "result": {
+        "summary": "{stores}店舗 · 合計{minutes}分",
+        "walk": "徒歩{minutes}分（{distance}）",
+        "departure": "{time}出発",
+        "stopNumber": "{order}番目の店舗",
+        "walkLeg": "徒歩{minutes}分（{distance}）",
+        "times": "{arrive}到着 · {leave}出発",
+        "wait": "{time}の開店まで{minutes}分待ち",
+        "nice": "あれば買う",
+        "skippedTitle": "ルートから外れた商品",
+        "reasons": {
+          "NO_STORE": "販売店舗がありません",
+          "TOO_FAR": "3km以内に販売店舗がありません",
+          "CLOSED": "販売店舗はすべて閉店中です",
+          "NOT_OPEN_YET": "販売店舗がまだ開店していません",
+          "NOT_IN_ROUTE": "店舗数の上限(5店舗)で外れました",
+          "OTHER": "今は購入できません"
+        },
+        "stockNotice": "在庫は保証されません。店舗でもう一度ご確認ください。",
+        "estimateNotice": "点線の区間は実際の道ではなく、距離から推定した値です。"
+      },
+      "errors": {
+        "network": "ルートサーバーに接続できませんでした。しばらくしてから再試行してください。",
+        "ROUTE_PRODUCTS_UNAVAILABLE": "購入できない商品があります。下の商品を外すか「あれば買う」に変えてください。",
+        "ROUTE_TOO_MANY_STORES": "5店舗以内ですべて購入できません。商品数を減らしてください。",
+        "ROUTE_NO_OPEN_ORDER": "営業時間内にすべての店舗を回れません。商品数を減らしてください。",
+        "PRODUCT_NOT_FOUND": "ルートサーバーにない商品があります。",
+        "RATE_LIMITED": "リクエストが多すぎます。しばらくしてから再試行してください。",
+        "VALIDATION_ERROR": "リクエスト内容が正しくありません。",
+        "unknown": "ルートが見つかりませんでした。しばらくしてから再試行してください。"
+      }
     }
   },
   "start": {

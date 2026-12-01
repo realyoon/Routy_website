@@ -415,6 +415,72 @@
       "empty": "정보 없음",
       "demoNotice": "Google로 로그인하면 이메일과 가입 정보가 표시돼요.",
       "logout": "로그아웃"
+    },
+    "map": {
+      "title": "쇼핑 루트 지도",
+      "back": "메인으로 돌아가기",
+      "mapLabel": "쇼핑 루트 지도",
+      "originPin": "출발",
+      "pathCredit": "도보 경로 © TMAP",
+      "mapState": {
+        "noKey": "지도 키가 아직 설정되지 않아 지도는 보이지 않아요. 아래 목록으로 루트를 확인할 수 있어요.",
+        "loading": "지도를 불러오는 중…",
+        "failed": "지도를 불러오지 못했어요. 아래 목록으로 루트를 확인할 수 있어요."
+      },
+      "testDataNotice": "지금은 명동역 근처의 테스트 매장으로만 루트를 보여 줘요. 실제 매장·재고가 아니에요.",
+      "origin": {
+        "title": "출발 위치",
+        "test": "명동역 (테스트 매장 근처)",
+        "mine": "내 위치",
+        "locating": "위치 찾는 중…",
+        "failed": "위치를 가져오지 못해 명동역에서 출발해요."
+      },
+      "picker": {
+        "title": "살 제품 고르기",
+        "count": "{count}/{max}개",
+        "priorityLabel": "구매 우선순위",
+        "priority": {
+          "MUST": "꼭 사기",
+          "NICE": "있으면 사기"
+        },
+        "loading": "제품을 불러오는 중…",
+        "loadFailed": "제품을 불러오지 못했어요.",
+        "retry": "다시 시도"
+      },
+      "pickFirst": "제품을 먼저 골라 주세요",
+      "search": "{count}개 제품으로 루트 찾기",
+      "searching": "루트를 찾는 중…",
+      "result": {
+        "summary": "매장 {stores}곳 · 총 {minutes}분",
+        "walk": "걷기 {minutes}분 ({distance})",
+        "departure": "{time} 출발",
+        "stopNumber": "{order}번째 매장",
+        "walkLeg": "걸어서 {minutes}분 ({distance})",
+        "times": "{arrive} 도착 · {leave} 출발",
+        "wait": "{time} 오픈까지 {minutes}분 대기",
+        "nice": "있으면 사기",
+        "skippedTitle": "루트에서 빠진 제품",
+        "reasons": {
+          "NO_STORE": "파는 매장이 없어요",
+          "TOO_FAR": "3km 안에 파는 매장이 없어요",
+          "CLOSED": "파는 매장이 모두 문을 닫았어요",
+          "NOT_OPEN_YET": "파는 매장이 아직 열지 않았어요",
+          "NOT_IN_ROUTE": "매장 수 제한(5곳)으로 빠졌어요",
+          "OTHER": "지금은 살 수 없어요"
+        },
+        "stockNotice": "재고는 보장하지 않아요. 매장에서 한 번 더 확인해 주세요.",
+        "estimateNotice": "점선 구간은 실제 길이 아니라 거리로 추정한 값이에요."
+      },
+      "errors": {
+        "network": "루트 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "ROUTE_PRODUCTS_UNAVAILABLE": "살 수 없는 제품이 있어요. 아래 제품을 빼거나 '있으면 사기'로 바꿔 보세요.",
+        "ROUTE_TOO_MANY_STORES": "매장 5곳 안에서 모두 살 수 없어요. 제품 수를 줄여 보세요.",
+        "ROUTE_NO_OPEN_ORDER": "영업시간 안에 모든 매장을 들를 수 없어요. 제품 수를 줄여 보세요.",
+        "PRODUCT_NOT_FOUND": "루트 서버에 없는 제품이 있어요.",
+        "RATE_LIMITED": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+        "VALIDATION_ERROR": "요청 내용이 올바르지 않아요.",
+        "unknown": "루트를 찾지 못했어요. 잠시 후 다시 시도해 주세요."
+      }
     }
   },
   "start": {

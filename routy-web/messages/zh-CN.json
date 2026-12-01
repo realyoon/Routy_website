@@ -415,6 +415,72 @@
       "empty": "未设置",
       "demoNotice": "使用 Google 登录后会显示邮箱和注册信息。",
       "logout": "退出登录"
+    },
+    "map": {
+      "title": "购物路线地图",
+      "back": "返回主页",
+      "mapLabel": "购物路线地图",
+      "originPin": "出发",
+      "pathCredit": "步行路线 © TMAP",
+      "mapState": {
+        "noKey": "尚未设置地图密钥，因此不显示地图。可以通过下方列表查看路线。",
+        "loading": "正在加载地图…",
+        "failed": "无法加载地图。可以通过下方列表查看路线。"
+      },
+      "testDataNotice": "目前仅使用明洞站附近的测试门店显示路线，并非真实门店或库存。",
+      "origin": {
+        "title": "出发位置",
+        "test": "明洞站（测试门店附近）",
+        "mine": "我的位置",
+        "locating": "正在获取位置…",
+        "failed": "无法获取您的位置，将从明洞站出发。"
+      },
+      "picker": {
+        "title": "选择要买的产品",
+        "count": "{count}/{max}个",
+        "priorityLabel": "购买优先级",
+        "priority": {
+          "MUST": "一定要买",
+          "NICE": "有就买"
+        },
+        "loading": "正在加载产品…",
+        "loadFailed": "无法加载产品。",
+        "retry": "重试"
+      },
+      "pickFirst": "请先选择产品",
+      "search": "用{count}个产品查找路线",
+      "searching": "正在查找路线…",
+      "result": {
+        "summary": "{stores}家门店 · 共{minutes}分钟",
+        "walk": "步行{minutes}分钟（{distance}）",
+        "departure": "{time}出发",
+        "stopNumber": "第{order}家门店",
+        "walkLeg": "步行{minutes}分钟（{distance}）",
+        "times": "{arrive}到达 · {leave}离开",
+        "wait": "等待{minutes}分钟至{time}开门",
+        "nice": "有就买",
+        "skippedTitle": "未纳入路线的产品",
+        "reasons": {
+          "NO_STORE": "没有销售该产品的门店",
+          "TOO_FAR": "3公里内没有销售该产品的门店",
+          "CLOSED": "销售该产品的门店都已关门",
+          "NOT_OPEN_YET": "销售该产品的门店尚未营业",
+          "NOT_IN_ROUTE": "因门店数量上限(5家)未纳入",
+          "OTHER": "暂时无法购买"
+        },
+        "stockNotice": "不保证有库存，请在门店再次确认。",
+        "estimateNotice": "虚线路段是按距离估算的，并非实际道路。"
+      },
+      "errors": {
+        "network": "无法连接路线服务器，请稍后重试。",
+        "ROUTE_PRODUCTS_UNAVAILABLE": "有无法购买的产品。请移除下列产品或改为“有就买”。",
+        "ROUTE_TOO_MANY_STORES": "无法在5家门店内买齐。请减少产品数量。",
+        "ROUTE_NO_OPEN_ORDER": "无法在营业时间内走完所有门店。请减少产品数量。",
+        "PRODUCT_NOT_FOUND": "路线服务器中没有部分产品。",
+        "RATE_LIMITED": "请求过多，请稍后重试。",
+        "VALIDATION_ERROR": "请求内容无效。",
+        "unknown": "未能找到路线，请稍后重试。"
+      }
     }
   },
   "start": {

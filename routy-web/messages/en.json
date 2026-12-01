@@ -415,6 +415,72 @@
       "empty": "Not set",
       "demoNotice": "Sign in with Google to see your email and sign-up details.",
       "logout": "Log out"
+    },
+    "map": {
+      "title": "Shopping route map",
+      "back": "Back to main",
+      "mapLabel": "Shopping route map",
+      "originPin": "Start",
+      "pathCredit": "Walking path © TMAP",
+      "mapState": {
+        "noKey": "The map key is not set yet, so the map is hidden. You can still follow the route in the list below.",
+        "loading": "Loading the map…",
+        "failed": "Could not load the map. You can still follow the route in the list below."
+      },
+      "testDataNotice": "Routes currently use test stores near Myeongdong Station only. They are not real stores or stock.",
+      "origin": {
+        "title": "Starting point",
+        "test": "Myeongdong Station (near test stores)",
+        "mine": "My location",
+        "locating": "Finding your location…",
+        "failed": "Could not get your location, so the route starts from Myeongdong Station."
+      },
+      "picker": {
+        "title": "Choose products to buy",
+        "count": "{count}/{max}",
+        "priorityLabel": "Purchase priority",
+        "priority": {
+          "MUST": "Must buy",
+          "NICE": "Nice to have"
+        },
+        "loading": "Loading products…",
+        "loadFailed": "Could not load products.",
+        "retry": "Try again"
+      },
+      "pickFirst": "Choose products first",
+      "search": "Find a route for {count} products",
+      "searching": "Finding a route…",
+      "result": {
+        "summary": "{stores} stores · {minutes} min total",
+        "walk": "{minutes} min walk ({distance})",
+        "departure": "Leave at {time}",
+        "stopNumber": "Stop {order}",
+        "walkLeg": "{minutes} min walk ({distance})",
+        "times": "Arrive {arrive} · Leave {leave}",
+        "wait": "Wait {minutes} min until it opens at {time}",
+        "nice": "Nice to have",
+        "skippedTitle": "Left out of the route",
+        "reasons": {
+          "NO_STORE": "No store sells it",
+          "TOO_FAR": "No store within 3 km sells it",
+          "CLOSED": "All stores that sell it are closed",
+          "NOT_OPEN_YET": "Stores that sell it are not open yet",
+          "NOT_IN_ROUTE": "Left out by the 5-store limit",
+          "OTHER": "Not available right now"
+        },
+        "stockNotice": "Stock is not guaranteed. Please check again at the store.",
+        "estimateNotice": "Dashed segments are estimated from distance, not the actual path."
+      },
+      "errors": {
+        "network": "Could not reach the route server. Please try again shortly.",
+        "ROUTE_PRODUCTS_UNAVAILABLE": "Some products cannot be bought. Remove them or switch them to \"Nice to have\".",
+        "ROUTE_TOO_MANY_STORES": "You cannot buy everything within 5 stores. Try fewer products.",
+        "ROUTE_NO_OPEN_ORDER": "No order visits every store during opening hours. Try fewer products.",
+        "PRODUCT_NOT_FOUND": "The route server does not know some of these products.",
+        "RATE_LIMITED": "Too many requests. Please try again shortly.",
+        "VALIDATION_ERROR": "The request was not valid.",
+        "unknown": "Could not find a route. Please try again shortly."
+      }
     }
   },
   "start": {

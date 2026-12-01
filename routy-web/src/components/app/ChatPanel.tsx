@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { IconSend } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
+import { Link } from '@/i18n/navigation';
 import { APP_FOCUS, APP_TAP, GLOW_TAP } from './ui/appStyles';
 
 /** brand 는 후기 화면이 쓰는 기존 색, glow 는 /app 메인 화면의 Glow Route 색. */
@@ -59,18 +60,22 @@ export default function ChatPanel({ palette = 'brand' }: { palette?: ChatPanelPa
         {[
           { key: 'savedMap', label: t('savedMap') },
           { key: 'map', label: t('map') },
-        ].map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            className={clsx(
-              'pointer-events-auto flex w-[150px] items-center gap-1.5 px-3.5 py-[9px] text-[13px] font-bold',
-              style.floating,
-            )}
-          >
-            <span className="flex-1 text-center">{label}</span>
-          </button>
-        ))}
+        ].map(({ key, label }) => {
+          const className = clsx(
+            'pointer-events-auto flex w-[150px] items-center gap-1.5 px-3.5 py-[9px] text-[13px] font-bold',
+            style.floating,
+          );
+          // '지도'는 쇼핑 루트 지도 화면으로 간다. '저장한 지도'는 루트 저장(로그인 필요)이 붙으면 연결한다
+          return key === 'map' ? (
+            <Link key={key} href="/app/map" className={className}>
+              <span className="flex-1 text-center">{label}</span>
+            </Link>
+          ) : (
+            <button key={key} type="button" className={className}>
+              <span className="flex-1 text-center">{label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* 하단 고정 입력줄 */}
