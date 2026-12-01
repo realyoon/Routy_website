@@ -86,7 +86,7 @@ class EmailVerification(Base):
 class Product(Base):
     __tablename__ = "products"
 
-    id: Mapped[str] = mapped_column(String(20), primary_key=True)
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
     brand: Mapped[str] = mapped_column(String(100))
     name_ko: Mapped[str] = mapped_column(String(200))
     name_en: Mapped[str | None] = mapped_column(String(200))
@@ -292,7 +292,7 @@ class LinkClick(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     link_type: Mapped[str] = mapped_column(String(20), index=True)
     target_id: Mapped[str] = mapped_column(String(20), index=True)
-    product_id: Mapped[str | None] = mapped_column(String(20))
+    product_id: Mapped[str | None] = mapped_column(String(64))
     language: Mapped[str | None] = mapped_column(String(10))
     country: Mapped[str | None] = mapped_column(String(10))
     clicked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

@@ -18,6 +18,8 @@ from app.config import (
     LOGIN_RATE_LIMIT,
     REVIEW_PHOTO_UPLOAD_RATE_LIMIT,
     REVIEW_WRITE_RATE_LIMIT,
+    ROUTE_PREVIEW_DAILY_RATE_LIMIT,
+    ROUTE_PREVIEW_RATE_LIMIT,
     MAX_LOGIN_FAILURES_PER_IP,
     MAX_PASSWORD_CHECK_FAILURES,
     PASSWORD_CHECK_WINDOW_MINUTES,
@@ -121,6 +123,10 @@ LOGIN_LIMITS = [rate_limit("login", *LOGIN_RATE_LIMIT)]
 REVIEW_WRITE_LIMITS = [rate_limit("review-write", *REVIEW_WRITE_RATE_LIMIT)]
 PHOTO_UPLOAD_LIMITS = [rate_limit("photo-upload", *REVIEW_PHOTO_UPLOAD_RATE_LIMIT)]
 LINK_CLICK_LIMITS = [rate_limit("link-click", *LINK_CLICK_RATE_LIMIT)]
+ROUTE_PREVIEW_LIMITS = [
+    rate_limit("route-preview", *ROUTE_PREVIEW_RATE_LIMIT),
+    rate_limit("route-preview-daily", *ROUTE_PREVIEW_DAILY_RATE_LIMIT),
+]
 
 
 # 도보 계산 허용 여부 (매장 목록 자체는 막지 않는다). 비로그인은 IP당, 로그인은 계정당 횟수를 센다

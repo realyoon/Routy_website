@@ -136,6 +136,8 @@ ROUTE_MAX_DEPARTURE_HOURS = 72    # 출발 시각은 지금부터 72시간 안 (
 ROUTE_MAX_SAVED = 10              # 사용자당 최근 루트 10개만 보관
 ROUTE_FREE_DAILY_CREATES = 10     # 하루 무료: 루트 만들기 (계정·서울 날짜 기준, DB에 센다)
 ROUTE_FREE_DAILY_REFRESHES = 20   # 하루 무료: 출발 전 새로고침
+ROUTE_PREVIEW_RATE_LIMIT = (10, 10 * 60)          # 로그인 없이 루트 미리보기: IP당 10분에 10번
+ROUTE_PREVIEW_DAILY_RATE_LIMIT = (40, 24 * 60 * 60)  # 로그인 없이 루트 미리보기: IP당 하루 40번 (TMAP 무료 한도 보호)
 
 # 도보 계산 제한 (목록 요청 1번 = 1번). 넘으면 에러 없이 직선거리만 준다
 WALKING_IP_RATE_LIMIT = (30, 10 * 60)              # 비로그인: IP당

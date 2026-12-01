@@ -212,7 +212,7 @@ def _store_or_404(db: Session, store_id: str) -> Store:
 @router.get("/stores", response_model=StoreListResponse)
 def list_stores(
     request: Request,
-    product_id: str | None = Query(None, max_length=20, description="이 제품을 취급하는 매장만"),
+    product_id: str | None = Query(None, max_length=64, description="이 제품을 취급하는 매장만"),
     filters: StoreFilters = Depends(store_filters),
     user: User | None = Depends(get_optional_user),
     db: Session = Depends(get_db),

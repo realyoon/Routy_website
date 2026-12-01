@@ -21,7 +21,7 @@ class LegSource(str, Enum):
 
 
 class RouteProductRequest(BaseModel):
-    product_id: str = Field(min_length=1, max_length=20)
+    product_id: str = Field(min_length=1, max_length=64)
     priority: Priority = Priority.MUST
 
 
@@ -96,7 +96,7 @@ class RouteWarning(BaseModel):
 
 
 class RouteResponse(BaseModel):
-    id: int
+    id: int | None                       # 저장하지 않은 미리보기(POST /routes/preview)면 null
     created_at: datetime
     departure_at: datetime
     recommended_departure_at: datetime   # 첫 매장 앞에서 기다리지 않게 늦춰 나가도 되는 시각 (기다림이 없으면 departure_at과 같음)

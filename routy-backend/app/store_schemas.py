@@ -131,4 +131,4 @@ class ProductLinkResponse(BaseModel):
 class LinkClickRequest(BaseModel):
     link_type: LinkType
     target_id: str = Field(min_length=1, max_length=20)   # 매장 링크면 store_id, 판매처 링크면 링크 id
-    product_id: str | None = Field(None, max_length=20)
+    product_id: str | None = Field(None, max_length=64)

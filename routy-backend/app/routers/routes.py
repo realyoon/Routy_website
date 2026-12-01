@@ -1,6 +1,7 @@
 # 쇼핑 루트 API (로그인 필요): 고른 제품(최대 10개)을 살 매장 조합(최대 5곳)과 도보 방문 순서를 계산하고 저장한다.
 # 매장 조합·순서는 추정 도보로 고르고(API 0건), 정해진 순서만 실제 도보 경로(confirm_route)로 확인한다.
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
@@ -18,6 +19,7 @@ from app.config import (
 from app.database import get_db
 from app.errors import AppError, ErrorCode
 from app.models import Product, Route, Store, StoreProduct, User
+from app.rate_limit import ROUTE_PREVIEW_LIMITS
 from app.route_quota import QuotaKind, spend_route_quota
 from app.route_schemas import (
     LegSource,
@@ -315,10 +317,73 @@ def create_route(
         return _plan_and_save(db, user, body, departure, products, lang_code)
 
 
+# 로그인 없이 루트 미리보기: 계산·실제 경로 확인은 만들기와 같고, 저장하지 않는다
+# 하루 횟수는 계정이 없어 IP 기준 요청 제한(ROUTE_PREVIEW_LIMITS)으로 대신한다. 응답의 id는 null
+@router.post("/preview", response_model=RouteResponse, dependencies=ROUTE_PREVIEW_LIMITS)
+def preview_route(
+    body: RouteCreateRequest,
+    lang: Language | None = None,
+    db: Session = Depends(get_db),
+):
+    now = now_seoul()
+    departure = _departure(body.departure_at, now)
+    lang_code = request_lang(lang, None)
+    products = _products_or_404(db, [item.product_id for item in body.products])
+    planned = _plan(db, body, departure, products, lang_code)
+    route = Route(
+        id=None,
+        user_id=None,
+        departure_at=departure.astimezone(timezone.utc),
+        stop_store_ids=planned.stop_store_ids,
+        product_plan=planned.product_plan,
+        skipped=planned.skipped,
+        legs=planned.legs,
+        created_at=datetime.now(timezone.utc),
+    )
+    return _route_response(db, route, lang_code, planned.origin_path)
+
+
+@dataclass
+class _Planned:
+    stop_store_ids: list[str]
+    product_plan: list[dict]
+    skipped: list[dict]
+    legs: list[dict]
+    origin_path: list[list[float]] | None
+
+
 # 계산(2~5) → 실제 경로 확인(6) → 저장(7). 하루 횟수를 쓴 뒤에 부른다
 def _plan_and_save(
     db: Session, user: User, body: RouteCreateRequest, departure: datetime, products: dict[str, Product], lang_code: str
 ) -> dict:
+    planned = _plan(db, body, departure, products, lang_code)
+
+    # 7) 저장 + 오래된 TMAP 값 지우기 + 최근 10개만 남기기. 현재 위치 좌표는 저장하지 않는다
+    purge_expired_route_walks(db, user.id)
+    route = Route(
+        user_id=user.id,
+        departure_at=departure.astimezone(timezone.utc),
+        stop_store_ids=planned.stop_store_ids,
+        product_plan=planned.product_plan,
+        skipped=planned.skipped,
+        legs=planned.legs,
+    )
+    db.add(route)
+    db.flush()
+    keep = db.scalars(
+        select(Route.id).where(Route.user_id == user.id)
+        .order_by(Route.created_at.desc(), Route.id.desc()).limit(ROUTE_MAX_SAVED)
+    ).all()
+    db.execute(delete(Route).where(Route.user_id == user.id, Route.id.not_in(keep)))
+    db.commit()
+    db.refresh(route)
+    return _route_response(db, route, lang_code, planned.origin_path)
+
+
+# 계산(2~5) → 실제 경로 확인(6). 저장은 부른 쪽이 한다 (만들기는 저장, 미리보기는 저장하지 않음)
+def _plan(
+    db: Session, body: RouteCreateRequest, departure: datetime, products: dict[str, Product], lang_code: str
+) -> _Planned:
     product_ids = [item.product_id for item in body.products]
     must = [item.product_id for item in body.products if item.priority == Priority.MUST]
     nice = [item.product_id for item in body.products if item.priority == Priority.NICE]
@@ -372,12 +437,7 @@ def _plan_and_save(
     # 6) 실제 경로 확인 (요청 세션에 쓰기 전에 부른다: SQLite 잠금)
     route_stores = [store_rows[candidate.id] for candidate in plan.stores]
     legs, origin_path = _confirmed_legs(db, origin, route_stores)
-
-    # 7) 저장 + 오래된 TMAP 값 지우기 + 최근 10개만 남기기. 현재 위치 좌표는 저장하지 않는다
-    purge_expired_route_walks(db, user.id)
-    route = Route(
-        user_id=user.id,
-        departure_at=departure.astimezone(timezone.utc),
+    return _Planned(
         stop_store_ids=[store.id for store in route_stores],
         product_plan=[
             {"product_id": product_id, "priority": priority[product_id], "store_id": store_id}
@@ -385,17 +445,8 @@ def _plan_and_save(
         ],
         skipped=skipped,
         legs=legs,
+        origin_path=origin_path,
     )
-    db.add(route)
-    db.flush()
-    keep = db.scalars(
-        select(Route.id).where(Route.user_id == user.id)
-        .order_by(Route.created_at.desc(), Route.id.desc()).limit(ROUTE_MAX_SAVED)
-    ).all()
-    db.execute(delete(Route).where(Route.user_id == user.id, Route.id.not_in(keep)))
-    db.commit()
-    db.refresh(route)
-    return _route_response(db, route, lang_code, origin_path)
 
 
 # 내 루트 목록 (최신순, 최대 10개)
