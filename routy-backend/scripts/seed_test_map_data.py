@@ -64,7 +64,8 @@ def seed(db) -> tuple[int, int, int]:
         product = existing.get(item["id"]) or Product(id=item["id"])
         product.brand = item["brand"]["ko"]
         product.name_ko = item["name"]
-        product.name_en = f'{item["brand"]["en"]} {item["name"]}' if product.name_en is None else product.name_en
+        # 영문 제품명(초안)은 ranking-products.json 의 nameEn. 없으면 예전처럼 영문 브랜드 + 한국어 이름
+        product.name_en = item.get("nameEn") or f'{item["brand"]["en"]} {item["name"]}'
         product.category = item["category"]
         product.volume = item.get("volume")
         product.source = product.source or item.get("source")

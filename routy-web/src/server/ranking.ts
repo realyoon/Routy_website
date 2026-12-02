@@ -20,6 +20,8 @@ interface RankingEntry {
 
 const TONES: Record<CategoryKey, PastelTone> = { sunscreen: 'blush', toner: 'mint', cream: 'lilac' };
 const volumeOf = new Map(catalog.products.map((p) => [p.id, p.volume]));
+/** 화면에 보여 줄 영문 제품명. 제품명은 모든 언어에서 영어로 통일한다 (없으면 한국어 이름). */
+const nameEnOf = new Map(catalog.products.map((p) => [p.id, p.nameEn]));
 
 interface Ranked extends RankedProduct {
   categoryRank: number;
@@ -29,8 +31,8 @@ interface Ranked extends RankedProduct {
 const ALL: Ranked[] = ranking.categories.flatMap((c) =>
   (c.products as RankingEntry[]).map((p) => ({
     id: p.id,
-    brand: p.brand.ko,
-    name: p.name,
+    brand: p.brand.en || p.brand.ko,
+    name: nameEnOf.get(p.id) || p.name,
     category: c.code as CategoryKey,
     volume: volumeOf.get(p.id) ?? '',
     price: '-',

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-11-27",
-  "note": "랭킹 계산용 제품·검색 키워드 목록. keywords[0]이 대표 키워드. 원본은 제품_키워드_목록.xlsx",
+  "note": "랭킹 계산용 제품·검색 키워드 목록. keywords[0]이 대표 키워드. 원본은 제품_키워드_목록.xlsx. nameEn = 화면에 보여 줄 영문 제품명(초안), nameEnStatus = ok(해외 판매명으로 비교적 확실) / check(확인 필요)",
   "categories": [
     {
       "code": "sunscreen",
@@ -25,6 +25,8 @@
         "en": "VT COSMETICS"
       },
       "name": "피디알엔 에어 클라우드 선스크린 (SPF50+/PA++++)",
+      "nameEn": "PDRN Air Cloud Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "VT 에어 클라우드 선크림",
@@ -47,6 +49,8 @@
         "en": "goodal"
       },
       "name": "맑은 어성초 진정 수분 선크림 (SPF50+/PA++++)",
+      "nameEn": "Houttuynia Cordata Calming Moisture Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "구달 맑은 어성초 진정 수분 선크림",
@@ -70,6 +74,8 @@
         "en": "ROUND LAB"
       },
       "name": "자작나무 수분 선크림 (SPF50+/PA++++)",
+      "nameEn": "Birch Juice Moisturizing Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "라운드랩 자작나무 수분 선크림",
@@ -91,6 +97,8 @@
         "en": "Torriden"
       },
       "name": "다이브인 워터리 모이스처 선크림 (SPF50+/PA++++)",
+      "nameEn": "DIVE-IN Watery Moisture Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "60ml",
       "keywords": [
         "토리든 다이브인 모이스처 선크림",
@@ -113,6 +121,8 @@
         "en": "AESTURA"
       },
       "name": "더마UV365 장벽수분 무기자차 선크림 (SPF50+/PA++++)",
+      "nameEn": "Derma UV365 Barrier Hydra Mineral Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "40ml",
       "keywords": [
         "에스트라 더마UV365 장벽수분 무기자차 선크림",
@@ -134,6 +144,8 @@
         "en": "SHINGMULNARA"
       },
       "name": "워터프루프 선크림 (SPF50+/PA++++)",
+      "nameEn": "Waterproof Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "100ml",
       "keywords": [
         "식물나라 워터프루프 선크림",
@@ -154,6 +166,8 @@
         "en": "SHINGMULNARA"
       },
       "name": "뽀얀쌀 생기 톤업 수분 선크림 (SPF50+/PA++++)",
+      "nameEn": "Bright Rice Glow Tone-up Moisture Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "100ml",
       "keywords": [
         "식물나라 뽀얀쌀 생기 톤업 수분 선크림",
@@ -174,6 +188,8 @@
         "en": "athe"
       },
       "name": "비건 릴리프 무기자차 선크림 (SPF50+/PA++++)",
+      "nameEn": "Vegan Relief Mineral Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "70ml",
       "keywords": [
         "아떼 무기자차 선크림",
@@ -195,6 +211,8 @@
         "en": "Cell Fusion C"
       },
       "name": "레이저 UV 썬스크린 (SPF50+/PA++++)",
+      "nameEn": "Laser UV Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "셀퓨전씨 레이저 UV 썬스크린",
@@ -217,6 +235,8 @@
         "en": "Dr.G"
       },
       "name": "그린 마일드 업 선 플러스 (SPF50+/PA++++)",
+      "nameEn": "Green Mild Up Sun Plus SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "닥터지 그린 마일드 업 선 플러스",
@@ -239,6 +259,8 @@
         "en": "HERA"
       },
       "name": "UV 프로텍터 톤업 피치 (SPF50+/PA++++)",
+      "nameEn": "UV Protector Tone-up Peach SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "헤라 UV 프로텍터 톤업 피치",
@@ -260,6 +282,8 @@
         "en": "DEWYTREE"
       },
       "name": "어반 쉐이드 쿨 카밍 수분 선 (SPF50+/PA++++)",
+      "nameEn": "Urban Shade Cool Calming Moisture Sun SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "150ml",
       "keywords": [
         "듀이트리 어반 쉐이드 쿨 카밍 수분 선",
@@ -283,6 +307,8 @@
         "en": "Beauty of Joseon"
       },
       "name": "맑은쌀 선크림 아쿠아프레쉬 (SPF50+/PA++++)",
+      "nameEn": "Relief Sun Aqua-Fresh: Rice + B5 SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "조선미녀 맑은쌀 선크림 아쿠아프레쉬",
@@ -304,6 +330,8 @@
         "en": "goodal"
       },
       "name": "맑은 어성초 진정 수분 톤업 선크림 (SPF50+/PA++++)",
+      "nameEn": "Houttuynia Cordata Calming Moisture Tone-up Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "구달 맑은 어성초 진정 수분 톤업 선크림",
@@ -325,6 +353,8 @@
         "en": "Dr.G"
       },
       "name": "브라이트닝 업 선 플러스 (SPF50+/PA+++)",
+      "nameEn": "Brightening Up Sun Plus SPF50+ PA+++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "닥터지 브라이트닝 업 선 플러스",
@@ -346,6 +376,8 @@
         "en": "DEWYTREE"
       },
       "name": "어반 쉐이드 안티폴루션 선 (SPF50+/PA++++)",
+      "nameEn": "Urban Shade Anti-Pollution Sun SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "40ml",
       "keywords": [
         "듀이트리 어반 쉐이드 안티폴루션 선",
@@ -367,6 +399,8 @@
         "en": "beplain"
       },
       "name": "녹두 쿨링 수분 선크림 (SPF50+/PA++++)",
+      "nameEn": "Mung Bean Cooling Moisture Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "비플레인 녹두 선크림",
@@ -388,6 +422,8 @@
         "en": "d'Alba"
       },
       "name": "워터풀 톤업 선크림 (SPF50+/PA++++)",
+      "nameEn": "Waterfull Tone-up Sun Cream SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "달바 핑크 톤업 선크림",
@@ -409,6 +445,8 @@
         "en": "innisfree"
       },
       "name": "데일리 유브이 톤업 노세범 선크림 (SPF50+/PA++++)",
+      "nameEn": "Daily UV Tone-up No Sebum Sunscreen SPF50+ PA++++",
+      "nameEnStatus": "check",
       "volume": "50ml",
       "keywords": [
         "이니스프리 노세범 톤업 선크림",
@@ -431,6 +469,8 @@
         "en": "Beauty of Joseon"
       },
       "name": "맑은 쌀 선크림 (SPF50+/PA++++)",
+      "nameEn": "Relief Sun: Rice + Probiotics SPF50+ PA++++",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "조선미녀 맑은 쌀 선크림",
@@ -453,6 +493,8 @@
         "en": "Anua"
       },
       "name": "어성초 77 수딩 토너",
+      "nameEn": "Heartleaf 77% Soothing Toner",
+      "nameEnStatus": "ok",
       "volume": "250ml",
       "keywords": [
         "아누아 어성초 토너",
@@ -474,6 +516,8 @@
         "en": "TONYMOLY"
       },
       "name": "원더 세라마이드 모찌 토너",
+      "nameEn": "Wonder Ceramide Mochi Toner",
+      "nameEnStatus": "ok",
       "volume": "500ml",
       "keywords": [
         "토니모리 모찌 토너",
@@ -502,6 +546,8 @@
         "en": "S.NATURE"
       },
       "name": "아쿠아 오아시스 토너",
+      "nameEn": "Aqua Oasis Toner",
+      "nameEnStatus": "ok",
       "volume": "300ml",
       "keywords": [
         "에스네이처 아쿠아 오아시스 토너",
@@ -529,6 +575,8 @@
         "en": "Round Lab"
       },
       "name": "1025 독도 토너",
+      "nameEn": "1025 Dokdo Toner",
+      "nameEnStatus": "ok",
       "volume": "200ml",
       "keywords": [
         "독도 토너",
@@ -557,6 +605,8 @@
         "en": "Isntree"
       },
       "name": "초저분자 히아루론산 토너",
+      "nameEn": "Ultra Low Molecular Hyaluronic Acid Toner",
+      "nameEnStatus": "ok",
       "volume": "300ml",
       "keywords": [
         "이즈앤트리 초저분자 히아루론산 토너",
@@ -583,6 +633,8 @@
         "en": "Torriden"
       },
       "name": "다이브인 저분자 히알루론산 토너",
+      "nameEn": "DIVE-IN Low Molecular Hyaluronic Acid Toner",
+      "nameEnStatus": "ok",
       "volume": "300ml",
       "keywords": [
         "토리든 다이브인 토너",
@@ -612,6 +664,8 @@
         "en": "The Lab by Blanc Doux"
       },
       "name": "올리고 히알루론산 딥 토너",
+      "nameEn": "Oligo Hyaluronic Acid Deep Toner",
+      "nameEnStatus": "check",
       "volume": "500ml",
       "keywords": [
         "더랩바이블랑두 올리고 히알루론산 딥 토너",
@@ -638,6 +692,8 @@
         "en": "Vegreen"
       },
       "name": "무알콜 뮤신 에센스 토너",
+      "nameEn": "Alcohol-Free Mucin Essence Toner",
+      "nameEnStatus": "check",
       "volume": "150ml",
       "keywords": [
         "비그린 뮤신 토너",
@@ -663,6 +719,8 @@
         "en": "Laboreve"
       },
       "name": "피치마이크로바이옴 78 피디알엔 토너",
+      "nameEn": "Peach Microbiome 78 PDRN Toner",
+      "nameEnStatus": "check",
       "volume": "125ml",
       "keywords": [
         "라보레브 토너",
@@ -689,6 +747,8 @@
         "en": "Bylento"
       },
       "name": "데이 발란스 플러스 토너",
+      "nameEn": "Day Balance Plus Toner",
+      "nameEnStatus": "check",
       "volume": "300ml",
       "keywords": [
         "바이렌토 데이 발란스 토너",
@@ -713,6 +773,8 @@
         "en": "eple:me"
       },
       "name": "하이드라 셀 부스팅 토너",
+      "nameEn": "Hydra Cell Boosting Toner",
+      "nameEnStatus": "check",
       "volume": "400ml",
       "keywords": [
         "이플미 하이드라 셀 부스팅 토너",
@@ -737,6 +799,8 @@
         "en": "Freemay"
       },
       "name": "어성초 진정해 수분 토너",
+      "nameEn": "Heartleaf Calming Water Toner",
+      "nameEnStatus": "check",
       "volume": "350ml",
       "keywords": [
         "프리메이 어성초 토너",
@@ -764,6 +828,8 @@
         "en": "Dr.TwentyProject"
       },
       "name": "나인 토너",
+      "nameEn": "Nine Toner",
+      "nameEnStatus": "check",
       "volume": "300ml",
       "keywords": [
         "닥터트웬티프로젝트 나인 토너",
@@ -790,6 +856,8 @@
         "en": "Wellage"
       },
       "name": "리얼 히알루로닉 100 토너",
+      "nameEn": "Real Hyaluronic 100 Toner",
+      "nameEnStatus": "ok",
       "volume": "300ml",
       "keywords": [
         "웰라쥬 히알루로닉 토너",
@@ -817,6 +885,8 @@
         "en": "COSNORI"
       },
       "name": "판테놀 베리어 토너",
+      "nameEn": "Panthenol Barrier Toner",
+      "nameEnStatus": "check",
       "volume": "205ml",
       "keywords": [
         "코스노리 판테놀 토너",
@@ -841,6 +911,8 @@
         "en": "Dr.G"
       },
       "name": "레드 블레미쉬 10-시카 캡슐 수딩 토너",
+      "nameEn": "Red Blemish 10-Cica Capsule Soothing Toner",
+      "nameEnStatus": "check",
       "volume": "300ml",
       "keywords": [
         "닥터지 레드 블레미쉬 10 시카 캡슐 수딩 토너",
@@ -867,6 +939,8 @@
         "en": "Inyoe"
       },
       "name": "세라마이드 쌀 그리미 밀크 토너",
+      "nameEn": "Ceramide Rice Creamy Milk Toner",
+      "nameEnStatus": "check",
       "volume": "200ml",
       "keywords": [
         "인요에 밀크 토너",
@@ -892,6 +966,8 @@
         "en": "beplain"
       },
       "name": "시카테롤 토너",
+      "nameEn": "Cicaterol Toner",
+      "nameEnStatus": "ok",
       "volume": "200ml",
       "keywords": [
         "비플레인 시카테롤 토너"
@@ -915,6 +991,8 @@
         "en": "beplain"
       },
       "name": "녹두 모공 클리어링 라하 토너",
+      "nameEn": "Mung Bean Pore Clearing LHA Toner",
+      "nameEnStatus": "check",
       "volume": "265ml",
       "keywords": [
         "비플레인 녹두 모공 클리어링 라하 토너",
@@ -942,6 +1020,8 @@
         "en": "La Roche-Posay"
       },
       "name": "시카플라스트 로션 B5 판테놀 시카에센스 토너",
+      "nameEn": "Cicaplast Lotion B5 Panthenol Cica Essence Toner",
+      "nameEnStatus": "check",
       "volume": "200ml",
       "keywords": [
         "라로슈포제 시카플라스트 토너",
@@ -968,6 +1048,8 @@
         "en": "FATION"
       },
       "name": "노스카나인 트러블 클리어 토너",
+      "nameEn": "Nosca9 Trouble Clear Toner",
+      "nameEnStatus": "check",
       "volume": "200ml",
       "keywords": [
         "파티온 노스카나인 토너",
@@ -994,6 +1076,8 @@
         "en": "WELLAGE"
       },
       "name": "리얼 히알루로닉 수딩 크림",
+      "nameEn": "Real Hyaluronic Soothing Cream",
+      "nameEnStatus": "check",
       "volume": "80ml",
       "keywords": [
         "웰라쥬 히알루로닉 크림",
@@ -1016,6 +1100,8 @@
         "en": "Anua"
       },
       "name": "PDRN 히알루론산 100 수분 크림",
+      "nameEn": "PDRN Hyaluronic Acid 100 Moisturizing Cream",
+      "nameEnStatus": "check",
       "volume": "60ml",
       "keywords": [
         "아누아 PDRN 크림",
@@ -1038,6 +1124,8 @@
         "en": "ISOI"
       },
       "name": "모이스춰 닥터 크림",
+      "nameEn": "Moisture Dr. Cream",
+      "nameEnStatus": "check",
       "volume": "70ml",
       "keywords": [
         "아이소이 장수진수분크림",
@@ -1059,6 +1147,8 @@
         "en": "VT COSMETICS"
       },
       "name": "피디알엔 캡슐 크림 100",
+      "nameEn": "PDRN Capsule Cream 100",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "VT PDRN 캡슐 크림 100",
@@ -1081,6 +1171,8 @@
         "en": "Torriden"
       },
       "name": "다이브인 저분자 히알루론산 크림",
+      "nameEn": "DIVE-IN Low Molecular Hyaluronic Acid Cream",
+      "nameEnStatus": "ok",
       "volume": "80ml",
       "keywords": [
         "토리든 다이브인 크림",
@@ -1104,6 +1196,8 @@
         "en": "ILLIYOON"
       },
       "name": "히알루론 모이스춰 수분크림",
+      "nameEn": "Hyaluronic Moisture Cream",
+      "nameEnStatus": "check",
       "volume": "100ml",
       "keywords": [
         "일리윤 히알루론 수분크림",
@@ -1125,6 +1219,8 @@
         "en": "S.NATURE"
       },
       "name": "아쿠아 스쿠알란 수분크림",
+      "nameEn": "Aqua Squalane Moisturizing Cream",
+      "nameEnStatus": "ok",
       "volume": "60ml",
       "keywords": [
         "에스네이처 아쿠아 스쿠알란 수분크림",
@@ -1146,6 +1242,8 @@
         "en": "SKINFOOD"
       },
       "name": "블루 캐모마일 히알루로닉 크림",
+      "nameEn": "Blue Chamomile Hyaluronic Cream",
+      "nameEnStatus": "check",
       "volume": "70ml",
       "keywords": [
         "스킨푸드 블루 캐모마일 크림",
@@ -1167,6 +1265,8 @@
         "en": "BENTON"
       },
       "name": "구아바 수분 진정 크림",
+      "nameEn": "Guava Moisture Calming Cream",
+      "nameEnStatus": "check",
       "volume": "80ml",
       "keywords": [
         "벤튼 구아바 크림",
@@ -1188,6 +1288,8 @@
         "en": "Dr.G"
       },
       "name": "레드 블레미쉬 클리어 수딩 크림 EX",
+      "nameEn": "Red Blemish Clear Soothing Cream EX",
+      "nameEnStatus": "ok",
       "volume": "70ml",
       "keywords": [
         "닥터지 레드 블레미쉬 크림",
@@ -1210,6 +1312,8 @@
         "en": "Torriden"
       },
       "name": "밸런스풀 시카 진정 크림",
+      "nameEn": "Balanceful Cica Calming Cream",
+      "nameEnStatus": "check",
       "volume": "80ml",
       "keywords": [
         "토리든 밸런스풀 시카 크림",
@@ -1232,6 +1336,8 @@
         "en": "HANYUL"
       },
       "name": "쑥판텐 인텐시브 리페어 진정 캡슐 크림",
+      "nameEn": "Pure Artemisia Intensive Repair Calming Capsule Cream",
+      "nameEnStatus": "check",
       "volume": "60ml",
       "keywords": [
         "한율 쑥 크림",
@@ -1254,6 +1360,8 @@
         "en": "AESTURA"
       },
       "name": "아토베리어365 크림",
+      "nameEn": "Atobarrier 365 Cream",
+      "nameEnStatus": "ok",
       "volume": "80ml",
       "keywords": [
         "에스트라 아토베리어365 크림",
@@ -1276,6 +1384,8 @@
         "en": "Physiogel"
       },
       "name": "데일리 모이스쳐 테라피 페이셜 크림",
+      "nameEn": "Daily Moisture Therapy Facial Cream",
+      "nameEnStatus": "ok",
       "volume": "75ml",
       "keywords": [
         "피지오겔 DMT 페이셜 크림",
@@ -1299,6 +1409,8 @@
         "en": "Real Barrier"
       },
       "name": "익스트림 크림",
+      "nameEn": "Extreme Cream",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "리얼베리어 익스트림",
@@ -1320,6 +1432,8 @@
         "en": "CNP"
       },
       "name": "더마앤서 배리어 리셋 크림",
+      "nameEn": "Derma Answer Barrier Reset Cream",
+      "nameEnStatus": "check",
       "volume": "80ml",
       "keywords": [
         "차앤박 더마앤서 배리어 리셋 크림",
@@ -1341,6 +1455,8 @@
         "en": "ZEROID"
       },
       "name": "인텐시브 크림",
+      "nameEn": "Intensive Cream",
+      "nameEnStatus": "ok",
       "volume": "80ml",
       "keywords": [
         "제로이드 인텐시브 크림",
@@ -1362,6 +1478,8 @@
         "en": "Abib"
       },
       "name": "부활초 크림 뉴트리션 튜브",
+      "nameEn": "Resurrection Cream Nutrition Tube",
+      "nameEnStatus": "check",
       "volume": "75ml",
       "keywords": [
         "아비브 부활초 크림",
@@ -1383,6 +1501,8 @@
         "en": "Dr.G"
       },
       "name": "로얄 블랙 스네일 크림",
+      "nameEn": "Royal Black Snail Cream",
+      "nameEnStatus": "ok",
       "volume": "50ml",
       "keywords": [
         "닥터지 블랙 스네일 크림",
@@ -1403,6 +1523,8 @@
         "en": "BIODERMA"
       },
       "name": "시카비오 크림+",
+      "nameEn": "Cicabio Cream+",
+      "nameEnStatus": "ok",
       "volume": "100ml",
       "keywords": [
         "바이오더마 시카비오 크림",

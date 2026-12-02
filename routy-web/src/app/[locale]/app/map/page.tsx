@@ -91,6 +91,22 @@ export default function RouteMapPage() {
     );
   };
 
+  // 제품명은 모든 언어에서 영어로 통일한다. 백엔드는 언어별 이름을 주므로, 제품 목록(/api/products)의 영문명으로 바꿔 끼운다.
+  const englishOf = new Map(products.map((p) => [p.id, { name: p.name, brand: p.brand }]));
+  const englishName = (id: string, fallback: string) => englishOf.get(id)?.name ?? fallback;
+  const withEnglishNames = (result: RouteDto): RouteDto => ({
+    ...result,
+    stops: result.stops.map((stop) => ({
+      ...stop,
+      products: stop.products.map((p) => ({
+        ...p,
+        name: englishName(p.product_id, p.name),
+        brand: englishOf.get(p.product_id)?.brand ?? p.brand,
+      })),
+    })),
+    skipped_products: result.skipped_products.map((p) => ({ ...p, name: englishName(p.product_id, p.name) })),
+  });
+
   const search = async () => {
     if (picked.size === 0 || searching) return;
     setSearching(true);
@@ -101,7 +117,7 @@ export default function RouteMapPage() {
         products: [...picked].map(([product_id, priority]) => ({ product_id, priority })),
         locale,
       });
-      setRoute(result);
+      setRoute(withEnglishNames(result));
       setRouteOrigin(origin);
       // 새 루트가 그려진 지도부터 보이게 목록 영역만 맨 위로 올린다.
       // scrollIntoView 는 바깥 페이지까지 스크롤해서 상단 바가 화면 밖으로 밀려나므로 쓰지 않는다
@@ -110,7 +126,7 @@ export default function RouteMapPage() {
       setRoute(null);
       setFailure(
         error instanceof RouteApiError
-          ? { key: routeErrorKey(error.code), products: error.products }
+          ? { key: routeErrorKey(error.code), products: error.products.map((p) => ({ ...p, name: englishName(p.product_id, p.name) })) }
           : { key: 'unknown', products: [] },
       );
     } finally {
