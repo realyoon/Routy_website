@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IconStarFilled, IconX } from '@tabler/icons-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import ProductReviews from '@/components/app/product/ProductReviews';
 import ProductThumb from '@/components/app/product/ProductThumb';
 import ReviewComposer from '@/components/app/product/ReviewComposer';
@@ -29,6 +29,8 @@ type Tab = 'reviews' | 'ingredients';
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
   const t = useTranslations('app.product');
+  // 화면 언어: ko 면 한국어 제품명, 그 밖은 영문 제품명
+  const locale = useLocale();
   const tRanking = useTranslations('app.ranking');
   const tForm = useTranslations('app.reviewForm');
 
@@ -43,12 +45,12 @@ export default function ProductPage() {
 
   const load = useCallback(async () => {
     try {
-      setProduct(await productApi.get(id));
+      setProduct(await productApi.get(id, locale));
       setPhase('ready');
     } catch (error) {
       setPhase(error instanceof ApiError && error.status === 404 ? 'notFound' : 'failed');
     }
-  }, [id]);
+  }, [id, locale]);
 
   useEffect(() => {
     void load();

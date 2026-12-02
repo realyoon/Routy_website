@@ -15,12 +15,15 @@ const isCategory = (value: string): value is CategoryKey =>
   (CATEGORY_KEYS as readonly string[]).includes(value);
 
 export async function GET(request: Request) {
-  const category = new URL(request.url).searchParams.get('category');
+  const params = new URL(request.url).searchParams;
+  const category = params.get('category');
+  // 화면 언어. ko 면 한국어 제품명, 그 밖은 영문 제품명
+  const lang = params.get('lang') ?? undefined;
   if (category && !isCategory(category)) {
     return NextResponse.json({ error: 'unknown category' }, { status: 400 });
   }
 
-  const items = listRanked(category && isCategory(category) ? category : undefined).map((product, index) => ({
+  const items = listRanked(category && isCategory(category) ? category : undefined, lang).map((product, index) => ({
     ...product,
     rank: index + 1,
     summary: summarizeReviews(product.id),

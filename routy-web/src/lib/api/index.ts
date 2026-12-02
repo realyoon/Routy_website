@@ -237,15 +237,19 @@ export interface ProductDto extends RankedProduct {
 }
 
 export const productApi = {
-  /** 인기 순위. category 를 비우면 전체 */
-  list(category?: CategoryKey): Promise<{ items: ProductDto[] }> {
-    const query = category ? `?category=${encodeURIComponent(category)}` : '';
+  /** 인기 순위. category 를 비우면 전체. lang 은 화면 언어(ko 면 한국어 제품명, 그 밖은 영문) */
+  list(category?: CategoryKey, lang?: string): Promise<{ items: ProductDto[] }> {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (lang) params.set('lang', lang);
+    const query = params.size ? `?${params.toString()}` : '';
     return request<{ items: ProductDto[] }>(`/api/products${query}`);
   },
 
   /** 없는 제품이면 ApiError(status 404) */
-  get(id: string): Promise<ProductDto> {
-    return request<ProductDto>(`/api/products/${encodeURIComponent(id)}`);
+  get(id: string, lang?: string): Promise<ProductDto> {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
+    return request<ProductDto>(`/api/products/${encodeURIComponent(id)}${query}`);
   },
 };
 

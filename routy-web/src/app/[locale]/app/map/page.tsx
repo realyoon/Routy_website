@@ -56,7 +56,7 @@ export default function RouteMapPage() {
   const loadProducts = async () => {
     setListPhase('loading');
     try {
-      setProducts((await productApi.list()).items);
+      setProducts((await productApi.list(undefined, locale)).items);
       setListPhase('ready');
     } catch {
       setListPhase('failed');
@@ -91,7 +91,8 @@ export default function RouteMapPage() {
     );
   };
 
-  // 제품명은 모든 언어에서 영어로 통일한다. 백엔드는 언어별 이름을 주므로, 제품 목록(/api/products)의 영문명으로 바꿔 끼운다.
+  // 제품명은 제품 목록(/api/products)과 같게 맞춘다: 한국어 화면은 한국어, 그 밖(영어·중국어·일본어)은 영문.
+  // 백엔드는 언어별 이름을 따로 주므로 목록의 이름으로 바꿔 끼운다.
   const englishOf = new Map(products.map((p) => [p.id, { name: p.name, brand: p.brand }]));
   const englishName = (id: string, fallback: string) => englishOf.get(id)?.name ?? fallback;
   const withEnglishNames = (result: RouteDto): RouteDto => ({

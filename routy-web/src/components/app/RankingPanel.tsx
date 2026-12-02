@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { IconStarFilled } from '@tabler/icons-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { productApi } from '@/lib/api';
 import type { ProductDto } from '@/lib/api';
@@ -25,6 +25,8 @@ const FILTERS: Filter[] = ['all', ...CATEGORY_KEYS];
  */
 export default function RankingPanel() {
   const t = useTranslations('app.ranking');
+  // 화면 언어: ko 면 한국어 제품명, 그 밖(영어·중국어·일본어)은 영문 제품명
+  const locale = useLocale();
 
   const [filter, setFilter] = useState<Filter>('all');
   const [items, setItems] = useState<ProductDto[]>([]);
@@ -33,13 +35,13 @@ export default function RankingPanel() {
   const load = useCallback(async (next: Filter) => {
     setPhase('loading');
     try {
-      const data = await productApi.list(next === 'all' ? undefined : next);
+      const data = await productApi.list(next === 'all' ? undefined : next, locale);
       setItems(data.items);
       setPhase('ready');
     } catch {
       setPhase('failed');
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     void load(filter);

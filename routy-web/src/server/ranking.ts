@@ -20,19 +20,28 @@ interface RankingEntry {
 
 const TONES: Record<CategoryKey, PastelTone> = { sunscreen: 'blush', toner: 'mint', cream: 'lilac' };
 const volumeOf = new Map(catalog.products.map((p) => [p.id, p.volume]));
-/** 화면에 보여 줄 영문 제품명. 제품명은 모든 언어에서 영어로 통일한다 (없으면 한국어 이름). */
+/** 영문 제품명 (영어·중국어·일본어 화면에서 쓴다). 없으면 한국어 이름 */
 const nameEnOf = new Map(catalog.products.map((p) => [p.id, p.nameEn]));
 
 interface Ranked extends RankedProduct {
   categoryRank: number;
   score: number;
+  brandEn: string;
+  nameEn: string;
+}
+
+/** 한국어 화면이면 한국어 이름, 그 밖(영어·중국어·일본어)은 영문 브랜드·제품명 */
+function localize({ categoryRank: _r, score: _s, brandEn, nameEn, ...product }: Ranked, lang?: string): RankedProduct {
+  return lang === 'ko' ? product : { ...product, brand: brandEn, name: nameEn };
 }
 
 const ALL: Ranked[] = ranking.categories.flatMap((c) =>
   (c.products as RankingEntry[]).map((p) => ({
     id: p.id,
-    brand: p.brand.en || p.brand.ko,
-    name: nameEnOf.get(p.id) || p.name,
+    brand: p.brand.ko,
+    name: p.name,
+    brandEn: p.brand.en || p.brand.ko,
+    nameEn: nameEnOf.get(p.id) || p.name,
     category: c.code as CategoryKey,
     volume: volumeOf.get(p.id) ?? '',
     price: '-',
@@ -49,16 +58,15 @@ const ALL: Ranked[] = ranking.categories.flatMap((c) =>
 export const RANKING_DATE: string = ranking.date;
 
 /** 카테고리를 주면 그 안의 순위대로, 안 주면 점수 높은 순. */
-export function listRanked(category?: CategoryKey): RankedProduct[] {
+export function listRanked(category?: CategoryKey, lang?: string): RankedProduct[] {
   const items = category
     ? ALL.filter((p) => p.category === category).sort((a, b) => a.categoryRank - b.categoryRank)
     : [...ALL].sort((a, b) => b.score - a.score);
-  return items.map(({ categoryRank: _r, score: _s, ...product }) => product);
+  return items.map((item) => localize(item, lang));
 }
 
-export function findRanked(id: string): { product: RankedProduct; rank: number } | undefined {
+export function findRanked(id: string, lang?: string): { product: RankedProduct; rank: number } | undefined {
   const hit = ALL.find((p) => p.id === id);
   if (!hit) return undefined;
-  const { categoryRank, score: _s, ...product } = hit;
-  return { product, rank: categoryRank };
+  return { product: localize(hit, lang), rank: hit.categoryRank };
 }
